@@ -215,13 +215,13 @@
     const have = (r.transitions || []).map(t => t.transitionName);
     const t = have.includes(name) ? name : have.includes('Fade') ? 'Fade' : r.currentSceneTransitionName;
     if (t && t !== r.currentSceneTransitionName) await tryReq('SetCurrentSceneTransition', { transitionName: t });
-    if (ms && t !== 'Cut' && t !== 'Stinger') await tryReq('SetCurrentSceneTransitionDuration', { transitionDuration: Math.max(50, Math.min(20000, +ms)) });
+    if (ms && t !== 'Cut' && !/^Stinger/.test(t)) await tryReq('SetCurrentSceneTransitionDuration', { transitionDuration: Math.max(50, Math.min(20000, +ms)) });
   }
   async function take(x, kind, ms) {
     if (!x) throw new Error('no such input');
     await tryReq('SetStudioModeEnabled', { studioModeEnabled: true });
     if (kind === 'Cut') { await transition('Cut'); await req('SetCurrentProgramScene', { sceneName: x.name }); await transition('Fade'); }
-    else { await req('SetCurrentPreviewScene', { sceneName: x.name }); await transition(kind === 'Stinger' ? 'Stinger' : 'Fade', ms || 1000); await req('TriggerStudioModeTransition'); if (kind === 'Stinger') setTimeout(() => transition('Fade'), 3000); }
+    else { await req('SetCurrentPreviewScene', { sceneName: x.name }); const sting = /^Stinger/.test(kind); await transition(sting ? kind : 'Fade', ms || 1000); await req('TriggerStudioModeTransition'); if (sting) setTimeout(() => transition('Fade'), 4500); }
     dirty = true; setTimeout(autoPlay, 300);
   }
   // vMix-style Auto Play / Auto Pause for videos: play while visible in the program scene (directly or as a layout layer)
@@ -316,7 +316,8 @@
       case 'PreviewInput': if (!x) throw new Error('no such input'); await tryReq('SetStudioModeEnabled', { studioModeEnabled: true }); await req('SetCurrentPreviewScene', { sceneName: x.name }); dirty = true; return;
       case 'Fade': case 'Merge': case 'Wipe': case 'Zoom': case 'Slide': case 'Fly': case 'CrossZoom': case 'FlyRotate': case 'Cube': case 'CubeZoom': case 'VerticalWipe': case 'VerticalSlide': return take(x, 'Fade', p.Duration);
       case 'Cut': case 'CutDirect': case 'ActiveInput': return take(x, 'Cut');
-      case 'Stinger1': case 'Stinger2': case 'Stinger3': case 'Stinger4': return take(x, 'Stinger');
+      case 'Stinger1': case 'Stinger3': case 'Stinger4': return take(x, 'Stinger');
+      case 'Stinger2': return take(x, 'Stinger 2');   // the Reveal stinger (falls back to Fade if OBS has no 'Stinger 2' yet)
       case 'Transition1': case 'Transition2': case 'Transition3': case 'Transition4': { const pv = find(m, m.preview); return take(pv, fn === 'Transition1' ? 'Fade' : 'Stinger'); }
       case 'BrowserNavigate': if (!x) throw new Error('no such input'); await req('SetInputSettings', { inputName: x.main, inputSettings: { url: toObsUrl(p.Value), is_local_file: false } }); return;
       case 'BrowserReload': if (x) await tryReq('PressInputPropertiesButton', { inputName: x.main, propertyName: 'refreshnocache' }); return;

@@ -5,6 +5,7 @@
                     "file":  "stinger\\Stinger - Adventist Sweep (50fps, cut at 600ms).mov",
                     "point":  600
                 },
+  "stinger2": { "file": "stinger\\Stinger 2 - Adventist Reveal (30fps, cut at 600ms).mov", "point": 600 },
     "overlays":  [
                      "LT - Hymn Lyrics",
                      "LT - Lower Third",

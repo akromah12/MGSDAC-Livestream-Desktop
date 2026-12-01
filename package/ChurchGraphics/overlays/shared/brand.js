@@ -51,8 +51,10 @@
 
   B.setBg = function (def) {
     const name = B.q('bg', def);
+    // built-in backgrounds by name ("Scripture Navy"), uploaded ones by file ("custom/poster.jpg", Images page)
+    const file = /[\/.]/.test(name) ? encodeURI(name) : 'BG - ' + name + '.png';
     document.querySelectorAll('.scene .bg').forEach(el => {
-      el.style.backgroundImage = 'url("../backgrounds/BG - ' + name + '.png")';
+      el.style.backgroundImage = 'url("../backgrounds/' + file + '")';
     });
     return name;
   };

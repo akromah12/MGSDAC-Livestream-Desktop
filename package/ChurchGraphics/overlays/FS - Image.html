@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>FS - Image</title>
+<link rel="stylesheet" href="shared/brand.css">
+<style>
+/* Any picture full screen (announcement poster, flyer, photo). img = file from the images folder (Images page),
+   fit = contain (whole picture on the background, default) or cover (fill the screen), caption = optional line. */
+.pic { position: absolute; left: 50%; top: 52%; transform: translate(-50%, -50%); max-width: 1640px; max-height: 860px; border-radius: 14px;
+  box-shadow: 0 30px 90px rgba(0,0,0,.55); object-fit: contain; }
+body.cover .pic { left: 0; top: 0; transform: none; width: 1920px; height: 1080px; max-width: none; max-height: none; border-radius: 0; box-shadow: none; object-fit: cover; }
+body.caption .pic:not(.empty) { top: 48%; }
+.pic.empty { display: none; }
+.cap { position: absolute; left: 0; right: 0; bottom: 64px; text-align: center; font-weight: 700; font-size: 44px; color: #fff; text-shadow: 0 4px 24px rgba(0,0,0,.6); }
+.cap.empty { display: none; }
+body.cover .brandbar { display: none; }
+</style></head>
+<body>
+<div class="scene">
+  <div class="bg anim" style="--ain:zoomIn;--dur:1.6s;--aout:fadeOut;--od:.5s;--odur:.7s"></div>
+  <div class="shade"></div>
+  <div class="brandbar anim" style="--d:.5s;--aout:fadeOut;--odur:.3s">
+    <div class="mini"><img src="../logo/logo-mark-white.png" alt=""></div>
+    <div class="nm"><b>Melbourne-Ghana</b>Seventh-day Adventist Fellowship</div>
+  </div>
+  <img class="pic anim empty" data-img="img" alt="" style="--ain:zoomIn;--d:.4s;--dur:1.1s;--aout:fadeOut;--odur:.5s">
+  <div class="cap anim" data-f="caption" style="--d:.9s"></div>
+</div>
+<script src="shared/brand.js"></script>
+<script>BRAND.bind({"caption": ""});BRAND.setBg("Clean Charcoal");
+if (BRAND.q('fit', 'contain') === 'cover') document.body.classList.add('cover');
+if (BRAND.has('caption') && BRAND.q('caption') !== '-') document.body.classList.add('caption');
+// contain: enlarge or shrink the picture to the largest size that fits (keeps its shape, any picture size)
+const pic = document.querySelector('.pic');
+const fit = () => { if (document.body.classList.contains('cover') || !pic.naturalWidth) return; /* clear of the logo bar (top) and the caption (bottom) */ const mw = 1500, mh = document.body.classList.contains('caption') ? 720 : 800; const s = Math.min(mw / pic.naturalWidth, mh / pic.naturalHeight); pic.style.width = Math.round(pic.naturalWidth * s) + 'px'; pic.style.height = Math.round(pic.naturalHeight * s) + 'px'; };
+pic.addEventListener('load', fit); fit();
+BRAND.start();</script>
+</body></html>

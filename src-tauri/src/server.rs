@@ -18,7 +18,7 @@ use std::time::{Duration, Instant, SystemTime};
 const VID_EXT: &[&str] = &["mp4", "mov", "m4v", "avi", "mkv", "wmv", "webm", "mpg", "mpeg", "ts", "mxf"];
 const AUDIO_EXT: &[&str] = &["mp3", "wav", "m4a", "aac", "wma", "flac", "ogg"];
 const PPT_EXT: &[&str] = &["pptx", "ppt", "pptm", "ppsx", "pps"];
-const IMG_EXT: &[&str] = &["png", "jpg", "jpeg", "webp", "gif"];
+const IMG_EXT: &[&str] = &["png", "jpg", "jpeg", "webp", "gif", "bmp"];
 
 pub struct Ctx {
     /// the copied package (ChurchGraphics, Hymns, bibleshow, obs ...) in the user's Documents folder
@@ -358,6 +358,15 @@ fn route(req: &Req, r: &mut BufReader<TcpStream>, o: &mut Out, ctx: &Ctx) -> std
             let msg = crate::obs_setup::run(ctx);
             match msg { Ok(m) => o.json(&json!({ "ok": true, "message": m })), Err(e) => o.json(&json!({ "error": e })) }
         }
+        "/__images" => images(req, r, o, ctx),
+        "/__imgdel" if post => {
+            let (dir, _, _) = match img_dir(ctx, &req.q("in")) { Some(x) => x, None => return o.status(400) };
+            let f = clean_name(&req.q("f"), "()&',");
+            if !has_ext(&f, IMG_EXT) { return o.status(400); }
+            let _ = fs::remove_file(dir.join(&f));
+            o.json(&json!({ "ok": true }))
+        }
+        "/__pick" if post => { if !local { return o.status(403); } o.json(&pick_folder(&req.q("start"))) }
         "/__music" => media_folder(req, r, o, &ctx.gfx.join("music"), AUDIO_EXT, 200 * 1048576, "()&',"),
         "/__pres" => media_folder(req, r, o, &ctx.gfx.join("presentations"), PPT_EXT, 300 * 1048576, "()&"),
         "/__upload" if post => {
@@ -493,6 +502,53 @@ fn obs_info(req: &Req, o: &mut Out, ctx: &Ctx, local: bool) -> std::io::Result<(
     let (password, passwords) = if local { (pl.first().cloned().unwrap_or_default(), pl.clone()) } else { (String::new(), vec![]) };
     o.json(&json!({ "installed": obs_installed(), "port": port, "password": password, "enabled": enabled, "running": obs_running(),
         "collection": collection, "passwords": passwords, "passwordCount": pl.len(), "os": os_name(), "canSetup": true, "app": true }))
+}
+
+// ------------------------------------------------------------------ pictures, logos, backgrounds, folder picker
+/// the three picture folders: (folder, value prefix used by the graphics, web path)
+fn img_dir(ctx: &Ctx, k: &str) -> Option<(PathBuf, &'static str, &'static str)> {
+    match k {
+        "images" => Some((ctx.gfx.join("images"), "", "/images/")),
+        "logos" => Some((ctx.gfx.join("images").join("logos"), "logos/", "/images/logos/")),
+        "backgrounds" => Some((ctx.gfx.join("backgrounds").join("custom"), "custom/", "/backgrounds/custom/")),
+        _ => None,
+    }
+}
+
+fn images(req: &Req, r: &mut BufReader<TcpStream>, o: &mut Out, ctx: &Ctx) -> std::io::Result<()> {
+    let post = req.method == "POST";
+    let (dir, rel, web) = match img_dir(ctx, &req.q(if post { "to" } else { "in" })) { Some(x) => x, None => return o.status(400) };
+    fs::create_dir_all(&dir)?;
+    let enc = |n: &str| percent_encoding::utf8_percent_encode(n, percent_encoding::NON_ALPHANUMERIC).to_string();
+    if post {
+        let f = clean_name(&req.q("f"), "()&',");
+        if !has_ext(&f, IMG_EXT) || req.len > 40 * 1048576 { return o.status(400); }
+        body_to_file(r, req, &dir.join(&f))?;
+        return o.json(&json!({ "rel": format!("{}{}", rel, f), "url": format!("{}{}", web, enc(&f)) }));
+    }
+    let list: Vec<Value> = list_files(&dir, IMG_EXT, true).into_iter().map(|(p, n, _)| {
+        let name = p.file_name().unwrap().to_string_lossy().to_string();
+        json!({ "name": name, "rel": format!("{}{}", rel, name), "url": format!("{}{}", web, enc(&name)), "mb": mb(n) })
+    }).collect();
+    o.json(&Value::Array(list))
+}
+
+/// the computer's own folder window (Windows: folder browser; Mac: Finder "choose folder")
+fn pick_folder(start: &str) -> Value {
+    let out = if cfg!(target_os = "macos") {
+        std::process::Command::new("osascript").args(["-e", "POSIX path of (choose folder with prompt \"Choose a folder\")"]).output()
+    } else {
+        let mut ps = String::from("Add-Type -AssemblyName System.Windows.Forms; $o = New-Object System.Windows.Forms.Form -Property @{ TopMost = $true; ShowInTaskbar = $false }; $d = New-Object System.Windows.Forms.FolderBrowserDialog; $d.Description = 'Choose a folder'; $d.ShowNewFolderButton = $true; ");
+        if !start.is_empty() && Path::new(start).is_dir() { ps.push_str(&format!("$d.SelectedPath = '{}'; ", start.replace('\'', "''"))); }
+        ps.push_str("if ($d.ShowDialog($o) -eq 'OK') { [Console]::Out.Write($d.SelectedPath) }");
+        let wide: Vec<u8> = ps.encode_utf16().flat_map(|u| u.to_le_bytes()).collect();
+        let enc = base64::engine::general_purpose::STANDARD.encode(wide);
+        quiet(std::process::Command::new("powershell").args(["-NoProfile", "-STA", "-EncodedCommand", &enc])).output()
+    };
+    match out {
+        Ok(o) => { let p = String::from_utf8_lossy(&o.stdout).trim().trim_end_matches('/').to_string(); if p.is_empty() { json!({ "cancel": true }) } else { json!({ "path": p }) } }
+        Err(e) => json!({ "error": e.to_string() }),
+    }
 }
 
 // ------------------------------------------------------------------ media

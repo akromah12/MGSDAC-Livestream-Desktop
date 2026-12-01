@@ -14,7 +14,7 @@
   },
   "bundle": {
     "active": true,
-    "targets": "all",
+    "targets": ["nsis", "app", "dmg"],
     "publisher": "Melbourne-Ghana SDA Fellowship",
     "shortDescription": "Livestream graphics Control Panel",
     "icon": [

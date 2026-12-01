@@ -40,7 +40,8 @@ while OBS shows graphics.
 powershell -ExecutionPolicy Bypass -File scripts\build-windows.ps1
 ```
 
-Installers: `src-tauri\target\release\bundle\msi\` and `...\bundle\nsis\`.
+Installer: `src-tauri\target\release\bundle\nsis\MGSDAC Livestream_<version>_x64-setup.exe`
+(no MSI: the MSI format can't hold the Twi letters in some hymn file names).
 
 **Mac** (on the Mac, from Terminal in this folder):
 

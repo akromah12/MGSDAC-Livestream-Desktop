@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>FRAME - Preacher + Presentation</title>
+<link rel="stylesheet" href="shared/brand.css">
+<style>
+.scene .bg{animation-duration:60s}
+.win{position:absolute;box-shadow:0 0 0 4px rgba(244,237,228,.10),0 24px 60px rgba(0,0,0,.55)}
+.win::before{content:"";position:absolute;inset:-5px;border:2px solid rgba(245,130,31,.85)}
+.win::after{content:"";position:absolute;left:-6px;right:-6px;bottom:-6px;height:4px;background:linear-gradient(90deg,var(--orange),var(--gold) 60%,transparent)}
+.hole{position:absolute;background:transparent}
+.tag{position:absolute;font-weight:700;font-size:18px;letter-spacing:.26em;text-transform:uppercase;color:var(--gold)}
+.ttl{position:absolute;font-weight:800;font-size:40px}
+.cut{position:absolute;inset:0;-webkit-mask:linear-gradient(#000 0 0) 64px 200px / 1200px 675px no-repeat, linear-gradient(#000 0 0) 1296px 200px / 560px 315px no-repeat, linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}</style></head>
+<body>
+<div class="anim" style="--ain:fadeIn;--dur:.8s;position:absolute;inset:0"><div class="cut"><div class="scene"><div class="bg"></div><canvas class="particles"></canvas><div class="shade"></div>
+  <div class="brandbar"><div class="mini"><img src="../logo/logo-mark-white.png" alt=""></div><div class="nm"><b>Melbourne-Ghana</b>Seventh-day Adventist Fellowship</div></div>
+  <div class="tag" style="left:1296px;top:548px" data-f="label"></div><div class="ttl" style="left:1296px;top:584px;width:560px;font-size:38px;line-height:1.15" data-f="speaker"></div><div class="rule" style="position:absolute;left:1296px;top:720px;width:200px"></div><div class="tag" style="left:1296px;top:748px">Today's Message</div><div class="ttl" style="left:1296px;top:782px;width:560px;font-size:30px;font-weight:600;line-height:1.25" data-f="sermon"></div><div class="tag" style="left:64px;top:916px;color:rgba(244,237,228,.6)" data-f="note"></div></div></div><div class="win" style="left:64px;top:200px;width:1200px;height:675px"></div><div class="win" style="left:1296px;top:200px;width:560px;height:315px"></div></div>
+<script src="shared/brand.js"></script>
+<script>BRAND.bind({"label": "Speaker", "speaker": "Pastor Kwame Mensah", "sermon": "Faith That Endures", "note": "Melbourne-Ghana SDA Fellowship \u00b7 Livestream"});BRAND.setBg("Clean Charcoal");BRAND.particles(document.querySelector(".particles"),{count:22,alpha:.3});BRAND.start();</script>
+</body></html>

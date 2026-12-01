@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>LT - Hymn Lyrics</title>
+<link rel="stylesheet" href="shared/brand.css">
+<style>
+/* Live hymn lower third: number + title + current line, fed by LyricDisplay */
+.lt { position: absolute; left: 110px; right: 110px; bottom: 84px; display: flex; align-items: stretch; filter: drop-shadow(0 18px 40px rgba(0,0,0,.45)); }
+.lt .chip { flex: none; width: 150px; height: auto; min-height: 150px; }
+.lt .accent { flex: none; width: 8px; background: linear-gradient(var(--gold), var(--orange)); transform-origin: bottom; }
+.lt .panel { position: relative; flex: 0 1 auto; min-width: 900px; max-width: 1540px; background: var(--glass); backdrop-filter: blur(14px);
+  padding: 20px 56px 24px 36px; display: flex; flex-direction: column; justify-content: center; overflow: hidden; }
+.lt .panel::before { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, rgba(245,130,31,.16), transparent 45%); }
+.lt .panel > * { position: relative; }
+.lt .base { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: linear-gradient(90deg, var(--orange), var(--gold) 55%, transparent); transform-origin: left; }
+.meta { display: flex; align-items: baseline; gap: 18px; white-space: nowrap; overflow: hidden; }
+.meta .title { font-weight: 700; font-size: 20px; letter-spacing: .16em; text-transform: uppercase; color: var(--gold); overflow: hidden; text-overflow: ellipsis; }
+.meta .sec { flex: none; font-weight: 600; font-size: 16px; letter-spacing: .24em; text-transform: uppercase; color: rgba(244,237,228,.7); }
+.meta .sec::before { content: "\2022"; margin-right: 18px; color: var(--orange); }
+.meta .sec.empty { display: none; }
+.words { margin-top: 10px; min-height: 116px; display: flex; flex-direction: column; justify-content: center; }
+.words .text { font-weight: 700; font-size: 44px; line-height: 1.22; color: #fff; text-shadow: 0 2px 12px rgba(0,0,0,.35);
+  transition: opacity .22s ease, transform .22s ease; max-height: 116px; overflow: hidden; }
+.words .text.swap, .words .tr.swap { opacity: 0; transform: translateY(8px); }
+/* bilingual (English + Twi): English on top, Twi underneath in gold */
+.words .tr { font-weight: 600; font-size: 34px; line-height: 1.2; color: var(--gold-soft); margin-top: 6px; text-shadow: 0 2px 10px rgba(0,0,0,.35);
+  transition: opacity .22s ease, transform .22s ease; max-height: 84px; overflow: hidden; }
+.words .tr.empty { display: none; }
+.bi .words .text { max-height: 100px; }
+.hy { color: #fff; text-align: center; line-height: 1; }
+.hl { font-weight: 700; font-size: 16px; letter-spacing: .3em; text-transform: uppercase; opacity: .9; }
+.hn { font-weight: 800; font-size: 62px; margin-top: 6px; letter-spacing: -.02em; }
+</style></head>
+<body>
+<div class="lt">
+  <div class="chip anim" style="--ain:pop;--d:0s;--aout:popOut;--od:.25s;--dur:.8s"><div class="hy"><div class="hl" id="hl">Hymn</div><div class="hn" id="num"></div></div><div class="sweep"></div></div>
+  <div class="accent anim" style="--ain:growY;--d:.25s;--aout:shrinkY;--od:.2s;--dur:.5s"></div>
+  <div class="panel anim" style="--ain:wipeR;--d:.4s;--aout:wipeOutL;--od:0s;--dur:.8s;--odur:.45s">
+    <div class="meta anim" style="--ain:fadeUp;--dur:.7s;--d:.7s;--aout:fadeOut;--od:0s;--odur:.2s"><span class="title" id="title"></span><span class="sec" id="sec"></span></div>
+    <div class="words anim" style="--ain:fadeUp;--dur:.7s;--d:.85s;--aout:fadeOut;--od:0s;--odur:.2s"><div class="text" id="text"></div><div class="tr empty" id="tr"></div></div>
+    <div class="base anim" style="--ain:growX;--d:.9s;--aout:shrinkX;--odur:.3s;--dur:1s"></div><div class="sweep"></div>
+  </div>
+</div>
+<script src="shared/brand.js"></script>
+<script src="shared/hymn-feed.js"></script>
+<script>
+(function () {
+  const $ = id => document.getElementById(id);
+  let shown = false, song = null, lastText = null;
+  const fitText = bi => { BRAND.fit($('text'), bi ? 40 : 44, 24); if (bi) BRAND.fit($('tr'), 34, 22); };
+  function setMeta(x) {
+    $('num').textContent = x.number || '';
+    $('hl').textContent = x.number ? (parseInt(x.number, 10) > 695 ? 'Song' : 'Hymn') : 'Hymn';
+    $('num').style.fontSize = (x.number || '').length > 3 ? '46px' : '62px';
+    $('title').textContent = x.title2 ? x.title + '  \u00B7  ' + x.title2 : (x.title || '');
+    document.body.classList.toggle('bi', !!x.bilingual);
+    $('sec').textContent = x.section || '';
+    $('sec').classList.toggle('empty', !x.section);
+  }
+  function setText(x, animate) {
+    const key = x.text + '|' + (x.translation || '');
+    if (key === lastText) return;
+    lastText = key;
+    const el = $('text'), tr = $('tr');
+    const put = () => { el.innerText = x.text; tr.innerText = x.translation || ''; tr.classList.toggle('empty', !x.translation); fitText(!!x.translation); };
+    if (!animate) { put(); return; }
+    el.classList.add('swap'); tr.classList.add('swap');
+    setTimeout(() => { put(); el.classList.remove('swap'); tr.classList.remove('swap'); }, 220);
+  }
+  function show() { document.body.classList.remove('out'); void document.body.offsetWidth; document.body.classList.add('in'); shown = true; }
+  function hide() { if (shown) BRAND.out(); shown = false; }
+
+  HYMN.onUpdate(x => {
+    if (!x.visible) { hide(); return; }
+    if (!shown || x.songKey !== song) {
+      song = x.songKey; setMeta(x); lastText = null; setText(x, false);
+      if (shown) { hide(); setTimeout(show, 700); } else show();
+      return;
+    }
+    setMeta(x); setText(x, true);
+  });
+})();
+</script>
+</body></html>

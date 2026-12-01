@@ -1,0 +1,18 @@
+﻿These hymns have a title but no words in the source data. Add the words yourself (open the file and type or paste them in).
+
+Twi\215 - ɔhen' No Bɛba, Br a 'Nopa.txt
+Twi\216 - Sɛ Wɔbobɔ Din S'ro Noho a.txt
+Twi\217 - A Safon' Atwɛn Yie.txt
+Twi\218 - Dá a ɔbɛba.txt
+Twi\219 - Yesu Ba 'Nuonyam Mu Sɛ.txt
+Twi\Extra Songs\740 - N45 Whispers a Pray.txt
+Twi\Extra Songs\741 - N46 Follow, Follow I Will.txt
+Twi\Extra Songs\742 - N47 Everybody Ought To Know.txt
+Twi\Extra Songs\743 - N48 When He Calls Me.txt
+Twi\Extra Songs\744 - N49 Everybody Must Love Jesus.txt
+Twi\Extra Songs\745 - N50 Give Me Oil In My Lamp.txt
+Twi\Extra Songs\746 - N51 I'm So Happy.txt
+Twi\Extra Songs\747 - N52 One Day He Found Me.txt
+Twi\Extra Songs\748 - N53 Lord Send A Revival.txt
+Twi\Extra Songs\749 - N54 Roll, Roll, Your Burdens.txt
+Twi\Extra Songs\750 - N55 Everything Is Wonderful.txt

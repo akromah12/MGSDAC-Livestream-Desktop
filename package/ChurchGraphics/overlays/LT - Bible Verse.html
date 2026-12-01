@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>LT - Bible Verse</title>
+<link rel="stylesheet" href="shared/brand.css">
+<style>
+.lt { position: absolute; left: 110px; bottom: 104px; display: flex; align-items: stretch; filter: drop-shadow(0 18px 40px rgba(0,0,0,.45)); }
+.lt .chip { flex: none; }
+.lt .accent { width: 8px; background: linear-gradient(var(--gold), var(--orange)); transform-origin: bottom; }
+.lt .panel { position: relative; background: var(--glass); backdrop-filter: blur(14px);
+  padding: 20px 56px 22px 36px; min-width: 560px; max-width: 1400px; display: flex; flex-direction: column; justify-content: center; overflow: hidden; }
+.lt .panel::before { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, rgba(245,130,31,.16), transparent 45%); }
+.lt .panel > * { position: relative; }
+.lt .base { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: linear-gradient(90deg, var(--orange), var(--gold) 55%, transparent); transform-origin: left; }
+.lt .l1 { font-weight: 800; font-size: 46px; line-height: 1.1; letter-spacing: .005em; white-space: nowrap; }
+.lt .l2 { margin-top: 8px; font-weight: 600; font-size: 22px; letter-spacing: .2em; text-transform: uppercase; color: var(--gold); white-space: nowrap; }
+.lt .l0 { font-weight: 700; font-size: 17px; letter-spacing: .32em; text-transform: uppercase; color: var(--gold); margin-bottom: 6px; }
+
+.lt { left: 110px; right: 110px; bottom: 90px; }
+.lt .panel { max-width: none; flex: 1; padding: 22px 56px 26px 40px; }
+.lt .l0 { font-size: 20px; letter-spacing: .26em; }
+.vt { font-family: "Crimson", Georgia, serif; font-size: 40px; line-height: 1.24; color: var(--cream); max-height: 152px; overflow: hidden; }
+.vv { font-weight: 600; font-size: 15px; letter-spacing: .3em; color: rgba(244,237,228,.55); margin-left: 14px; }
+.lt .chip { height: auto; min-height: 128px; }
+.lt .chip img { width: 70%; height: 70%; object-fit: contain; }
+</style></head>
+<body>
+<div class="lt">
+  <div class="chip anim" style="--ain:pop;--d:0s;--aout:popOut;--od:.25s;--dur:.8s"><img data-img="icon" src="../images/bible.png" alt=""><div class="sweep"></div></div>
+  <div class="accent anim" style="--ain:growY;--d:.25s;--aout:shrinkY;--od:.2s;--dur:.5s"></div>
+  <div class="panel anim" style="--ain:wipeR;--d:.4s;--aout:wipeOutL;--od:0s;--dur:.8s;--odur:.45s">
+    <div class="l0 anim" style="--d:.6s;--aout:fadeOut;--odur:.2s"><span data-f="ref"></span><span class="vv" data-f="version"></span></div>
+    <div class="vt anim" id="vt" data-f="text" style="--d:.7s;--aout:fadeOut;--odur:.2s"></div>
+    <div class="base anim" style="--ain:growX;--d:.9s;--aout:shrinkX;--odur:.3s;--dur:1s"></div><div class="sweep"></div>
+  </div>
+</div>
+<script src="shared/brand.js"></script>
+<script>BRAND.bind({ref:"John 3:16",version:"KJV",text:"For God so loved the world, that he gave his only begotten Son, that whosoever believeth in him should not perish, but have everlasting life."});
+BRAND.start(()=>BRAND.fit(document.getElementById('vt'),40,26));</script>
+</body></html>

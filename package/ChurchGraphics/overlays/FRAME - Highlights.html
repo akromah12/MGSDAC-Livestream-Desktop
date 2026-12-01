@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>FRAME - Highlights</title>
+<link rel="stylesheet" href="shared/brand.css">
+<style>
+/* Top layer for a highlights video that is already edited. The video goes in the see-through window under this frame
+   (the Control Panel places it at the exact size). orient=landscape (16:9 window) | portrait (9:16 window, phone video).
+   kicker, title, desc, date, foot, bg. Title "-" hides the caption.
+   Windows: landscape x256 y120 1408x792 · portrait x1240 y72 527x936 */
+.scene .bg { animation-duration: 60s; }
+.cut { position: absolute; inset: 0; -webkit-mask-composite: xor; mask-composite: exclude; }
+.win { position: absolute; box-shadow: 0 0 0 4px rgba(244,237,228,.10), 0 24px 60px rgba(0,0,0,.55); }
+.win::before { content: ""; position: absolute; inset: -5px; border: 2px solid rgba(245,130,31,.85); }
+.win::after { content: ""; position: absolute; left: -6px; right: -6px; bottom: -6px; height: 4px; background: linear-gradient(90deg, var(--orange), var(--gold) 60%, transparent); }
+.badge { display: inline-flex; align-items: center; gap: 12px; padding: 8px 18px; background: var(--orange); color: #fff; font-weight: 800; font-size: 18px; letter-spacing: .32em; text-transform: uppercase; box-shadow: 0 10px 30px rgba(0,0,0,.35); }
+.badge i { width: 8px; height: 8px; background: #fff; transform: rotate(45deg); display: inline-block; }
+
+/* landscape */
+.L .head { position: absolute; left: 256px; right: 256px; top: 30px; height: 64px; display: flex; align-items: center; justify-content: space-between; }
+.L .head .brandbar { position: static; gap: 16px; }
+.L .head .brandbar .mini { width: 56px; height: 56px; }
+.L .head .brandbar .nm { font-size: 17px; }
+.L .head .brandbar .nm b { font-size: 21px; }
+.L .lt { position: absolute; left: 304px; bottom: 216px; display: flex; align-items: stretch; max-width: 1200px; filter: drop-shadow(0 18px 40px rgba(0,0,0,.5)); }
+.L .lt .accent { width: 8px; background: linear-gradient(var(--gold), var(--orange)); }
+.L .lt .panel { background: var(--glass); padding: 18px 46px 20px 28px; }
+.L .lt .l1 { font-weight: 800; font-size: 44px; line-height: 1.12; color: #fff; }
+.L .lt .l2 { margin-top: 6px; font-weight: 500; font-size: 24px; line-height: 1.35; color: var(--cream); max-width: 1100px; }
+.L .lt .l3 { margin-top: 8px; font-weight: 700; font-size: 16px; letter-spacing: .24em; text-transform: uppercase; color: var(--gold); }
+.L .foot { position: absolute; left: 256px; right: 256px; top: 948px; display: flex; align-items: center; gap: 26px; font-weight: 700; font-size: 18px; letter-spacing: .26em; text-transform: uppercase; color: rgba(244,237,228,.78); }
+.L .foot .rule { flex: 1; transform-origin: center; }
+.L .foot .rule.r { transform: scaleX(-1); }
+.L .side { display: none; }
+
+/* portrait */
+.P .head, .P .lt, .P .foot { display: none; }
+.P .side { position: absolute; left: 150px; top: 0; bottom: 0; width: 960px; display: flex; flex-direction: column; justify-content: center; }
+.P .side .big { margin-top: 30px; font-weight: 800; font-size: 92px; line-height: 1.02; letter-spacing: -.01em; text-shadow: 0 6px 40px rgba(0,0,0,.35); max-height: 300px; overflow: hidden; }
+.P .side .rule { width: 260px; margin-top: 34px; }
+.P .side .desc { margin-top: 30px; font-weight: 500; font-size: 34px; line-height: 1.4; color: var(--cream); max-height: 340px; overflow: hidden; }
+.P .side .date { margin-top: 30px; font-weight: 700; font-size: 22px; letter-spacing: .26em; text-transform: uppercase; color: var(--gold); }
+.P .pfoot { position: absolute; left: 150px; bottom: 72px; font-weight: 600; font-size: 20px; letter-spacing: .2em; text-transform: uppercase; color: rgba(244,237,228,.7); }
+.L .pfoot { display: none; }
+.empty { display: none !important; }
+</style></head>
+<body>
+<div class="anim" style="--ain:fadeIn;--dur:.8s;position:absolute;inset:0">
+  <div class="cut" id="cut"><div class="scene"><div class="bg"></div><canvas class="particles"></canvas><div class="shade"></div>
+    <div class="brandbar pb"><div class="mini"><img src="../logo/logo-mark-white.png" alt=""></div><div class="nm"><b>Melbourne-Ghana</b>Seventh-day Adventist Fellowship</div></div>
+    <div class="head"><div class="brandbar"><div class="mini"><img src="../logo/logo-mark-white.png" alt=""></div><div class="nm"><b>Melbourne-Ghana</b>Seventh-day Adventist Fellowship</div></div><div class="badge"><i></i><span data-f="kicker"></span><i></i></div></div>
+    <div class="foot"><div class="rule r"></div><span data-f="foot"></span><div class="rule"></div></div>
+    <div class="side">
+      <div><div class="badge anim" style="--ain:pop;--d:.3s"><i></i><span data-f="kicker"></span><i></i></div></div>
+      <div class="big anim" data-f="title" style="--ain:zoomIn;--d:.5s;--dur:1.2s"></div>
+      <div class="rule anim" style="--ain:growX;--d:.9s"></div>
+      <div class="desc anim" data-f="desc" style="--d:1s"></div>
+      <div class="date anim" data-f="date" style="--d:1.15s"></div>
+    </div>
+    <div class="pfoot" data-f="foot"></div>
+  </div></div>
+  <div class="win" id="win"></div>
+</div>
+<div class="lt anim" id="lt" style="--ain:wipeR;--d:1.2s;--dur:.9s"><div class="accent"></div><div class="panel"><div class="l1 anim" data-f="title" style="--d:1.5s"></div><div class="l2 anim" data-f="desc" style="--d:1.65s"></div><div class="l3 anim" data-f="date" style="--d:1.8s"></div></div></div>
+<script src="shared/brand.js"></script>
+<script>
+const P = BRAND.q('orient', 'landscape') === 'portrait';
+const W = P ? [1240, 72, 527, 936] : [256, 120, 1408, 792];
+document.body.classList.add(P ? 'P' : 'L');
+const win = document.getElementById('win'); ['left', 'top', 'width', 'height'].forEach((k, i) => win.style[k] = W[i] + 'px');
+const m = 'linear-gradient(#000 0 0) ' + W[0] + 'px ' + W[1] + 'px / ' + W[2] + 'px ' + W[3] + 'px no-repeat, linear-gradient(#000 0 0)';
+const cut = document.getElementById('cut'); cut.style.webkitMask = m; cut.style.mask = m; cut.style.webkitMaskComposite = 'xor'; cut.style.maskComposite = 'exclude';
+if (!P) document.querySelector('.brandbar.pb').classList.add('empty');
+BRAND.bind({ kicker: 'Highlights', title: 'Sabbath Highlights', desc: '-', date: '-', foot: 'Melbourne-Ghana SDA Fellowship' });
+if (BRAND.q('title', 'Sabbath Highlights') === '-' && BRAND.q('desc', '-') === '-') document.getElementById('lt').classList.add('empty');
+if (P) document.getElementById('lt').classList.add('empty');
+BRAND.setBg('Worship Warm'); BRAND.particles(document.querySelector('.particles'), { count: 22, alpha: .3 }); BRAND.start();
+</script>
+</body></html>

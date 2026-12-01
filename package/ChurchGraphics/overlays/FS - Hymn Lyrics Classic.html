@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>FS - Hymn Lyrics Classic</title>
+<link rel="stylesheet" href="shared/brand.css">
+<style>
+/* Live full-screen hymn on the music background: number, title, verse, current line. Fed by LyricDisplay. */
+.scene .bg { inset: 0; background-image: url("../backgrounds/BG - Hymn Lyrics.png"); transform-origin: 50% 45%; }
+html.fx .scene .bg { animation: drift 40s ease-in-out infinite alternate; }
+@keyframes drift { from { transform: scale(1); } to { transform: scale(1.025); } }
+.scene .shade { background: none; }
+.head { position: absolute; left: 0; right: 0; top: 650px; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 0 160px; }
+.badge { display: inline-flex; align-items: stretch; box-shadow: 0 10px 30px rgba(0,0,0,.45); }
+.badge .k { background: var(--orange); color: #fff; font-weight: 800; font-size: 20px; letter-spacing: .28em; text-transform: uppercase; padding: 10px 16px 10px 22px; display: flex; align-items: center; }
+.badge .n { background: rgba(20,18,16,.85); color: #fff; font-weight: 800; font-size: 30px; padding: 4px 22px; display: flex; align-items: center; letter-spacing: -.01em; }
+.title { margin-top: 18px; font-weight: 800; font-size: 56px; line-height: 1.1; color: var(--cream); text-shadow: 0 4px 24px rgba(0,0,0,.55); max-width: 1600px;
+  overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.sub { margin-top: 10px; font-weight: 600; font-size: 18px; letter-spacing: .3em; text-transform: uppercase; color: var(--gold); }
+.sub .sec::before { content: "\2022"; margin: 0 16px; color: var(--orange); }
+.sub .sec.empty { display: none; }
+.words { position: absolute; left: 140px; right: 140px; top: 888px; height: 170px; display: flex; align-items: center; justify-content: center; }
+.words .text { font-weight: 700; font-size: 54px; line-height: 1.2; color: #fff; text-align: center; text-shadow: 0 3px 16px rgba(0,0,0,.6);
+  max-height: 170px; overflow: hidden; transition: opacity .25s ease, transform .25s ease; }
+.words .text.swap, .words .tr.swap { opacity: 0; transform: translateY(10px); }
+/* bilingual (English + Twi): English on top, Twi underneath in gold; heading moves up to make room */
+.words { flex-direction: column; }
+.words .tr { font-weight: 600; font-size: 40px; line-height: 1.18; color: var(--gold-soft); text-align: center; margin-top: 8px; text-shadow: 0 3px 14px rgba(0,0,0,.6);
+  max-height: 96px; overflow: hidden; transition: opacity .25s ease, transform .25s ease; }
+.words .tr.empty, .title2.empty { display: none; }
+.title2 { margin-top: 6px; font-weight: 600; font-size: 32px; color: var(--gold-soft); text-shadow: 0 3px 18px rgba(0,0,0,.55); max-width: 1600px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.bi .head { top: 596px; }
+.bi .words { top: 876px; height: 196px; }
+.bi .words .text { max-height: 98px; }
+.idle .words .tr { opacity: 0; }
+.idle .words .text, .idle .head { opacity: 0; }
+</style></head>
+<body class="idle">
+<div class="scene">
+  <div class="bg"></div>
+  <canvas class="particles"></canvas>
+  <div class="shade"></div>
+</div>
+<div class="head">
+  <div class="badge anim" style="--ain:fadeUp;--d:.1s"><span class="k" id="kind">Hymn</span><span class="n" id="num"></span></div>
+  <div class="title anim" id="title" style="--d:.25s"></div>
+  <div class="title2 anim empty" id="title2" style="--d:.32s"></div>
+  <div class="sub anim" style="--d:.4s"><span id="book"></span><span class="sec" id="sec"></span></div>
+</div>
+<div class="words anim" style="--ain:fadeIn;--d:.55s;--dur:.6s"><div class="text" id="text"></div><div class="tr empty" id="tr"></div></div>
+<script src="shared/brand.js"></script>
+<script src="shared/hymn-feed.js"></script>
+<script>
+(function () {
+  const $ = id => document.getElementById(id);
+  BRAND.particles(document.querySelector('canvas.particles'), { count: 26, alpha: .28, rise: .18, size: [2, 14] });
+  let song = null, lastText = null;
+  const fitText = bi => { BRAND.fit($('text'), bi ? 48 : 54, 28); if (bi) BRAND.fit($('tr'), 40, 24); };
+  function setMeta(x) {
+    const extra = parseInt(x.number || '0', 10) > 695;
+    $('kind').textContent = extra ? 'Song' : 'Hymn';
+    $('num').textContent = x.number || '';
+    $('num').parentElement.style.display = x.number ? '' : 'none';
+    $('title').textContent = x.title || '';
+    $('title2').textContent = x.title2 || ''; $('title2').classList.toggle('empty', !x.title2);
+    document.body.classList.toggle('bi', !!x.bilingual);
+    $('book').textContent = x.book || '';
+    $('sec').textContent = x.section || '';
+    $('sec').classList.toggle('empty', !x.section);
+  }
+  function setText(t, tr, animate) {
+    const key = t + '|' + (tr || '');
+    if (key === lastText) return;
+    lastText = key;
+    const el = $('text'), te = $('tr');
+    const put = () => { el.innerText = t; te.innerText = tr || ''; te.classList.toggle('empty', !tr); fitText(!!tr); };
+    if (!animate) { put(); return; }
+    el.classList.add('swap'); te.classList.add('swap');
+    setTimeout(() => { put(); el.classList.remove('swap'); te.classList.remove('swap'); }, 250);
+  }
+  // The background always shows. Heading and words animate in per song, and the words follow LyricDisplay.
+  HYMN.onUpdate(x => {
+    const hasSong = x.connected && !!x.songKey;
+    document.body.classList.toggle('idle', !hasSong);
+    if (!hasSong) { lastText = null; return; }
+    if (x.songKey !== song) {
+      song = x.songKey; setMeta(x); lastText = null; setText(x.visible ? x.text : '', x.visible ? x.translation : '', false);
+      document.body.classList.remove('in'); void document.body.offsetWidth; document.body.classList.add('in');
+      return;
+    }
+    setMeta(x); setText(x.visible ? x.text : '', x.visible ? x.translation : '', true);
+  });
+  BRAND.start();
+})();
+</script>
+</body></html>

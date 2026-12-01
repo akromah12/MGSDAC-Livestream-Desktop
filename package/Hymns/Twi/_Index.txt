@@ -1,0 +1,770 @@
+﻿001	Ayeyi Nka Nyame Tumfo
+002	Yɛn Nyame Hen'Abɔde Ny'naa
+003	Nyame Wɔ Yɛn Mu Ha
+004	Me Kra Yi Soro Hen' Ayɛ
+005	M'anidaso Ny'naa Ne Nyame
+006	O Monsom Aw'rade 'Hokeka
+007	Aw'rade Di Hen' Sion
+008	Yebom Hyia Bisa Awurade Hɔ
+009	Ma Wiase Nnipa Nyinaa Nto
+010	Kristofo Mmom' Nto Dwom
+011	Kamfō Abraham Nyame
+012	Yɛde 'Hosɛpɛ Kamfo Wo
+013	Nnwom Foforo Na Monto
+014	Momma Yɛnkamfo 'W'rade Din
+015	Me Bɔfo Ne Me Hen'
+016	Mo Nnipa a Mote Wiase
+017	Abɔde Ne Soro Wura
+018	O, 'Nɔpa Ns'romma a Wohy'rɛn
+019	Monto Dwom Fof'ro Mma
+020	Munyi 'W'radè Ayɛ!
+021	Nyame K'ro a Womporɔ Na Wonhu Wo
+022	Nyame Ne Yɛm Dwom
+023	Ahurusi Dɔn Rewosow
+024	Nsoromma Biara Bɛto Dwom
+025	Munyi Aw'rade Ayɛ
+026	Monkamfo Aw'rade, S'rofo
+027	Mo a Mo Komam Tew
+028	Momma Yenyi Aw'rade Ayɛ
+029	Monto 'Yeyi Dwom Mma
+030	Nyame Kronkron, Yɛkamfo W'
+031	Me Kra, Kamfo Aw'rade Kɛseyɛ
+032	Sɛ Yɛhyɛ Nyame 'Nounyam Yɛn
+033	Monto Dwom Fof'ro Mma No
+034	Nyan Dwom No
+035	Momfa Dwonto Ne Anuonyam
+036	O Wo a Me Kra Ho Sɛpɛ No
+037	Me Kra Kamfo Wo Yɛfo No
+038	Sɔre, Me Kra Sɔre!
+039	Aw'rade, Wobɛte Me Nne
+040	Nyame Indeɔda Pa No
+041	Nyankopɔn Anuonyam H'ran a
+042	B're a 'Dekyee Hann Hy'rɛn Wim Yi
+043	Sɛ Anim Rebuebue
+044	Adekyee Aba
+045	Bue W'apon Fɛfɛ No Seesei
+046	Wo Ne Me Ntra, Onwin' Adwo
+047	Nyame' a Woyɛɛ S'ro Ne 'Sase
+048	A Dekyee Hann De Bɔkɔɔ
+049	'Gyenkwa, Hy'ra Yɛn Anwumm're Yi
+050	Wo Ne Me Ntra
+051	Ade Resa Wɔ Atɔe
+052	A Fei Ade Resa
+053	Nyame, Miyi W'ayɛ 'nadwo 'i
+054	Hann Pa, Nyame Dom a
+055	Yesu 'Guanhwɛfo Pa, Tie Me
+056	Nyame, Dā a Wode Mae No Asa
+057	Afei 'Bɔde Ny'naa Reda
+058	Tie, Anwumm're Dwom Regyigye
+059	Yɛwɔ Dɛw Kɛse, B'rč a Yehyiam'
+060	Hy'rafo Yesu, W'asɛm So
+061	Nyame Wɔ Ha!
+062	Sɛnea Wo Trabea Yɛ Fɛ Fa
+063	Bra Ma Yɛnto Dwom Mma'
+064	Nyame, Fa Wo Nhyira Pɔn Yɛn
+065	Nyame Ne Wo Ntra
+066	Nyame Ne Wo Ntra
+067	A W'rade, Gya W'akoa Kwan
+068	Yɛde Dɛw Rekɔ Yi
+069	'W'ra, Yɛ Yɛn Kronkronfo
+070	Yi Agya N' Ayɛ
+071	Bra, ɔhene Tumfo
+072	A Nadwo Nsoromma Bɔfo
+073	Kronkron, Kronkron, Kronkron
+074	Nyame 'Somdwoe Te Sɛ
+075	Nea 'Yɛ Nwanwa Kyen So
+076	'Dɔ a Ͻrennyaw Mma Menkɔ
+077	O Nyame Dɔ Kɛsen'
+078	Nyame Dɔ Yɛn Sɛ ɔsomaa
+079	Nyame Dɔ Yɛ Den Yɛ Nokwar'!
+080	Nyame Wiase, Sɛnea Ͻtrɛw
+081	Sɛ Mede 'Bɔfo Tɛkrɛma Kasa
+082	Yehowa 'Hengua No Anim
+083	Omonsom Hen' No, S'ro
+084	Nyankopɔn Tweaduampɔn
+085	Daa Agyā a Wutumi Gye Nkwa
+086	Woyɛ Kɛse
+087	Nyamč a ɔkasaa Mfiase No
+088	Mɛto Nyame Tumi Ho Dwom
+089	Ma Wɔn a Wɔte Wiase Ny'naa
+090	Daa Nyamč a Wo Tumi Kura
+091	Mo Awɛmfo Ne 'Kronkronfo
+092	Wiase'i Yɛ M'Agya De
+093	Ade a Ͻyɛ Fɛ Ny'naa
+094	Abɔde a Ͻwɔ Hɔ Ny'naa
+095	Sutɔ Ama Nhw'ren Apae
+096	ɔsoro Ntremu Kɛse No
+097	Ewim Abɔde Kɔntɔnkrɔn
+098	So Wubetum' Akan Ns'romma
+099	Nyame Bɛhwe Wo So
+100	Wo Nokwar'di Dɔɔso
+101	ɔs'ro Agya Dɛɛfo No Mma
+102	Mmepɔ a Atwā Ahyia Yi Na Mema
+103	Nyame, Yɛn Tete Boafo Pa
+104	Me Hwɛfo Bɛma M'ahiade
+105	Monto Yehowa 'Yeyi Dwom!
+106	Munyi Yɛn Nyankopɔn Ayɛ
+107	Nyame Nam Ahintasɛm So
+108	ɔdom Nwanwa! Nne a Ͻgyee
+109	Yɛn Aw'rade Dɔfo Dom
+110	Nyame Ahummɔb'rɔ
+111	M'agya Nyankopɔn Yɛ Tumfo
+112	Momma Yɛmfa 'Hosɛpɛ
+113	Sɛnea 'F'rote P're Hwehwɛ Nsu
+114	Onyankopɔn Adɔe Mu Trɛw
+115	O Bra, O Bra Immanuel
+116	Wɔwoo No Agya No Dɔ Mu
+117	Yɛn Nyamč a Wɔawo No
+118	Bųronya Da No Abɔfo No
+119	A Bɔfō a Mufi 'Nuonyam Mu
+120	Dwom Bi Wɔ Ewim Hɔ!
+121	Monkɔla No Mmepɔ So
+122	Tie! Abɔfo To Nnwom Sɛ
+123	Sɛ Tetefo De 'Nigye
+124	Mmoa Adididan Mu, Wannya Mpa Biara
+125	Wiase Nni Dɛw
+126	Awɔb're No Mfimfin'
+127	Kokoaa Kronkron, 'Hobrɛasefo
+128	Pue, Wo ɔsoro Hann Fɛfɛ
+129	Sɛnea Esii 'Nadwo Bi
+130	'Nadwo Bi a Wim Atew No
+131	Hwɛ Sɛnea Nhw'ren Bi Apue
+132	Omommra, 'Gyidifo
+133	Wɔawo S'ro 'Bofra Kristo Nnɛ
+134	Yesu, 'Hoɔfɛfo a Wodwo
+135	O Kųro Ketewa Betlehem
+136	Kristofo, Munni Dɛw
+137	Yɛn Apuei Ahemfo Baasa
+138	Sɔre, Hwɛfo, Na Di Akyi
+139	A Nadwo Bi a Nguanhwɛfo
+140	Wugyaw W'ahengua No Ne
+141	Akokoaa Bɛn Na ɔreda
+142	Yɛtee Abɔfo Nne S'ro
+143	'Nadwo Komm, 'Nadwo Kronn
+144	O Monto Betlehem Ho Dwom
+145	Aseda Ne Nkamfo Nnwom
+146	Sɛ Mekan Tete Abasɛm Dɛdɛ No
+147	Kristo Gyina Bepɔ So
+148	'Dɔ a Emu Trɛw Na Ͻk'rɔn
+149	B're Bi Dawid Ahenk'ro Nom
+150	Hena n'ɔda Mmoa Dan Mų a
+151	Yesu Nantee Saa Bonhwa Yim'
+152	Ka Yesu Ho Nsɛm Kyerɛ Me
+153	Somdwoe Hen', Di Me Pɛ So
+154	Sɛ Mehwɛ Asɛnnua Nwanwá a
+155	Sɛ Mehwɛ Asɛnnua Nwanwá a
+156	Nea Wop'raa Ne Ti Kronn No
+157	Kɔ Getsemane Sum Mu
+158	Wowɔ Hɔ B'rč a Wɔbɔɔ Me W'ra
+159	Bepɔ Bi So Na Asɛnnua
+160	Kɔ W'anim Sɛ ɔberempɔn
+161	Wudi Hen' Dua Nwanwa So
+162	Anwanwa Dɔ Bɛn Ni
+163	Dua No Ho
+164	Koko Bi Wɔ Aky'ri Nohoa
+165	Hotefo, Monhwɛ Anuonyam
+166	W'ra Kristo Asɔre Nnɛ
+167	Haleluya! To Ma Yesu!
+168	So ɔsoro Nkanea agye
+169	Mommra, 'Gyidifo, Monto
+170	Mommra, 'Gyidifo, Monto
+171	'Nuonyam Yɛ Wo De
+172	ɔko Kɛse N' Aba Awiei
+173	Kristofo, Munni Dɛw Nto Dwom!
+174	Yɛn 'Nidaso Ns'romma Bepue!
+175	'Duaba a Woduae Ayi 'Habammono
+176	Munhy'ra Dā a Wasɔre No
+177	Yesu, Wo Mogya Ne Trenee
+178	Woyii Kristo a Wɔahy'ra No
+179	Nkwagye Dɔ Anwanwasɛm No
+180	O Muntie Yɛn Anwanwasɛm Yi
+181	So Yesu Fa Ho, B're a Koma
+182	Kristo Tč Ase! Ma Wɔnto Dwom
+183	Mɛto Yesu Dɔ Ho Dwom
+184	Yesu Tuaa Ne Ny'naa
+185	Yesu Ne Me Wiase Nyinaa
+186	Mahu Yɔnko
+187	Yesu, Nnebɔn'yɛfo Yɔnko
+188	Me Dwom Yɛ Dɔ Nwanwa
+189	Hena N'ɔma Me Koma Dɛw
+190	Yesu Dɔ Me
+191	S'ro Dɔ a Ͻsen Dɔ Nyinaa
+192	O, S'ro Guanhwɛfo
+193	'Gyenkwa, Ky'rɛ Me Da Biara
+194	Yɛto Kųrom Asetra Ho Dwom
+195	Nhyira Bosu
+196	Ka Tetesɛm No Ky'rɛ Me
+197	Me Guanhwɛfo Ne Dɔ Hen' No
+198	So Metumi Anya Mfaso
+199	Ti a Wɔhyɛɛ No Nsɔekyɛw No
+200	A W'rade Reba
+201	Kristo Reba! Ma Abɔde
+202	Mohnyɛ No Anuonyam Hen'
+203	Yi Ne Nokwar' Mmiɛnsá a
+204	Bra, Yesu a Yɛatwɛn Wō Abrɛ
+205	Anɔpa Fɛfɛ No Reba Ntɛm So
+206	Mehyia Kristo m'Agyenkwa No
+207	Ebia Ͻbɛyɛ 'Nɔpa a Ade Rekye
+208	Yesu Ba a, Sum Bonhwa Befi Hɔ
+209	Anuonyam Da No Reba
+210	Munnyan Na 'Nadwo Retwam Ntɛm
+211	Hwɛ! ɔreba Mununkum Mu
+212	B're Adu Sɛ Awurade Ba
+213	Yesu Resan Aba Bio'
+214	Yɛwɔ 'Nidaso Yi Wɔ Yɛn
+215	ɔhen' No Bɛba, Br a 'Nopa
+216	Sɛ Wɔbobɔ Din S'ro Noho a
+217	A Safon' Atwɛn Yie
+218	Dá a ɔbɛba
+219	Yesu Ba 'Nuonyam Mu Sɛ
+220	Sɛ ɔbá a!
+221	Di Dɛw, 'W'rade Yɛ Hen'
+222	Tie Sɛ Nsanku Ne Nne Mpem Du
+223	MonhyɛN' Ahenkyɛw Pii
+224	Monhwehwɛ 'Henni N' Kan
+225	Nyame Da N'at'rimpɔ Adi
+226	Momma Mo Ti So
+227	Baabiara Nea Owia Hyerɛn
+228	Momma Yɛnto Anuonyam Dwom
+229	Mo Ny'naa Mmɔ 'Se Yesu Din Mu!
+230	'Nuonyam, 'Nidi Ne Nkamfo
+231	Nɔhyira Ne ɔhen' a
+232	Nkotodwe Ny'naa Nkoto
+233	Kristō a W'anuonyam Hy'rɛm Wim
+234	Kristo, Wiase Hann, Obi Nka Ne Ho
+235	Kristo Ayɛ Nokwar' Fapem
+236	Medɔ Wo
+237	Mehoa Me Ho Kristo 'Sɛnnuam
+238	Yesu Din Yɛ Dɛ Dɛn Ara
+239	Yesu a Wosom Bo
+240	Aw'rade Yesu
+241	Yesu Wo Ho Adwen Nkutoo
+242	Yesu Pa, Yɛn Koma 'Nigye
+243	Anuonyam Ne 'Somdwoe Hen'
+244	Yesu Ho Dwom Na Mɛto
+245	Yesu Ho Nsɛm Pii
+246	Guammaa No Fata Ampa
+247	Bra, Me Kwan, Nokwar' Ne Nkwa
+248	Sɛnea Medɔ Yesu
+249	Yi No Ayɛ
+250	Anka Manya Tɛkrɛmá Apem
+251	ɔte Ase
+252	Mommra Mma Yɛnto Nnwom
+253	Din Fof'ro Bi Nte Sɛ Yesu
+254	Oduyɛfo Kɛse N' Abɛn
+255	Mintumi Nky'rɛ Senti a Nea
+256	Nyame Asomfo, Momma Mo W'ra So
+257	Sian Bra, O ɔs'ro Dɔ,
+258	Bɔ Y'asu Fof'ro Wɔ S'ro Tumi Mu
+259	Twe Yɛn Mantam Wo Honhom Mu
+260	Sian Bra Me So, Honhom
+261	A W'rade Honhom Yii Ne Pɛ
+262	'Dɛw Honhom Kronkron
+263	Nyame Gyaframa Kronkron
+264	Anka Manya Nkwa Gyaframā a
+265	Honhom, Hom Gu Me So
+266	Nyame Honhom
+267	ɔs'ro Honhom Tie Yɛn Mpaebɔ
+268	Honhom Kronkron, ɔs'ro Hann
+269	Honhom Kronkron, S'ro Abu'b'ru
+270	Abu'b'ru Kronkron a Woresian
+271	Bubu Nkwa Bodoo No Ma Me Wura
+272	Fa Kyerɛw Kronkron Nsoromma
+273	Aw'rade Mede W'asɛm No
+274	A Sɛm a 'Bɛyɛɛ Nipa
+275	O Hann Nyame
+276	Nnaase Nka Nyame a ɔnam
+277	Wo Nwoma Pa Kronkron No Ho
+278	Yesu, Wokasa Ky'rɛɛ Nnipa
+279	Wo De Twer' No
+280	Mommra, Nnebɔn'yɛfo 'Hiafo
+281	Mede Me Nkwa Maa Wo
+282	Mete Wo Nne Pa a
+283	O 'Yesu a Wugyina
+284	Wo Nti Merebɔ Mpae
+285	Yesu Refrɛ Yɛn Wɔ ɔbra
+286	Nɔkwa Nsɛm Nwanwa No
+287	Yesu De Nne Bɔkɔɔ Gu So Refrɛfrɛ
+288	M'igu So Rekɔ Kalbre
+289	Agyenkwa No Pɛ Sɛ ɔhyɛn Wo Komam'
+290	Twa W'ani Kɔkwɛ Yesu
+291	Yenhuu Wo Sɛnea Ͻfata
+292	Yesu Maba
+293	S'ro Agya Hy'ra Yɛn Seesei
+294	Tum' Wɔ Mogya Nom'
+295	Bɔn'yɛfo Hene Ne Me
+296	'W'ra, Mereba Fie
+297	Nyankopɔn Hu Me Mmɔbɔ
+298	Medem' Bɔne Ma Yesu
+299	Fa F'ri Yɛn Sɛnea Yɛde F'ri
+300	Tete Bo a Medan Wo
+301	Twe Me Bɛn Wo Koma Ho Ara
+302	Bun' No Mu
+303	Yesu 'Sɛnnuan' Ase Na
+304	Yɛn Agyanom Gyidi Tim Hɔ
+305	Ma Me Yesu
+306	Twe Me Bɛn Yie
+307	Mereba ' Sɛnnuan' Ase
+308	Wo De Kōraa
+309	Migyaw Ne Nyinaam'
+310	Metwiw Abɛn Yesu Nkyɛn Yie
+311	Mɛyɛ Te Sɛ Yesu
+312	Dua No Ho
+313	Sɛnea Mete'i
+314	Sɛnea Mete'i
+315	Sɛ Me Ne Nyame Renantew
+316	Fa Wo Nkwa No Tra Me Mu
+317	Di M'anim Kɔ Kalbre
+318	'Sen Suky'rɛma
+319	Mepɛ Sɛ Meyɛ Kristoni
+320	Abɔde W'ra, Ayeyi Ny'naa Wɔ Wo
+321	Yesu Medo Wo, Minim Sɛ Wowɔ Me
+322	Hwee Nni Ntam
+323	Anka Manya Komá a Bɔn' Nnim
+324	Sɛnea Mete'i Mɛyɛ Wo De
+325	Yesu, Mama M'asɛnnua So
+326	Bue M'amiwa Na Ma Minhu
+327	Mepɛ Yesu Mmom Sen Sika Ne Dwetɛ
+328	So Yesu Nko Nsoa 'Sɛnnua No
+329	Fa Wiase, Na Ma Me Yesu
+330	Gye Me Bra, Me Wura Ma
+331	O Yesu Mahyɛ Wo Bɔ
+332	Afei Mahu Mogya 'S'rɔkye
+333	'Suboni No Nteam Wɔ Yordan
+334	Wo, Nhyira Biara Nsuti, Bra!
+335	Kristo Apata 'Ma Bɔne
+336	Bura Bi Wɔ Hɔ Mogya Ma
+337	Wɔagyem'
+338	Wɔagyem'
+339	Nyankopɔn Ne Me Nkwagye
+340	Yɛate Nne Dɛdɛ Bi Sɛ
+341	Anuonyam Nka Nyame
+342	Fof'royɛ Mfitiase Da Ne Nnɛ
+343	Mɛto Me Gyefo No Ho Dwom
+344	'W'ra, Medɔ W'ahemman
+345	Kristo Ne Wiase Hann
+346	'Wura a Woma W'asafo 'Yaresa
+347	Asafo No Tim Botan So
+348	Asafon' Wɔ Fapem K'ro
+349	Nyame Yɛ 'Dɔ
+350	Nɔhyira Ne Hamá a
+351	Nyame, Wo Nsa Na Aky'rɛ
+352	'Yi Ne Me Pɛ
+353	Agya, Boa Wo Wiasem' Nk'rɔfo Ma Wɔnyɛ
+354	Nyame, Wɔ Dɔ Na Ͻbɔɔ Nnipa Ny'naa
+355	ɔbra Kwan Horow Yi Mu a
+356	Mō Modɔ Mo Kuro Som No
+357	Bɛyɛ 'Dwuma
+358	A Ky'riky'ri Ne Bɛnkyɛe Nyinaa
+359	Tie! Yesu Nne Gu So Refrɛ
+360	Wofi Apuei Mmepɔm'
+361	Tie! Mete 'Guanhwɛfo No Nne
+362	Ma 'Sɛnnuan' So
+363	'W'rá a Wode Dɔ Som
+364	Yesu Kristo, Yɛn Nnwom Foro Ba Wo Hɔ
+365	O Sion, Yɛ Ntɛm Na Wie
+366	Apaafo a Wɔboaboaa Nnɔbae Pa
+367	Gye Wɔn a Wɔrey'ra
+368	Wɛmfom Hyɛn 'Sɛmpa T'robɛnto
+369	Nnɔbae No Bɛba
+370	Yɛto Kristo Ho Dwom
+371	Ma No So
+372	Wɔn Nan Ase Yɛ Fɛ
+373	Kɔhwehwɛ Wɔn Yiw
+374	Yesu, Ne W'asafo Ntra
+375	Yɛ 'Dwuma Ade Resa
+376	Ade Ny'naa WɔW', Yenni 'Kyɛde
+377	Wo Ne Kristo Nkɔ Anim
+378	'W'ra No Se: "Kɔla M'asɛmpa
+379	Yɛde 'Bofra Yi MaW'
+380	A Kwaaba, 'Home Da Pa!
+381	Homeda Yɛ Da Kronkron
+382	Anigye Ne Homeda
+383	Anigye Ne Homeda
+384	Dapɛn Fof'ro Mu Nyame
+385	A Debɔ Mu ɔbohemma
+386	Wɔtoo Dwom Kronkron No
+387	ɔhome Da, Fa 'Somdwoe
+388	Mma Mo W'rɛ Mfi Hom'da
+389	Hann Mu Hann, Bɛkanyan Me
+390	'W'ra YɛdɔW' Homeda
+391	A Kwaaba, ɔhome Da
+392	'Wura, Yɛaba Ha Owitɔe
+393	Homeda Ne Ne Hann Wura
+394	Yegyaw Haw Ny'naa Hy'ra
+395	Sɛnea Nnomaa Guan Awɔ Ne Wim a
+396	'Wura, Wo Dɔ Afrɛ Yɛn Ha
+397	A Bans'ro Na Yɛn Wura Siesie
+398	Wɔabubu Wiase Paanoo
+399	Aniso Amanne Yim' Na
+400	Mede Dɛw Rebehyia Me W'ra
+401	Yɛreyɛ Saa ɔsom Yi Bio
+402	Yɛnam Kristom Fofroyɛ Ne
+403	Momma Yɛmmom Nkoto
+404	Momma Yɛnsɔr' Mfi Pon Yi Ho
+405	Nyamč a Wonhu Wo Nso Wobɛn
+406	'Dɔ Tew 'Hobrease Ne Adɔe
+407	B'rč a Nyame Mma De Ne
+408	'W'rá a Wudi Hen S'ro 'Nuonyam Mu
+409	Yesu Frɛ 'Hotefo
+410	'W'ra, 'Bodoo a Yebubu Yi
+411	Kamfo Nyame Ba No
+412	Ne Bra Bɛhoa Me Sen Suky'rɛmma
+413	Nyame Name N'adiyifo So
+414	Nnua Pa a S'ro Honhom No Dua
+415	'W'ra Kristō a Tumi Ny'naa Wɔ No
+416	Atemmu Adu
+417	O Adwempa, So Ebetum'
+418	A Temmu Da, 'Nwanwade Da!
+419	Ͻrenkyɛ, Nyankopɔn
+420	Yerusalem, M'anigye Fie
+421	'Hotefo A WɔreIndeɔ No Ny'naa
+422	Yɛnam Rekɔ Sion
+423	Wɔka Wo Ho Anuonyam Nsɛm
+424	Wo, ɔman a Medɔ Wo
+425	Kronkron, Kronkron Ne Abɔfo No Dwom
+426	Mehu ɔhen' No, Nea 'Bɔfo To Dwom
+427	Daa 'Dekyee 'Sase N' So Na
+428	ɔdɛw Nom', Daakye Bi
+429	Sika Yerusalem a
+430	Odew Beba 'Dwuma No Awiei
+431	Aky'riky'ri Hɔ
+432	So Yebehyiam Asu No So
+433	ɔpedu Ah'row Mpem Du
+434	Yɛka Hy'rafo Man No Ho Nsɛm
+435	'Nuonyam Amam
+436	Kuro No
+437	Me S'ro Fie Hy'rɛn Na Ͻyɛ Fɛ
+438	Mubehu Sɛ Mo W'ra Reba
+439	Mibisae Sɛ: Ha Ne Fie War'?
+440	Sɛnea Kristoni 'Nidaso
+441	Mihuu Brɛfo Mmɔb'rɔni Bi
+442	Amanneɛ No Yɛ Dɛ Wɔ 'Kwantuni
+443	'Desae Bi Nni S'ro Ho
+444	Meyɛ 'Hɔho Ne ɔkwantuni
+445	Meyɛ 'Hɔhɔ Wɔ Ha
+446	Hwɛ 'Nuonyam Bi a Ͻrepwe
+447	Fi Tete Na Wɔabɔ Nguankuw
+448	B're Bɛn Na Mehu Yesu Ne No
+449	Ahotɔ 'Sase Bi Wɔ Hɔ
+450	Sion Fɛfɛ a Wɔayɛ No S'ro
+451	Momma Yemmom Ntra
+452	ɔs'ro Dwom Bɛn Na Egyigye Po So Yi
+453	Yɛate Afi 'Sase Kronkron No So
+454	So Wunhu Sɛ Yesu Reba
+455	Daa Dɔ a Ͻso Nte Da No
+456	Mewɔ Adamfo Pa Bi
+457	Medɔ Sɛ Mɛka 'Sɛm No
+458	Ma MemmɔW' Pii Kristo
+459	Sɛ 'Yef'rokun 'Te Ne Nk'rɔfom'
+460	Sɛnea Nsu Dwudwo Sukɔm
+461	Me Kra Yɛ Komm: Aw'rade Wɔ W'afa
+462	Nokwasɛm Pa Ni, Yesu Yɛm' De
+463	Asomdwoe Pa, Bɔne Sum Wiase Yim
+464	Sɛ Mitumi Hu Me Din No
+465	Metee Sɛ Yesu Nne Ka Sɛ
+466	Anadwo Yi, Wɔ me Honhom
+467	Nɔkaw So! Ma Yɛnto Ho Dwom
+468	M'Agya Wɔ Afie Ne Nsase Bebree
+469	Ayɔnkofa Ni, S'ro Anigye Ni
+470	Owia Hann Wɔ Me Komam' Nnɛ
+471	Agya, Ma Yɛn W'asomdwoe No
+472	Etɔ Dá a Mete Dwom Bi
+473	Wo Nkyɛn Ara Nyame, Wo Knyɛn Ara
+474	Fa Yesu Din Bata Wo Ho
+475	'Yaresa 'D'ru Wɔ Gilead a
+476	Woyi Nnesoa Nyinaa Wɔ Kalbre
+477	Mo 'W'rɛhowfo Mommra Nea
+478	Mpaebɔ B're Pā a
+479	O Yɛ Komm
+480	Aw'rade, Amansan Agya
+481	Aw'rade, Amansan Agya
+482	Agya, Di M'anim Daa Daa
+483	Mihia Wo B're Nyinaa
+484	MihiaW', Yesų a Wosom Bo
+485	'Sɛ Sɛ Meka M'amane Ky'rɛ Yesu
+486	Agya Metrɛ Me Nsam Ky'rɛ Wo
+487	Me Nko Meba Turo Mu Hɔ
+488	Midii Kan Mesrɛɛ Hann
+489	Yesu, Me Kra Dɔfo Pa
+490	Yesu, Me Kra Dɔfo Pa
+491	Sɔhwɛ Bere Mu No
+492	Agya Ky'rɛ Me Nea Menka
+493	Na Mete Sɛ Subura Ho ɔbaa No
+494	"Yebehu Yesu", 'Fisɛ Sunsuma Nyin
+495	Beae Bi Wɔ Hō a Home Pa Wɔ
+496	Daa Dɔ, Yenni Adepa Bi De Brɛ Wo
+497	Adasamma Agya Dɛɛfo
+498	Me Ne Wo Da So Wɔ Hɔ Adekyee B'rem
+499	Yɔnko Bɛn N'ɔte Sɛ Yesu
+500	Hyɛ Da Tew Wo Ho Wo
+501	Mpaebɔ B're Pa No
+502	Me Kra Owia, O Agyenkwa
+503	Kommyɛ Beae Bi Wɔ Hɔ
+504	'W'ra Yesu, Dwen Me Ho
+505	Mihia M'adofo Mpaebo No
+506	Yɛn Nyame Ne Abankɛse
+507	Me Ne Yesu Wu, Na Wɔagyem' Atom
+508	Me Ne Yesu Bɛkɔ Baabiara
+509	Aw'rade 'Hotefo
+510	Sɛ Woma Nyame Kyerɛ Wo Kwan
+511	Minnim Nea 'Nti Nyame Ayi
+512	B'rč a Mihia No No, Yesu Bɛn Me
+513	Mete Soro Dɔ Mu Yi
+514	Yɛn Nkwa Wura Ne Yɛn
+515	'W'rade Ne Me Hann
+516	M'Agyenkwa No Di M'anim Daa
+517	Mede Gyidi Hwe Wo
+518	Megyina Kristo, Me Hen' Bɔhyɛ No So
+519	To Wo Sųro Gu Mframam
+520	M'Aw'rade Yesu Yɛ
+521	Mmɔb'rɔhun' Bun' Kɛse No!
+522	M'anidaso Nsi Hwee So Sɛ
+523	Me Gyidi Anya Homebea
+524	Eye Sɛ Metwere Yesu
+525	Botan a Ͻk'rɔn Sen Me Ne Hintabea
+526	Nyame Somaa Ne Ba Yesu Ma
+527	Ahum Biarā a Ͻbebɔ Mu
+528	Aw'rade Ne Yɛn Botantim
+529	Ne Ntaban 'Se
+530	B'rč a 'Somdwoe Ba Sɛ Asuten Me Kwan So
+531	Yebesi Dan ɔbotan No So
+532	Da Biara Ne Dɔnhwerew Biara Mu
+533	Anka Manya Gyidė a Enhim
+534	So Wo Sɛkyɛ Begy'na ɔbra 'S'rɔkyɛm'
+535	Metwer' Wo, Aw'rade Yesu
+536	Nyamč a Wotrɛw S'ro Hyɛnhyɛn Nom'
+537	ɔky'rɛ Me Kwan! Anigyesɛm
+538	O Yehowa Tumfo, Gya Me
+539	Mɛhwehwɛ 'Gyenkwa Mmabun B'rem'
+540	Yesu Brɛfo a Wodwo
+541	'W'ra, Kasa Ky'rɛ Me Na Mede
+542	Yesu, Yɔnko Ne Yamyefo
+543	Yesu Mmofra Nkumaa Yɔnko
+544	Yesu, Hyirafo Maria Ba
+545	'Gyenkwa, Ka Yɛn Sɛ Guanhwɛfo
+546	'W'rade Ne M' Hwɛfo
+547	Wone M'adehum'
+548	Monkamfo Dɔ Nyamč a Ne Mu
+549	Nguankuw No Guanhwɛfo Pa
+550	Nhwiren a Enyin, Nsu a Ͻsen Ny'naa
+551	Yesu, 'Gyenkwa, Ky'rɛ Me Kwan
+552	'W'rade Ne M' Hwɛfo
+553	Yesu, Ky'rɛ Yɛn Kwan
+554	Ma Me Ne Wo Nnantew, Nyame
+555	Mmabun Hwɛfo, 'Dɔ Ne
+556	Sɛnea Tete Hotefo No
+557	Mommra, Mo Asedafo
+558	N'adebɔ Mu Aba No Nti
+559	Yɛde Yɛn Koma, Nsa
+560	Ma Ateasefo Nyinaa Nta Aseda Dwom
+561	Yɛdɔw Afuw Na Yegu
+562	Mommra Mmɛto Twab're
+563	Obiara Mfā 'Yeyi Nč Nnaase
+564	Owipuei Ne Owitɔe Ne
+565	Asase Ahoɔfɛ Ne
+566	Yɛda W'asč Agya
+567	'Yɛ Nea Wopɛ, 'W'ra
+568	'W'rade, Fa Me Dommum
+569	Nɔtwa Me Ho, 'Gyenkwa Brɛfo
+570	Nyɛ Me; Kristo Na 'Nuonyam Kɛse Nka No
+571	Dɛn Na 'W'rade Hwehwɛ
+572	Fa W'ade Tit'riw Ma 'W'ra No
+573	Ebia Na Ͻnyɛ Mmepō Atifi
+574	O'W'ra, Ma Me Ne Wo Nnantew
+575	Brɛ Wo Koma Ase Ma Wiase 'Hiade
+576	Sɔre Ma Dwuma Ne Nuandɔ!
+577	Yesu Koma Mu Hɔ
+578	Mesoma Mo ɔɔdom Mma Munni Nkonim
+579	ɔdɔ Ma Yɛn Ho Tɔ Yɛn
+580	Me Kanea Kumaa Yi
+581	Yesu Asafo No Toto N'apon Mu
+582	Kristo, Yɛne Wo Yɛ
+583	Mo a Munim 'W'ra No Dom No
+584	Honhom Bi Wɔ Ewim a
+585	B're a Wɔmaa Kristo So No
+586	Dɛw a Ͻyɛ Sɛ Yɛsom Ha
+587	Kristom Nni Apuei Annà Atɔe
+588	Aman Nyinaa W'ra
+589	Honhom Kronkron, Dɛɛfo Pa
+590	Yɛne Nyame Nantew
+591	Yɛn 'Dwumayɛ nč Agodim'
+592	'Wɛmfo, Ka Yɛn 'Nadwosɛm
+593	Mm'rč a Ͻte Sɛɛ Yim', Wuhia
+594	Ahenni No Ba, Dɛn Nti Na Wotɔ Nko?
+595	Momma Kanea Biara Nhyerɛn
+596	Monhwehwɛ 'Tempɔn No
+597	Mo Awurade Nkoa
+598	Monwɛn, Mo 'Hotefo, Monnyan
+599	Munni 'H'rusi, 'Gyidifo
+600	Wɔama 'Gyidifo Nyinaa Bɔhyɛ Pa
+601	Sion Fasu So Awɛmfo
+602	Onua, Di Nokware, Yesu Reba Ntɛm
+603	Kristoni, Nnye W'ahome
+604	Yennim B're Ko No a Owura No Reba
+605	Me Kra, Yɛ Ahweyie!
+606	B're Bi Ha Ma Nipa Ne 'Man
+607	Anuonyam Ne Dom Nyame, Hwie
+608	Mo, Kristo Nsraafo a Mowɔ
+609	So Meyɛ 'Sɛnnuan' Ho Sraani
+610	O Kristoni, Ow'ra No Hyɛ Wo Sɛɛ Nyan
+611	Me Kra, Nyan, Bɔ Mmɔden Biara
+612	Me Kra, Nyan, Bɔ Mmɔden Biara
+613	Fa W'adoɔden No Ko Ko Pa
+614	Monhyɛn Akobɛn! Hwɛ
+615	Monsɔr' Nyame Mmanin
+616	Kristo Nsraafo Monsɔr'!
+617	Yɛte Ase, Yɛte Nkwa Mu
+618	Monsɔr' Nnyina Mma Yesu!
+619	Di Yɛn Anim, Daapem Hen
+620	Migyina Yordan Agya Hɔ
+621	Agya Dɛɛfo, BɔW' Mma Ho Ban
+622	Mommra 'Hotefo, Munnsuro 'Dwuma
+623	M'agyenkwa, Medi Wo Akyi
+624	Mepɛ Sɛ Yesu Nem' Nantew
+625	Mepɛ Sɛ Yesu Nem' Nantew
+626	Momma Yɛnto Anigye Dwom Wo
+627	Yɛref'ro Yakob Atwere
+628	Yakob Akwantu Mu Da K'ro Bi B're a
+629	O'nigye Akwantufo
+630	Me Kra, Trɛw Wo Ntaban Mu
+631	Sɛ ɔbra No Duru Sum
+632	Me Koma To Dwom Sɛ Mekae Sɛ Fam Ha
+633	Sɛ Yɛn Ny'naa Du S'ro Hɔ a
+634	Kristofo Ny'naa, Mommra Mmɛyɛ
+635	Nnepa Ny'naa W'ra, Yɛde
+636	Nyame a W'adɔe Nni Awiei
+637	Onyame Ba, Daa Agyenkwa
+638	Nyansafo De Wɔn Nimdeɛ
+639	A Seda Hyɛ Me Koma Ma
+640	Sare a Ͻyɛ Fɛ Ne Nnua Akɛse
+641	Nyame Nam Dɔ So De 'Sase Yi Fɛm Yɛn
+642	Yɛde Adwen a Ͻyɛ Nnam
+643	Agya a Wuhwie 'Kyɛde Pii
+644	Nyame a Wo Pɛ Yɛ Nkwa Ma
+645	Yɛn Agyanom Nyamč a WoTumi Nsa
+646	Ma Aman Nyinaa Nkoto Din
+647	M'aniwa Ahu Aw'rade
+648	Me Man, Mede Me Dɔ Som
+649	'W'ra Yɛrebɔ Mpae Ma Nnipāā
+650	Agya a Wo Din Ma
+651	'Nigye Ne Fič a Ͻgye Wo Tom
+652	'Dɔ Wɔ Fie
+653	Me Nyame, Ky'rɛ Wɔn Kwan
+654	'W'ra, Fa 'Somdwoe, 'Dɔ Ne
+655	Fie a Nyame Wom Wɔ 'Nigye
+656	O ɔdɔ a Ͻb'ro
+657	Nyame a Wo Din Da Adasa So
+658	S'ro Agya, Tie Yɛn Mpaebɔ
+659	Yɛn Agyenkwa Kristo Dom No
+660	Anuomyam Nka Agya No
+661	Kronkron, Kronkron, Kronkron
+662	Momma Honam Nyinaa Nyɛ
+663	Amen
+664	Amen, Amen
+665	Ade Nyinaa Fi Wo, 'Wura
+666	Dan W'adesoa To 'W'rade So
+667	Hy'ra W'asɛm So Koma Biaram'
+668	Wo a Wutie Komam' Mpaebɔ
+669	'W'rade Nhy'ra Wo Nhwɛ Wo So
+670	Nea Yɛde MaW' Biara
+671	'W'ra Yɛrebɔ Mpae Yi
+672	Nyame Teasefo Honhom
+673	Nyame Ne Wo Ntra
+674	'Somdwoe, M'adɔfonom
+675	'W'rade Nhyira Mo Na
+676	W'asɛm No Yɛ
+677	ɔs'ro Agya, Yɛbɔ Mpae Ky'rɛ Wo
+678	Nyame Ntra Me T'rim'
+679	Nyame Ntra Me T'rim'
+680	Honhom Kronkron, Tie Yɛn
+681	'Yi Ne Da a 'W'rade Ayɛ
+682	Sɛnea Woahyɛ Bɔ No, 'W'ra, Nnɛ
+683	Yesu, Gyina Yɛn Mu
+684	Tie Yɛn Mpaebɔ, 'W'ra
+685	Boa Ma Mintie Wo Dɔ Ayamye
+686	Hyira Yɛn Nsa 'Kyɛde Yi So
+687	Aw'rade Wɔ Ne Fie Kronkron
+688	Ampa, Ampa, 'W'rade Aba Ha
+689	Da Biara Mesrɛ Nneɛma
+690	'W'ra Yɛsrɛ Fa Wo Nhiyira Pɔn
+691	Di M'anim, Di M'anim Wo
+692	Aw'rade Wɔ Ne Fie Kronkron
+693	Agya Tumfoɔ, Tie Yɛn Mpaebɔ
+694	Domfo Nyame Munyi N'aye
+695	Domfo Nyame Munyi N'aye
+696	N1 Awake My Soul	(Extra Songs)
+697	N2 My Heart and Voice	(Extra Songs)
+698	N3 All Things Praise Thee	(Extra Songs)
+699	N4 Ayeyi Nnwomto	(Extra Songs)
+700	N5 Hark, My Soul It Is	(Extra Songs)
+701	N6 The Lord Is King	(Extra Songs)
+702	N7 LO! God Is Here!	(Extra Songs)
+703	N8 Holy Spirit	(Extra Songs)
+704	N9 O Breath Of God	(Extra Songs)
+705	N10 Gracious Spirit Dwell	(Extra Songs)
+706	N11 “I'm Not Ashamed”	(Extra Songs)
+707	N12 I Will Sing Of The Wondrous	(Extra Songs)
+708	N13 O Love Divine	(Extra Songs)
+709	N14 There was One who	(Extra Songs)
+710	N15 Man Of Sorrows	(Extra Songs)
+711	N16 Forever here my	(Extra Songs)
+712	N17 Sweet the time	(Extra Songs)
+713	N18 We Love The Place	(Extra Songs)
+714	N19 Lord Thy Word Abideth	(Extra Songs)
+715	N20 I am so glad	(Extra Songs)
+716	N21 Pleasant are Thy Court	(Extra Songs)
+717	N22 Christ Who Came	(Extra Songs)
+718	N23 O Lord of Heaven	(Extra Songs)
+719	N24 This is the Day of Rest	(Extra Songs)
+720	N25 Weeping Will Not	(Extra Songs)
+721	N26 Master Speak Thy Servant Heareth	(Extra Songs)
+722	N27 Count Your Blessings	(Extra Songs)
+723	N28 Hark, Hark, my Soul	(Extra Songs)
+724	N29 Safe in the Arm	(Extra Songs)
+725	N30 When I Fear my Faith Will Fail	(Extra Songs)
+726	N31 Revive Thy Work O Lord	(Extra Songs)
+727	N32 Awake, O Lord	(Extra Songs)
+728	N33 Just Where I Am	(Extra Songs)
+729	N34 Go Labour On	(Extra Songs)
+730	N35 Yesu Wɔ Adwuma	(Extra Songs)
+731	N36 Who Is On The Lord's Side	(Extra Songs)
+732	N37 Jesus is Tenderly Calling You Home	(Extra Songs)
+733	N38 Sinners Jesus Will Receive	(Extra Songs)
+734	N39 What can wash away my sin?	(Extra Songs)
+735	N40 God Sees The Sparrow	(Extra Songs)
+736	N41 Dare To Be A Daniel	(Extra Songs)
+737	N42 Bring Ye All The Tithes	(Extra Songs)
+738	N43 Great God of Wonders	(Extra Songs)
+739	N44 Fishers of Men	(Extra Songs)
+740	N45 Whispers a Pray	(Extra Songs)
+741	N46 Follow, Follow I Will	(Extra Songs)
+742	N47 Everybody Ought To Know	(Extra Songs)
+743	N48 When He Calls Me	(Extra Songs)
+744	N49 Everybody Must Love Jesus	(Extra Songs)
+745	N50 Give Me Oil In My Lamp	(Extra Songs)
+746	N51 I'm So Happy	(Extra Songs)
+747	N52 One Day He Found Me	(Extra Songs)
+748	N53 Lord Send A Revival	(Extra Songs)
+749	N54 Roll, Roll, Your Burdens	(Extra Songs)
+750	N55 Everything Is Wonderful	(Extra Songs)
+751	NG1 Yafun Mu Aba Ni	(Extra Songs)
+752	NG2 Ɔkwadwofo	(Extra Songs)
+753	NG3 B're Bεn Na Ade Bεkye	(Extra Songs)
+754	NG4 Soε Me	(Extra Songs)
+755	NG5 Gya Me Kwan Dwoo	(Extra Songs)
+756	NG6 Nyame W'akwan Dɔɔso	(Extra Songs)
+757	NG7 De Bɔnyεni A Ɔte Sε Me	(Extra Songs)
+758	NG8 Onipa Tiafo	(Extra Songs)
+759	NG9 Ɛnam Ne Honhom So	(Extra Songs)
+760	NG10 Medan Wo	(Extra Songs)
+761	NG11 Sesa Me	(Extra Songs)
+762	NG12 Ma Yεn Ɔdɔ	(Extra Songs)
+763	NG13 Mehwε Nyame	(Extra Songs)
+764	NG14 Sɔ Me Mu	(Extra Songs)
+765	NG15 Kan’ Na Meyε ‘Ninfrani	(Extra Songs)
+766	NG16 Mεyi Me Gyefo Ayε	(Extra Songs)
+767	NG17 Agya Bεhwε	(Extra Songs)
+768	NG18 Sε Owia Hyerεn	(Extra Songs)
+769	NG19 Oyame Yεda Woase	(Extra Songs)
+770	NG20 So Mεhu Sika ‘Sase	(Extra Songs)

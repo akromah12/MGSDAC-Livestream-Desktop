@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>FRAME - Lyrics Band</title>
+<link rel="stylesheet" href="shared/brand.css">
+<style>
+/* Dark band at the bottom of a camera shot with the live lyrics from LyricDisplay inside it:
+   hymn number, title and verse on the gold line, the current line in white and the Twi translation in gold underneath.
+   Follows LyricDisplay (choose the song and lines there; switching LyricDisplay's output off empties the band).
+   The words sit above the bottom 66 px so a ticker bar (LT - Ticker) never covers them.
+   lyrics=off band only, no words        ld=HOST:PORT   LyricDisplay on another PC */
+.band{position:absolute;left:0;right:0;bottom:0;height:396px;background:linear-gradient(transparent,rgba(16,14,12,.82) 38%,rgba(16,14,12,.92));}
+.band::after{content:"";position:absolute;left:0;right:0;top:110px;height:3px;background:linear-gradient(90deg,transparent,var(--orange) 25%,var(--gold) 75%,transparent);opacity:.8}
+.ly{position:absolute;left:140px;right:140px;bottom:66px;height:208px;display:flex;flex-direction:column;align-items:center;text-align:center;transition:opacity .35s ease}
+.ly.off{opacity:0}
+.meta{margin-top:14px;font-weight:700;font-size:17px;letter-spacing:.24em;text-transform:uppercase;color:var(--gold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.meta .sec::before{content:"\2022";margin:0 14px;color:var(--orange)}
+.meta .sec.empty{display:none}
+.words{flex:1;width:100%;display:flex;flex-direction:column;justify-content:center;padding-bottom:18px}
+.words .text{font-weight:800;font-size:46px;line-height:1.18;color:#fff;text-shadow:0 3px 14px rgba(0,0,0,.6);max-height:110px;overflow:hidden;transition:opacity .22s ease,transform .22s ease}
+.words .tr{font-weight:600;font-size:36px;line-height:1.18;color:var(--gold-soft);margin-top:4px;text-shadow:0 2px 10px rgba(0,0,0,.6);max-height:86px;overflow:hidden;transition:opacity .22s ease,transform .22s ease}
+.words .tr.empty{display:none}
+.swap{opacity:0!important;transform:translateY(8px)}
+</style></head>
+<body>
+<div class="band anim" style="--ain:wipeUp;--dur:.8s;--aout:fadeOut"></div>
+<div class="ly off" id="ly"><div class="meta"><span id="meta"></span><span class="sec empty" id="sec"></span></div><div class="words"><div class="text" id="text"></div><div class="tr empty" id="tr"></div></div></div>
+<script src="shared/brand.js"></script>
+<script>BRAND.start();</script>
+<script>
+if (!/^(0|off|no)$/i.test(BRAND.q('lyrics', 'on'))) {
+  const s = document.createElement('script'); s.src = 'shared/hymn-feed.js';
+  s.onload = () => {
+    const $ = id => document.getElementById(id); let last = null;
+    const fit = bi => { BRAND.fit($('text'), bi ? 42 : 48, 26); if (bi) BRAND.fit($('tr'), 34, 22); };
+    HYMN.onUpdate(x => {
+      $('ly').classList.toggle('off', !x.visible);
+      const kind = parseInt(x.number || '0', 10) > 695 ? 'Song' : 'Hymn';
+      $('meta').textContent = [x.number ? kind + ' ' + x.number : '', x.title || ''].filter(Boolean).join(' · ');
+      $('sec').textContent = x.section || ''; $('sec').classList.toggle('empty', !x.section);
+      if (!x.visible) { last = null; return; }
+      const key = x.text + '|' + (x.translation || ''); if (key === last) return;
+      const first = last === null; last = key;
+      const put = () => { $('text').innerText = x.text; $('tr').innerText = x.translation || ''; $('tr').classList.toggle('empty', !x.translation); fit(!!x.translation); };
+      if (first) { put(); return; }
+      $('text').classList.add('swap'); $('tr').classList.add('swap');
+      setTimeout(() => { put(); $('text').classList.remove('swap'); $('tr').classList.remove('swap'); }, 220);
+    });
+  };
+  document.head.appendChild(s);
+}
+</script>
+</body></html>

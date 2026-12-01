@@ -1,0 +1,695 @@
+﻿001	Praise to the Lord	Ayeyi Nka Nyame Tumfo
+002	All creatures of our God and King	Yɛn Nyame Hen'Abɔde Ny'naa
+003	God Himself Is With Us	Nyame Wɔ Yɛn Mu Ha
+004	Praise, My Soul, the King of Heaven	Me Kra Yi Soro Hen' Ayɛ
+005	All My Hope on God is Founded	M'anidaso Ny'naa Ne Nyame
+006	O Worship the Lord	O Monsom Aw'rade 'Hokeka
+007	The Lord in Zion Reigneth	Aw'rade Di Hen' Sion
+008	We Gather Together	Yebom Hyia Bisa Awurade Hɔ
+009	Let All the World in Every Corner Sing	Ma Wiase Nnipa Nyinaa Nto
+010	Come, Christians, Join to Sing	Kristofo Mmom' Nto Dwom
+011	The God of Abraham Praise	Kamfō Abraham Nyame
+012	Joyful, Joyful, We Adore Thee	Yɛde 'Hosɛpɛ Kamfo Wo
+013	New Songs of Celebration Render	Nnwom Foforo Na Monto
+014	Let Us Praise the Name of the Lord	Momma Yɛnkamfo 'W'rade Din
+015	My Maker and My King	Me Bɔfo Ne Me Hen'
+016	All People That on Earth Do Well	Mo Nnipa a Mote Wiase
+017	Lord of All Being, Throned Afar	Abɔde Ne Soro Wura
+018	O Morning Star, How Fair and Bright	O, 'Nɔpa Ns'romma a Wohy'rɛn
+019	O Sing a New Song to the Lord	Monto Dwom Fof'ro Mma
+020	O Praise Ye the Lord	Munyi 'W'radè Ayɛ!
+021	Immortal, Invisible, God Only Wise	Nyame K'ro a Womporɔ Na Wonhu Wo
+022	God Is Our Song	Nyame Ne Yɛm Dwom
+023	Now the Joyful Bells A-Ringing	Ahurusi Dɔn Rewosow
+024	Every Star Shall Sing a Carol	Nsoromma Biara Bɛto Dwom
+025	Praise the Lord, His Glories Show	Munyi Aw'rade Ayɛ
+026	Praise the Lord! You Heavens Adore Him	Monkamfo Aw'rade, S'rofo
+027	Rejoice, Ye Pure in Heart!	Mo a Mo Komam Tew
+028	Praise We the Lord	Momma Yenyi Aw'rade Ayɛ
+029	Sing Praise to God	Monto 'Yeyi Dwom Mma
+030	Holy God, We Praise Your Name	Nyame Kronkron, Yɛkamfo W'
+031	Tell Out My soul	Me Kra, Kamfo Aw'rade Kɛseyɛ
+032	When in Our Music God is Glorified	Sɛ Yɛhyɛ Nyame 'Nounyam Yɛn
+033	Sing a New Song to the Lord	Monto Dwom Fof'ro Mma No
+034	Wake the Song	Nyan Dwom No
+035	With Songs and Honors	Momfa Dwonto Ne Anuonyam
+036	O Thou in Whose Presence	O Wo a Me Kra Ho Sɛpɛ No
+037	O Sing, My Soul, Your Maker's Praise	Me Kra Kamfo Wo Yɛfo No
+038	Arise, My Soul, Arise!	Sɔre, Me Kra Sɔre!
+039	Lord, in the Morning	Aw'rade, Wobɛte Me Nne
+040	The Dawn of God's Dear Sabbath	Nyame Indeɔda Pa No
+041	O Splendor of God's Glory Bright	Nyankopɔn Anuonyam H'ran a
+042	Now That the Daylight Fills the Sky	B're a 'Dekyee Hann Hy'rɛn Wim Yi
+043	When Morning Gilds the Skies	Sɛ Anim Rebuebue
+044	Morning Has Broken	Adekyee Aba
+045	Open Now Thy Gates of Beauty	Bue W'apon Fɛfɛ No Seesei
+046	Abide With Me, 'Tis Eventide	Wo Ne Me Ntra, Onwin' Adwo
+047	God, Who Made the Earth and Heaven	Nyame' a Woyɛɛ S'ro Ne 'Sase
+048	Softly Now the Light of Day	A Dekyee Hann De Bɔkɔɔ
+049	Savior, Breathe an Evening Blessing	'Gyenkwa, Hy'ra Yɛn Anwumm're Yi
+050	Abide With Me	Wo Ne Me Ntra
+051	Day Is Dying in the West	Ade Resa Wɔ Atɔe
+052	Now the Day Is Over	A Fei Ade Resa
+053	All Praise to Thee	Nyame, Miyi W'ayɛ 'nadwo 'i
+054	O Gladsome Light	Hann Pa, Nyame Dom a
+055	Jesus, Tender Shepherd, Hear Me	Yesu 'Guanhwɛfo Pa, Tie Me
+056	The Day Thou Gavest	Nyame, Dā a Wode Mae No Asa
+057	Now All the Woods Are Sleeping	Afei 'Bɔde Ny'naa Reda
+058	Hark, the Vesper Hymn Is Stealing	Tie, Anwumm're Dwom Regyigye
+059	Great Our Joy as Now We Gather	Yɛwɔ Dɛw Kɛse, B'rč a Yehyiam'
+060	Blessed Jesus at Thy Word	Hy'rafo Yesu, W'asɛm So
+061	God Is Here!	Nyame Wɔ Ha!
+062	How Lovely Is Thy Dwelling Place	Sɛnea Wo Trabea Yɛ Fɛ Fa
+063	O Come, Let Us Sing to the Lord	Bra Ma Yɛnto Dwom Mma'
+064	Lord, Dismiss Us With Thy Blessing	Nyame, Fa Wo Nhyira Pɔn Yɛn
+065	God Be With You	Nyame Ne Wo Ntra
+066	God Be With You	Nyame Ne Wo Ntra
+067	O Lord, Now Let Your Servant	A W'rade, Gya W'akoa Kwan
+068	On Our Way Rejoicing	Yɛde Dɛw Rekɔ Yi
+069	Lord, Make Us More Holy	'W'ra, Yɛ Yɛn Kronkronfo
+070	Praise Ye the Father	Yi Agya N' Ayɛ
+071	Come Thou Almighty King	Bra, ɔhene Tumfo
+072	Creator of the Stars of Night	A Nadwo Nsoromma Bɔfo
+073	Holy, Holy, Holy	Kronkron, Kronkron, Kronkron
+074	Like a River Glorious	Nyame 'Somdwoe Te Sɛ
+075	The Wonder of It All	Nea 'Yɛ Nwanwa Kyen So
+076	O Love That Wilt Not Let Me Go	'Dɔ a Ͻrennyaw Mma Menkɔ
+077	O Love of God Most Full	O Nyame Dɔ Kɛsen'
+078	For God So Loved Us	Nyame Dɔ Yɛn Sɛ ɔsomaa
+079	O Love of God, How Strong and True!	Nyame Dɔ Yɛ Den Yɛ Nokwar'!
+080	O World of God	Nyame Wiase, Sɛnea Ͻtrɛw
+081	Though I Speak With Tongues	Sɛ Mede 'Bɔfo Tɛkrɛma Kasa
+082	Before Jehovah's Awful Throne	Yehowa 'Hengua No Anim
+083	O Worship the King	Omonsom Hen' No, S'ro
+084	God the Omnipotent	Nyankopɔn Tweaduampɔn
+085	Eternal Father Strong to Save	Daa Agyā a Wutumi Gye Nkwa
+086	How Great Thou Art	Woyɛ Kɛse
+087	God Who Spoke in the Beginning	Nyamč a ɔkasaa Mfiase No
+088	I Sing the Mighty Power of God	Mɛto Nyame Tumi Ho Dwom
+089	Let All on Earth Their Voices Raise	Ma Wɔn a Wɔte Wiase Ny'naa
+090	Eternal God, Whose Power Upholds	Daa Nyamč a Wo Tumi Kura
+091	Ye Watchers and Ye Holy Ones	Mo Awɛmfo Ne 'Kronkronfo
+092	This Is My Father's World	Wiase'i Yɛ M'Agya De
+093	All Things Bright and Beautiful	Ade a Ͻyɛ Fɛ Ny'naa
+094	Nature With Open Volume Stands	Abɔde a Ͻwɔ Hɔ Ny'naa
+095	Spring Has Now Unwrapped the Flowers	Sutɔ Ama Nhw'ren Apae
+096	The Spacious Firmament	ɔsoro Ntremu Kɛse No
+097	Lord of the Boundless Curves of Space	Ewim Abɔde Kɔntɔnkrɔn
+098	Can You Count the Stars	So Wubetum' Akan Ns'romma
+099	God Will Take Care of You	Nyame Bɛhwe Wo So
+100	Great Is Thy Faithfulness	Wo Nokwar'di Dɔɔso
+101	Children of the Heavenly Father	ɔs'ro Agya Dɛɛfo No Mma
+102	Unto the Hills	Mmepɔ a Atwā Ahyia Yi Na Mema
+103	O God, Our Help	Nyame, Yɛn Tete Boafo Pa
+104	My Shepherd Will Supply My Need	Me Hwɛfo Bɛma M'ahiade
+105	Sing to the Great Jehovah's Praise	Monto Yehowa 'Yeyi Dwom!
+106	Give to Our god Immortal Praise	Munyi Yɛn Nyankopɔn Ayɛ
+107	God Moves in a Mysterious Way	Nyame Nam Ahintasɛm So
+108	Amazing Grace	ɔdom Nwanwa! Nne a Ͻgyee
+109	Marvelous Grace	Yɛn Aw'rade Dɔfo Dom
+110	God's Free Mercy Streameth	Nyame Ahummɔb'rɔ
+111	It Took a Miracle	M'agya Nyankopɔn Yɛ Tumfo
+112	Let Us With a Gladsome Mind	Momma Yɛmfa 'Hosɛpɛ
+113	As Pants the Hart	Sɛnea 'F'rote P're Hwehwɛ Nsu
+114	There's a Wideness	Onyankopɔn Adɔe Mu Trɛw
+115	O Come, O Come, Immanuel	O Bra, O Bra Immanuel
+116	Of the Father's Love Begotten	Wɔwoo No Agya No Dɔ Mu
+117	The Advent of Our God	Yɛn Nyamč a Wɔawo No
+118	The First Noel	Bųronya Da No Abɔfo No
+119	Angels From the Realms of Glory	A Bɔfō a Mufi 'Nuonyam Mu
+120	There's a Song in the Air	Dwom Bi Wɔ Ewim Hɔ!
+121	Go, Tell It On the Mountain	Monkɔla No Mmepɔ So
+122	Hark! the Herald Angels Sing	Tie! Abɔfo To Nnwom Sɛ
+123	As With Gladness Men of Old	Sɛ Tetefo De 'Nigye
+124	Away in a Manger	Mmoa Adididan Mu, Wannya Mpa Biara
+125	Joy to the World	Wiase Nni Dɛw
+126	In the Bleak Midwinter	Awɔb're No Mfimfin'
+127	Infant Holy, Infant Lowly	Kokoaa Kronkron, 'Hobrɛasefo
+128	Break Forth, O Beauteous Heavenly Light	Pue, Wo ɔsoro Hann Fɛfɛ
+129	As It Fell Upon a Night	Sɛnea Esii 'Nadwo Bi
+130	It Came Upon the Midnight Clear	'Nadwo Bi a Wim Atew No
+131	Lo, How a Rose E'er Blooming	Hwɛ Sɛnea Nhw'ren Bi Apue
+132	O Come, All Ye Faithful	Omommra, 'Gyidifo
+133	Now Is Born the Divine Christ Child	Wɔawo S'ro 'Bofra Kristo Nnɛ
+134	O Jesus Sweet	Yesu, 'Hoɔfɛfo a Wodwo
+135	O Little Town of Bethlehem	O Kųro Ketewa Betlehem
+136	Good Christians, Now Rejoice	Kristofo, Munni Dɛw
+137	We Three Kings	Yɛn Apuei Ahemfo Baasa
+138	Rise Up, Shepherd, and Follow	Sɔre, Hwɛfo, Na Di Akyi
+139	While Shepherds Watched Their Flocks	A Nadwo Bi a Nguanhwɛfo
+140	Thou Didst Leave Thy Throne	Wugyaw W'ahengua No Ne
+141	What Child Is This	Akokoaa Bɛn Na ɔreda
+142	Angels We Have Heard on High	Yɛtee Abɔfo Nne S'ro
+143	Silent Night, Holy Night	'Nadwo Komm, 'Nadwo Kronn
+144	O Sing a Song of Bethlehem	O Monto Betlehem Ho Dwom
+145	Songs of Thankfulness and Praise	Aseda Ne Nkamfo Nnwom
+146	I Think When I Read That Sweet Story	Sɛ Mekan Tete Abasɛm Dɛdɛ No
+147	Christ Upon the Mountain Peak	Kristo Gyina Bepɔ So
+148	O Love, How Deep, How Broad	'Dɔ a Emu Trɛw Na Ͻk'rɔn
+149	Once in Royal David's City	B're Bi Dawid Ahenk'ro Nom
+150	Who Is He in Yonder Stall	Hena n'ɔda Mmoa Dan Mų a
+151	Jesus Walked This Lonesome Valley	Yesu Nantee Saa Bonhwa Yim'
+152	Tell Me the Story of Jesus	Ka Yesu Ho Nsɛm Kyerɛ Me
+153	Prince of Peace, Control My Will	Somdwoe Hen', Di Me Pɛ So
+154	When I Survey the Wondrous Cross	Sɛ Mehwɛ Asɛnnua Nwanwá a
+155	When I Survey the Wondrous Cross	Sɛ Mehwɛ Asɛnnua Nwanwá a
+156	O Sacred Head Now Wounded	Nea Wop'raa Ne Ti Kronn No
+157	Go to Dark Gethsemane	Kɔ Getsemane Sum Mu
+158	Were You There	Wowɔ Hɔ B'rč a Wɔbɔɔ Me W'ra
+159	The Old Rugged Cross	Bepɔ Bi So Na Asɛnnua
+160	Ride On in Majesty	Kɔ W'anim Sɛ ɔberempɔn
+161	Throned Upon the Awful Tree	Wudi Hen' Dua Nwanwa So
+162	Wondrous Love	Anwanwa Dɔ Bɛn Ni
+163	At the Cross	Dua No Ho
+164	There Is a Green Hill Far Away	Koko Bi Wɔ Aky'ri Nohoa
+165	Look, You Saints! the Sight Is Glorious	Hotefo, Monhwɛ Anuonyam
+166	Christ the Lord Is Risen Today	W'ra Kristo Asɔre Nnɛ
+167	Alleluia! Sing to Jesus!	Haleluya! To Ma Yesu!
+168	And Have the Bright Immensities	So ɔsoro Nkanea agye
+169	Come, You Faithful	Mommra, 'Gyidifo, Monto
+170	Come, You Faithful	Mommra, 'Gyidifo, Monto
+171	Thine Is the Glory	'Nuonyam Yɛ Wo De
+172	The Strife Is O'er	ɔko Kɛse N' Aba Awiei
+173	Good Christian Friends, Rejoice!	Kristofo, Munni Dɛw Nto Dwom!
+174	Star of Our Hope	Yɛn 'Nidaso Ns'romma Bepue!
+175	Now the Green Blade Rises	'Duaba a Woduae Ayi 'Habammono
+176	Hail the Day That Sees Him Rise	Munhy'ra Dā a Wasɔre No
+177	Jesus, Your Blood and Righteousness	Yesu, Wo Mogya Ne Trenee
+178	The Unveiled Christ	Woyii Kristo a Wɔahy'ra No
+179	The Wonders of Redeeming Love	Nkwagye Dɔ Anwanwasɛm No
+180	O Listen to Our Wondrous Story	O Muntie Yɛn Anwanwasɛm Yi
+181	Does Jesus Care	So Yesu Fa Ho, B're a Koma
+182	Christ Is Alive	Kristo Tč Ase! Ma Wɔnto Dwom
+183	I Will Sing of Jesus' Love	Mɛto Yesu Dɔ Ho Dwom
+184	Jesus Paid It All	Yesu Tuaa Ne Ny'naa
+185	Jesus Is All the World to Me	Yesu Ne Me Wiase Nyinaa
+186	I've Found a Friend	Mahu Yɔnko
+187	Jesus, What a Friend for Sinners	Yesu, Nnebɔn'yɛfo Yɔnko
+188	My Song Is Love Unknown	Me Dwom Yɛ Dɔ Nwanwa
+189	All That Thrills My Soul	Hena N'ɔma Me Koma Dɛw
+190	Jesus Loves Me	Yesu Dɔ Me
+191	Love Divine	S'ro Dɔ a Ͻsen Dɔ Nyinaa
+192	O Shepherd Divine	O, S'ro Guanhwɛfo
+193	Savior, Teach Me	'Gyenkwa, Ky'rɛ Me Da Biara
+194	Sing We of the Modern City	Yɛto Kųrom Asetra Ho Dwom
+195	Showers of Blessing	Nhyira Bosu
+196	Tell Me the Old, Old Story	Ka Tetesɛm No Ky'rɛ Me
+197	The King of Love My Shepherd Is	Me Guanhwɛfo Ne Dɔ Hen' No
+198	And Can It Be	So Metumi Anya Mfaso
+199	The Head That Once Was Crowned	Ti a Wɔhyɛɛ No Nsɔekyɛw No
+200	The Lord Is Coming	A W'rade Reba
+201	Christ Is Coming	Kristo Reba! Ma Abɔde
+202	Hail Him the King of Glory	Mohnyɛ No Anuonyam Hen'
+203	This Is the Threefold Truth	Yi Ne Nokwar' Mmiɛnsá a
+204	Come, Thou Long Expected Jesus	Bra, Yesu a Yɛatwɛn Wō Abrɛ
+205	Gleams of the Golden Morning	Anɔpa Fɛfɛ No Reba Ntɛm So
+206	Face to Face	Mehyia Kristo m'Agyenkwa No
+207	It May Be at Morn	Ebia Ͻbɛyɛ 'Nɔpa a Ade Rekye
+208	There'll Be No Dark Valley	Yesu Ba a, Sum Bonhwa Befi Hɔ
+209	That Glorious Day Is Coming	Anuonyam Da No Reba
+210	Wake, Awake for the Night Is Flying	Munnyan Na 'Nadwo Retwam Ntɛm
+211	Lo! He Comes	Hwɛ! ɔreba Mununkum Mu
+212	'Tis Almost Time for the Lord to Come	B're Adu Sɛ Awurade Ba
+213	Jesus Is Coming Again	Yesu Resan Aba Bio'
+214	We Have This Hope	Yɛwɔ 'Nidaso Yi Wɔ Yɛn
+215	The King Shall Come	ɔhen' No Bɛba, Br a 'Nopa
+216	When the Roll Is Called Up Yonder	Sɛ Wɔbobɔ Din S'ro Noho a
+217	The Church Has Waited Long	A Safon' Atwɛn Yie
+218	When He Cometh	Dá a ɔbɛba
+219	When Jesus Comes in Glory	Yesu Ba 'Nuonyam Mu Sɛ
+220	When He Comes	Sɛ ɔbá a!
+221	Rejoice, the Lord Is King	Di Dɛw, 'W'rade Yɛ Hen'
+222	Hark! Ten Thousand Harps and Voices	Tie Sɛ Nsanku Ne Nne Mpem Du
+223	Crown Him With Many Crowns	MonhyɛN' Ahenkyɛw Pii
+224	Seek Ye First the Kingdom	Monhwehwɛ 'Henni N' Kan
+225	God Is Working His Purpose Out	Nyame Da N'at'rimpɔ Adi
+226	Lift Up Your Heads	Momma Mo Ti So
+227	Jesus Shall Reign	Baabiara Nea Owia Hyerɛn
+228	A Hymn of Glory Let Us Sing	Momma Yɛnto Anuonyam Dwom
+229	All Hail the Power of Jesus' Name	Mo Ny'naa Mmɔ 'Se Yesu Din Mu!
+230	All Glory, Laud, and Honor	'Nuonyam, 'Nidi Ne Nkamfo
+231	Blest Be the King	Nɔhyira Ne ɔhen' a
+232	At the Name of Jesus	Nkotodwe Ny'naa Nkoto
+233	Christ, Whose Glory Fills the Skies	Kristō a W'anuonyam Hy'rɛm Wim
+234	Christ Is the World's Light	Kristo, Wiase Hann, Obi Nka Ne Ho
+235	Christ Is Made the Sure Foundation	Kristo Ayɛ Nokwar' Fapem
+236	I Love Thee	Medɔ Wo
+237	In the Cross of Christ I Glory	Mehoa Me Ho Kristo 'Sɛnnuam
+238	How Sweet the Name!	Yesu Din Yɛ Dɛ Dɛn Ara
+239	Jesus, Priceless Treasure	Yesu a Wosom Bo
+240	Fairest Lord Jesus	Aw'rade Yesu
+241	Jesus, the Very Thought of Thee	Yesu Wo Ho Adwen Nkutoo
+242	Jesus, Thou Joy of Loving Hearts	Yesu Pa, Yɛn Koma 'Nigye
+243	King of Glory, King of Peace	Anuonyam Ne 'Somdwoe Hen'
+244	My Song Shall Be of Jesus	Yesu Ho Dwom Na Mɛto
+245	More About Jesus	Yesu Ho Nsɛm Pii
+246	Worthy, Worthy Is the Lamb	Guammaa No Fata Ampa
+247	Come, My Way	Bra, Me Kwan, Nokwar' Ne Nkwa
+248	O, How I Love Jesus	Sɛnea Medɔ Yesu
+249	Praise Him! Praise Him!	Yi No Ayɛ
+250	O for a Thousand Tongues to Sing	Anka Manya Tɛkrɛmá Apem
+251	He Lives	ɔte Ase
+252	Come, Let Us Sing	Mommra Mma Yɛnto Nnwom
+253	There's No Other Name Like Jesus	Din Fof'ro Bi Nte Sɛ Yesu
+254	The Great Physician Now is Near	Oduyɛfo Kɛse N' Abɛn
+255	I Cannot Tell Why	Mintumi Nky'rɛ Senti a Nea
+256	Ye Servants of God	Nyame Asomfo, Momma Mo W'ra So
+257	Come Down, O Love Divine	Sian Bra, O ɔs'ro Dɔ,
+258	Baptize Us Anew	Bɔ Y'asu Fof'ro Wɔ S'ro Tumi Mu
+259	Draw Us in the Spirit's Tether	Twe Yɛn Mantam Wo Honhom Mu
+260	Hover O'er Me, Holy Spirit	Sian Bra Me So, Honhom
+261	The Spirit of the Lord Revealed	A W'rade Honhom Yii Ne Pɛ
+262	Sweet, Sweet Spirit	'Dɛw Honhom Kronkron
+263	Fire of God, Thou Sacred Flame	Nyame Gyaframa Kronkron
+264	O for That Flame of Living Fire	Anka Manya Nkwa Gyaframā a
+265	Breathe on Me, Breath of God	Honhom, Hom Gu Me So
+266	Spirit of God	Nyame Honhom
+267	Spirit Divine	ɔs'ro Honhom Tie Yɛn Mpaebɔ
+268	Holy Spirit, Light Divine	Honhom Kronkron, ɔs'ro Hann
+269	Come, Holy Spirit	Honhom Kronkron, S'ro Abu'b'ru
+270	O Holy Dove of God Descending	Abu'b'ru Kronkron a Woresian
+271	Break Thou the Bread of Life	Bubu Nkwa Bodoo No Ma Me Wura
+272	Give Me the Bible	Fa Kyerɛw Kronkron Nsoromma
+273	Lord, I Have Made Thy Word My Choice	Aw'rade Mede W'asɛm No
+274	O Word of God Incarnate	A Sɛm a 'Bɛyɛɛ Nipa
+275	O God of Light	O Hann Nyame
+276	Thanks to God	Nnaase Nka Nyame a ɔnam
+277	For Your Holy Book We Thank You	Wo Nwoma Pa Kronkron No Ho
+278	Lord Jesus, Once You Spoke to Men	Yesu, Wokasa Ky'rɛɛ Nnipa
+279	Only Trust Him	Wo De Twer' No
+280	Come, Ye Sinners	Mommra, Nnebɔn'yɛfo 'Hiafo
+281	I Gave My Life for Thee	Mede Me Nkwa Maa Wo
+282	I Hear Thy Welcome Voice	Mete Wo Nne Pa a
+283	O Jesus, Thou Art Standing	O 'Yesu a Wugyina
+284	For You I Am Praying	Wo Nti Merebɔ Mpae
+285	Jesus Calls Us	Yesu Refrɛ Yɛn Wɔ ɔbra
+286	Wonderful Words of Life	Nɔkwa Nsɛm Nwanwa No
+287	Softly and Tenderly	Yesu De Nne Bɔkɔɔ Gu So Refrɛfrɛ
+288	I Am Going to Calvary	M'igu So Rekɔ Kalbre
+289	The Savior Is Waiting	Agyenkwa No Pɛ Sɛ ɔhyɛn Wo Komam'
+290	Turn Your Eyes Upon Jesus	Twa W'ani Kɔkwɛ Yesu
+291	We Have Not Known Thee	Yenhuu Wo Sɛnea Ͻfata
+292	Jesus, I Come	Yesu Maba
+293	Heavenly Father, Bless Us Now	S'ro Agya Hy'ra Yɛn Seesei
+294	Power in the Blood	Tum' Wɔ Mogya Nom'
+295	Chief of Sinners	Bɔn'yɛfo Hene Ne Me
+296	Lord, I'm Coming Home	'W'ra, Mereba Fie
+297	God Be Merciful to Me	Nyankopɔn Hu Me Mmɔbɔ
+298	I Lay My Sins on Jesus	Medem' Bɔne Ma Yesu
+299	Forgive Our Sins as We Forgive	Fa F'ri Yɛn Sɛnea Yɛde F'ri
+300	Rock of Ages	Tete Bo a Medan Wo
+301	Near, Still Nearer	Twe Me Bɛn Wo Koma Ho Ara
+302	Deeper Yet	Bun' No Mu
+303	Beneath the Cross of Jesus	Yesu 'Sɛnnuan' Ase Na
+304	Faith of Our Fathers	Yɛn Agyanom Gyidi Tim Hɔ
+305	Give Me Jesus	Ma Me Yesu
+306	Draw Me Nearer	Twe Me Bɛn Yie
+307	I Am Coming to the Cross	Mereba ' Sɛnnuan' Ase
+308	Wholly Thine	Wo De Kōraa
+309	I Surrender All	Migyaw Ne Nyinaam'
+310	I Would Draw Nearer to Jesus	Metwiw Abɛn Yesu Nkyɛn Yie
+311	I Would Be Like Jesus	Mɛyɛ Te Sɛ Yesu
+312	Near the Cross	Dua No Ho
+313	Just as I Am	Sɛnea Mete'i
+314	Just as I Am	Sɛnea Mete'i
+315	O for a Closer Walk!	Sɛ Me Ne Nyame Renantew
+316	Live Out Thy Life Within Me	Fa Wo Nkwa No Tra Me Mu
+317	Lead Me to Calvary	Di M'anim Kɔ Kalbre
+318	Whiter Than Snow	'Sen Suky'rɛma
+319	Lord, I Want to Be a Christian	Mepɛ Sɛ Meyɛ Kristoni
+320	Lord of Creation	Abɔde W'ra, Ayeyi Ny'naa Wɔ Wo
+321	My Jesus, I Love Thee	Yesu Medo Wo, Minim Sɛ Wowɔ Me
+322	Nothing Between	Hwee Nni Ntam
+323	O for a Heart to Praise My God!	Anka Manya Komá a Bɔn' Nnim
+324	Just as I Am, Thine Own to Be	Sɛnea Mete'i Mɛyɛ Wo De
+325	Jesus, I My Cross Have Taken	Yesu, Mama M'asɛnnua So
+326	Open My Eyes That I May See	Bue M'amiwa Na Ma Minhu
+327	I'd Rather Have Jesus	Mepɛ Yesu Mmom Sen Sika Ne Dwetɛ
+328	Must Jesus Bear the Cross Alone	So Yesu Nko Nsoa 'Sɛnnua No
+329	Take the World, but Give Me Jesus	Fa Wiase, Na Ma Me Yesu
+330	Take My Life and Let It Be	Gye Me Bra, Me Wura Ma
+331	O Jesus, I Have Promised	O Yesu Mahyɛ Wo Bɔ
+332	The Cleansing Wave	Afei Mahu Mogya 'S'rɔkye
+333	On Jordan's Banks the Baptist's Cry	'Suboni No Nteam Wɔ Yordan
+334	Come, Thou Fount of Every Blessing	Wo, Nhyira Biara Nsuti, Bra!
+335	What a Wonderful Savior	Kristo Apata 'Ma Bɔne
+336	There Is a Fountain	Bura Bi Wɔ Hɔ Mogya Ma
+337	Redeemed!	Wɔagyem'
+338	Redeemed!	Wɔagyem'
+339	God Is My Strong Salvation	Nyankopɔn Ne Me Nkwagye
+340	Jesus Saves	Yɛate Nne Dɛdɛ Bi Sɛ
+341	To God Be the Glory	Anuonyam Nka Nyame
+342	Is This a Day of New Beginnings	Fof'royɛ Mfitiase Da Ne Nnɛ
+343	I Will Sing of My Redeemer	Mɛto Me Gyefo No Ho Dwom
+344	I Love Your Kingdom, Lord	'W'ra, Medɔ W'ahemman
+345	Christ Is the World's True Light	Kristo Ne Wiase Hann
+346	Lord, Who Dost Give to Thy Church	'Wura a Woma W'asafo 'Yaresa
+347	Built on the Rock	Asafo No Tim Botan So
+348	The Church Has One Foundation	Asafon' Wɔ Fapem K'ro
+349	God is Love	Nyame Yɛ 'Dɔ
+350	Blest Be the Tie That Binds	Nɔhyira Ne Hamá a
+351	Thy Hand, O God Has Guided	Nyame, Wo Nsa Na Aky'rɛ
+352	This Is My Will	'Yi Ne Me Pɛ
+353	Father, Help Your People	Agya, Boa Wo Wiasem' Nk'rɔfo Ma Wɔnyɛ
+354	Thy Love, O God	Nyame, Wɔ Dɔ Na Ͻbɔɔ Nnipa Ny'naa
+355	Where Cross the Crowded Ways of Life	ɔbra Kwan Horow Yi Mu a
+356	All Who Love and Serve Your City	Mō Modɔ Mo Kuro Som No
+357	Come, Labor On	Bɛyɛ 'Dwuma
+358	Far and Near the Fields Are Teeming	A Ky'riky'ri Ne Bɛnkyɛe Nyinaa
+359	Hark! the Voice of Jesus Calling	Tie! Yesu Nne Gu So Refrɛ
+360	From the Eastern Mountains	Wofi Apuei Mmepɔm'
+361	Hark! 'Tis the Shepherd's Voice I Hear	Tie! Mete 'Guanhwɛfo No Nne
+362	Lift High the Cross	Ma 'Sɛnnuan' So
+363	Lord, Whose Love in Humble Service	'W'rá a Wode Dɔ Som
+364	O Jesus Christ, to You	Yesu Kristo, Yɛn Nnwom Foro Ba Wo Hɔ
+365	O Zion, Haste	O Sion, Yɛ Ntɛm Na Wie
+366	O Where Are the Reapers	Apaafo a Wɔboaboaa Nnɔbae Pa
+367	Rescue the Perishing	Gye Wɔn a Wɔrey'ra
+368	Watchman, Blow the Gospel Trumpet	Wɛmfom Hyɛn 'Sɛmpa T'robɛnto
+369	Bringing in the Sheaves	Nnɔbae No Bɛba
+370	Christ for the World	Yɛto Kristo Ho Dwom
+371	Lift Him Up	Ma No So
+372	How Beauteous Are Their Feet	Wɔn Nan Ase Yɛ Fɛ
+373	Seeking the Lost	Kɔhwehwɛ Wɔn Yiw
+374	Jesus, With Thy Church Abide	Yesu, Ne W'asafo Ntra
+375	Work, for the Night Is Coming	Yɛ 'Dwuma Ade Resa
+376	All Things Are Thine	Ade Ny'naa WɔW', Yenni 'Kyɛde
+377	Go Forth, Go Forth With Christ	Wo Ne Kristo Nkɔ Anim
+378	Go, Preach My Gospel	'W'ra No Se Kɔla M'asɛmpa
+379	We Give This Child to You	Yɛde 'Bofra Yi MaW'
+380	Welcome, Day of Sweet Repose	A Kwaaba, 'Home Da Pa!
+381	Holy Sabbath Day of Rest	Homeda Yɛ Da Kronkron
+382	O Day of Rest and Gladness	Anigye Ne Homeda
+383	O Day of Rest and Gladness	Anigye Ne Homeda
+384	Safely Through Another Week	Dapɛn Fof'ro Mu Nyame
+385	Crowning Jewel of Creation	A Debɔ Mu ɔbohemma
+386	The Sacred Anthem	Wɔtoo Dwom Kronkron No
+387	Come, O Sabbath Day	ɔhome Da, Fa 'Somdwoe
+388	Don't Forget the Sabbath	Mma Mo W'rɛ Mfi Hom'da
+389	Light of Light, Enlighten Me	Hann Mu Hann, Bɛkanyan Me
+390	We Love Thy Sabbath, Lord	'W'ra YɛdɔW' Homeda
+391	Welcome, Welcome, Day of Rest	A Kwaaba, ɔhome Da
+392	Dear Lord, We Come at Set of Sun	'Wura, Yɛaba Ha Owitɔe
+393	Lord of the Sabbath	Homeda Ne Ne Hann Wura
+394	Far From All Care	Yegyaw Haw Ny'naa Hy'ra
+395	As Birds Unto the Genial Homeland	Sɛnea Nnomaa Guan Awɔ Ne Wim a
+396	Lord God, Your Love Has Called Us Here	'Wura, Wo Dɔ Afrɛ Yɛn Ha
+397	An Upper Room	A Bans'ro Na Yɛn Wura Siesie
+398	Bread of the World	Wɔabubu Wiase Paanoo
+399	Beneath the Forms of Outward Rite	Aniso Amanne Yim' Na
+400	I Come With Joy	Mede Dɛw Rebehyia Me W'ra
+401	In Imitation, Lord of Thee	Yɛreyɛ Saa ɔsom Yi Bio
+402	By Christ Redeemed	Yɛnam Kristom Fofroyɛ Ne
+403	Let Us Break Bread Together	Momma Yɛmmom Nkoto
+404	Now Let Us From This Table Rise	Momma Yɛnsɔr' Mfi Pon Yi Ho
+405	O God, Unseen, Yet Ever Near	Nyamč a Wonhu Wo Nso Wobɛn
+406	Love Consecrates the Humblest Act	'Dɔ Tew 'Hobrease Ne Adɔe
+407	Sent Forth by God's Blessing	B'rč a Nyame Mma De Ne
+408	Lord, Enthroned in Heavenly Splendor	'W'rá a Wudi Hen S'ro 'Nuonyam Mu
+409	Jesus Invites His Saints	Yesu Frɛ 'Hotefo
+410	Thy Broken Body, Gracious Lord	'W'ra, 'Bodoo a Yebubu Yi
+411	The Son of God Proclaim	Kamfo Nyame Ba No
+412	Cover With His Life	Ne Bra Bɛhoa Me Sen Suky'rɛmma
+413	God Has Spoken by His Prophets	Nyame Name N'adiyifo So
+414	Fruitful Trees, the Spirit's Sowing	Nnua Pa a S'ro Honhom No Dua
+415	Christ the Lord, All Power Possessing	'W'ra Kristō a Tumi Ny'naa Wɔ No
+416	The Judgment Has Set	Atemmu Adu
+417	O Solemn Thought	O Adwempa, So Ebetum'
+418	Day of Judgment, Day of Wonders!	A Temmu Da, 'Nwanwade Da!
+419	Soon Shall the Trump of God	Ͻrenkyɛ, Nyankopɔn
+420	Jerusalem, My Happy Home	Yerusalem, M'anigye Fie
+421	For All the Saints	'Hotefo A WɔreIndeɔ No Ny'naa
+422	Marching to Zion	Yɛnam Rekɔ Sion
+423	Glorious Things of Thee Are Spoken	Wɔka Wo Ho Anuonyam Nsɛm
+424	For Thee, O Dear, Dear Country	Wo, ɔman a Medɔ Wo
+425	Holy, Holy, Is What the Angels Sing	Kronkron, Kronkron Ne Abɔfo No Dwom
+426	I Shall See the King	Mehu ɔhen' No, Nea 'Bɔfo To Dwom
+427	No Night There	Daa 'Dekyee 'Sase N' So Na
+428	Sweet By and By	ɔdɛw Nom', Daakye Bi
+429	Jerusalem the Golden	Sika Yerusalem a
+430	Joy By and By	Odew Beba 'Dwuma No Awiei
+431	Over Yonder	Aky'riky'ri Hɔ
+432	Shall We Gather at the River	So Yebehyiam Asu No So
+433	Ten Thousand Times Ten Thousand	ɔpedu Ah'row Mpem Du
+434	We Speak of the Realms	Yɛka Hy'rafo Man No Ho Nsɛm
+435	The Glory Song	'Nuonyam Amam
+436	The Homeland	Kuro No
+437	I'm Going Home	Me S'ro Fie Hy'rɛn Na Ͻyɛ Fɛ
+438	You Will See Your Lord A-Coming	Mubehu Sɛ Mo W'ra Reba
+439	How Far From Home	Mibisae Sɛ Ha Ne Fie War'
+440	How Cheering Is the Christian's Hope	Sɛnea Kristoni 'Nidaso
+441	I Saw One Weary	Mihuu Brɛfo Mmɔb'rɔni Bi
+442	How Sweet Are the Tidings	Amanneɛ No Yɛ Dɛ Wɔ 'Kwantuni
+443	There'll Be No Sorrow There	'Desae Bi Nni S'ro Ho
+444	I'm a Pilgrim	Meyɛ 'Hɔho Ne ɔkwantuni
+445	I'm But a Stranger Here	Meyɛ 'Hɔhɔ Wɔ Ha
+446	Lo, What a Glorious Sight Appears	Hwɛ 'Nuonyam Bi a Ͻrepwe
+447	Long Upon the Mountains	Fi Tete Na Wɔabɔ Nguankuw
+448	O, When Shall I See Jesus	B're Bɛn Na Mehu Yesu Ne No
+449	Never Part Again	Ahotɔ 'Sase Bi Wɔ Hɔ
+450	Beautiful Zion	Sion Fɛfɛ a Wɔayɛ No S'ro
+451	Together Let Us Sweetly Live	Momma Yemmom Ntra
+452	What Heavenly Music	ɔs'ro Dwom Bɛn Na Egyigye Po So Yi
+453	We Have Heard	Yɛate Afi 'Sase Kronkron No So
+454	Don't You See My Jesus Coming	So Wunhu Sɛ Yesu Reba
+455	Immortal Love, Forever Full	Daa Dɔ a Ͻso Nte Da No
+456	My Lord and I	Mewɔ Adamfo Pa Bi
+457	I Love to Tell the Story	Medɔ Sɛ Mɛka 'Sɛm No
+458	More Love to Thee	Ma MemmɔW' Pii Kristo
+459	As the Bridegroom to His Chosen	Sɛ 'Yef'rokun 'Te Ne Nk'rɔfom'
+460	As Water to the Thirsty	Sɛnea Nsu Dwudwo Sukɔm
+461	Be Still, My Soul	Me Kra Yɛ Komm Aw'rade Wɔ W'afa
+462	Blessed Assurance, Jesus is Mine!	Nokwasɛm Pa Ni, Yesu Yɛm' De
+463	Peace, Perfect Peace	Asomdwoe Pa, Bɔne Sum Wiase Yim
+464	When I Can Read My Title Clear	Sɛ Mitumi Hu Me Din No
+465	I Heard the Voice of Jesus	Metee Sɛ Yesu Nne Ka Sɛ
+466	Wonderful Peace	Anadwo Yi, Wɔ me Honhom
+467	Life Is Great! So Sing About It	Nɔkaw So! Ma Yɛnto Ho Dwom
+468	A Child of the King	M'Agya Wɔ Afie Ne Nsase Bebree
+469	Leaning on the Everlasting Arms	Ayɔnkofa Ni, S'ro Anigye Ni
+470	There's Sunshine in My Soul Today	Owia Hann Wɔ Me Komam' Nnɛ
+471	Grant Us Your Peace	Agya, Ma Yɛn W'asomdwoe No
+472	A Song of Heaven and Homeland	Etɔ Dá a Mete Dwom Bi
+473	Nearer My God, to Thee	Wo Nkyɛn Ara Nyame, Wo Knyɛn Ara
+474	Take the Name of Jesus With You	Fa Yesu Din Bata Wo Ho
+475	Balm in Gilead	'Yaresa 'D'ru Wɔ Gilead a
+476	Burdens Are Lifted at Calvary	Woyi Nnesoa Nyinaa Wɔ Kalbre
+477	Come, Ye Disconsolate	Mo 'W'rɛhowfo Mommra Nea
+478	Sweet Hour of Prayer	Mpaebɔ B're Pā a
+479	Tread Softly	O Yɛ Komm
+480	Dear Lord and Father	Aw'rade, Amansan Agya
+481	Dear Lord and Father	Aw'rade, Amansan Agya
+482	Father, Lead Me Day by Day	Agya, Di M'anim Daa Daa
+483	I Need Thee Every Hour	Mihia Wo B're Nyinaa
+484	I Need Thee, Precious Jesus	MihiaW', Yesų a Wosom Bo
+485	I Must Tell Jesus	'Sɛ Sɛ Meka M'amane Ky'rɛ Yesu
+486	I Do Believe	Agya Metrɛ Me Nsam Ky'rɛ Wo
+487	In the Garden	Me Nko Meba Turo Mu Hɔ
+488	At First I Prayed for Light	Midii Kan Mesrɛɛ Hann
+489	Jesus, Lover of My Soul	Yesu, Me Kra Dɔfo Pa
+490	Jesus, Lover of My Soul	Yesu, Me Kra Dɔfo Pa
+491	In the Hour of Trial	Sɔhwɛ Bere Mu No
+492	Like Jesus	Agya Ky'rɛ Me Nea Menka
+493	Fill My Cup, Lord	Na Mete Sɛ Subura Ho ɔbaa No
+494	We Would See Jesus	Yebehu Yesu, 'Fisɛ Sunsuma Nyin
+495	Near to the Heart of God	Beae Bi Wɔ Hō a Home Pa Wɔ
+496	Eternal Love, We Have No Good	Daa Dɔ, Yenni Adepa Bi De Brɛ Wo
+497	O Gracious Father of Mankind	Adasamma Agya Dɛɛfo
+498	Still, Still With Thee	Me Ne Wo Da So Wɔ Hɔ Adekyee B'rem
+499	What a Friend We Have in Jesus	Yɔnko Bɛn N'ɔte Sɛ Yesu
+500	Take Time to Be Holy	Hyɛ Da Tew Wo Ho Wo
+501	'Tis the Blessed Hour of Prayer	Mpaebɔ B're Pa No
+502	Sun of My Soul	Me Kra Owia, O Agyenkwa
+503	A Quiet Place	Kommyɛ Beae Bi Wɔ Hɔ
+504	Lord Jesus, Think on Me	'W'ra Yesu, Dwen Me Ho
+505	I Need the Prayers	Mihia M'adofo Mpaebo No
+506	A Mighty Fortress	Yɛn Nyame Ne Abankɛse
+507	Moment by Moment	Me Ne Yesu Wu, Na Wɔagyem' Atom
+508	Anywhere With Jesus	Me Ne Yesu Bɛkɔ Baabiara
+509	How Firm a Foundation	Aw'rade 'Hotefo
+510	If You But Trust in God to Guide You	Sɛ Woma Nyame Kyerɛ Wo Kwan
+511	I Know Whom I Have Believed	Minnim Nea 'Nti Nyame Ayi
+512	Just When I Need Him Most	B'rč a Mihia No No, Yesu Bɛn Me
+513	In Heavenly Love Abiding	Mete Soro Dɔ Mu Yi
+514	Lord of Our Life	Yɛn Nkwa Wura Ne Yɛn
+515	The Lord Is My Light	'W'rade Ne Me Hann
+516	All the Way	M'Agyenkwa No Di M'anim Daa
+517	My Faith Looks Up to Thee	Mede Gyidi Hwe Wo
+518	Standing on the Promises	Megyina Kristo, Me Hen' Bɔhyɛ No So
+519	Give to the Winds Your Fears	To Wo Sųro Gu Mframam
+520	He Hideth My Soul	M'Aw'rade Yesu Yɛ
+521	Depth of Mercy	Mmɔb'rɔhun' Bun' Kɛse No!
+522	My Hope Is Built on Nothing Less	M'anidaso Nsi Hwee So Sɛ
+523	My Faith Has Found a Resting Place	Me Gyidi Anya Homebea
+524	'Tis So Sweet to Trust in Jesus	Eye Sɛ Metwere Yesu
+525	Hiding in Thee	Botan a Ͻk'rɔn Sen Me Ne Hintabea
+526	Because He Lives	Nyame Somaa Ne Ba Yesu Ma
+527	From Every Stormy Wind	Ahum Biarā a Ͻbebɔ Mu
+528	A Shelter in the Time of Storm	Aw'rade Ne Yɛn Botantim
+529	Under His Wings	Ne Ntaban 'Se
+530	It Is Well With My Soul	B'rč a 'Somdwoe Ba Sɛ Asuten Me Kwan So
+531	We'll Build on the Rock	Yebesi Dan ɔbotan No So
+532	Day by Day	Da Biara Ne Dɔnhwerew Biara Mu
+533	O for a Faith	Anka Manya Gyidė a Enhim
+534	Will Your Anchor Hold	So Wo Sɛkyɛ Begy'na ɔbra 'S'rɔkyɛm'
+535	I Am Trusting Thee, Lord Jesus	Metwer' Wo, Aw'rade Yesu
+536	God, Who Stretched the Spangled Heavens	Nyamč a Wotrɛw S'ro Hyɛnhyɛn Nom'
+537	He Leadeth Me	ɔky'rɛ Me Kwan! Anigyesɛm
+538	Guide Me, O Thou Great Jehovah	O Yehowa Tumfo, Gya Me
+539	I Will Early Seek the Savior	Mɛhwehwɛ 'Gyenkwa Mmabun B'rem'
+540	Gentle Jesus, Meek and Mild	Yesu Brɛfo a Wodwo
+541	Lord, Speak to Me	'W'ra, Kasa Ky'rɛ Me Na Mede
+542	Jesus, Friend So Kind	Yesu, Yɔnko Ne Yamyefo
+543	Jesus, Friend of Little Children	Yesu Mmofra Nkumaa Yɔnko
+544	Jesus, Son of Blessed Mary	Yesu, Hyirafo Maria Ba
+545	Savior, Like a Shepherd	'Gyenkwa, Ka Yɛn Sɛ Guanhwɛfo
+546	The Lord's My Shepherd	'W'rade Ne M' Hwɛfo
+547	Be Thou My Vision	Wone M'adehum'
+548	Now Praise the Hidden God of Love	Monkamfo Dɔ Nyamč a Ne Mu
+549	Loving Shepherd of Thy Sheep	Nguankuw No Guanhwɛfo Pa
+550	Every Flower That Grows	Nhwiren a Enyin, Nsu a Ͻsen Ny'naa
+551	Jesus, Savior, Pilot Me	Yesu, 'Gyenkwa, Ky'rɛ Me Kwan
+552	The Lord's My Shepherd	'W'rade Ne M' Hwɛfo
+553	Jesus, Guide Our Way	Yesu, Ky'rɛ Yɛn Kwan
+554	O Let Me Walk With Thee	Ma Me Ne Wo Nnantew, Nyame
+555	Shepherd of Tender Youth	Mmabun Hwɛfo, 'Dɔ Ne
+556	As Saints of Old	Sɛnea Tete Hotefo No
+557	Come, Ye Thankful People	Mommra, Mo Asedafo
+558	For the Fruits of His Creation	N'adebɔ Mu Aba No Nti
+559	Now Thank We All Our God	Yɛde Yɛn Koma, Nsa
+560	Let All Things Now Living	Ma Ateasefo Nyinaa Nta Aseda Dwom
+561	We Plow the Fields	Yɛdɔw Afuw Na Yegu
+562	Come, Sing a Song of Harvest	Mommra Mmɛto Twab're
+563	Praise and Thanksgiving	Obiara Mfā 'Yeyi Nč Nnaase
+564	For Sunrise Hope and Sunset Calm	Owipuei Ne Owitɔe Ne
+565	For the Beauty of the Earth	Asase Ahoɔfɛ Ne
+566	Father, We Thank You	Yɛda W'asč Agya
+567	Have Thine Own Way, Lord	'Yɛ Nea Wopɛ, 'W'ra
+568	Make Me a Captive, Lord	'W'rade, Fa Me Dommum
+569	Pass Me Not, O Gentle Savior	Nɔtwa Me Ho, 'Gyenkwa Brɛfo
+570	Not I, But Christ	Nyɛ Me; Kristo Na 'Nuonyam Kɛse Nka No
+571	What Does the Lord Require	Dɛn Na 'W'rade Hwehwɛ
+572	Give of Your Best to the Master	Fa W'ade Tit'riw Ma 'W'ra No
+573	I'll Go Where You Want Me to Go	Ebia Na Ͻnyɛ Mmepō Atifi
+574	O Master, Let Me Walk With Thee	O'W'ra, Ma Me Ne Wo Nnantew
+575	Let Your Heart Be Broken	Brɛ Wo Koma Ase Ma Wiase 'Hiade
+576	Awake, Awake to Love and Work	Sɔre Ma Dwuma Ne Nuandɔ!
+577	In the Heart of Jesus	Yesu Koma Mu Hɔ
+578	So Send I You	Mesoma Mo ɔɔdom Mma Munni Nkonim
+579	'Tis Love That Makes Us Happy	ɔdɔ Ma Yɛn Ho Tɔ Yɛn
+580	This Little Light of Mine	Me Kanea Kumaa Yi
+581	When the Church of Jesus	Yesu Asafo No Toto N'apon Mu
+582	Working, O Christ, With Thee	Kristo, Yɛne Wo Yɛ
+583	You That Know the Lord	Mo a Munim 'W'ra No Dom No
+584	There's a Spirit in the Air	Honhom Bi Wɔ Ewim a
+585	When Christ Was Lifted From the Earth	B're a Wɔmaa Kristo So No
+586	What Joy It Is to Worship Here	Dɛw a Ͻyɛ Sɛ Yɛsom Ha
+587	In Christ There Is No East nor West	Kristom Nni Apuei Annà Atɔe
+588	Lord of All Nations	Aman Nyinaa W'ra
+589	Holy Spirit, Gracious Guest	Honhom Kronkron, Dɛɛfo Pa
+590	Trust and Obey	Yɛne Nyame Nantew
+591	In Our Work and in Our Play	Yɛn 'Dwumayɛ nč Agodim'
+592	Watchman, Tell Us of the Night	'Wɛmfo, Ka Yɛn 'Nadwosɛm
+593	In Times Like These	Mm'rč a Ͻte Sɛɛ Yim', Wuhia
+594	Heir of the Kingdom	Ahenni No Ba, Dɛn Nti Na Wotɔ Nko
+595	Let Every Lamp Be Burning	Momma Kanea Biara Nhyerɛn
+596	Look for the Waymarks	Monhwehwɛ 'Tempɔn No
+597	Ye Servants of the Lord	Mo Awurade Nkoa
+598	Watch, Ye Saints	Monwɛn, Mo 'Hotefo, Monnyan
+599	Rejoice, Rejoice, Believers	Munni 'H'rusi, 'Gyidifo
+600	Hold Fast Till I Come	Wɔama 'Gyidifo Nyinaa Bɔhyɛ Pa
+601	Watchmen, on the Walls of Zion	Sion Fasu So Awɛmfo
+602	O Brother, Be Faithful	Onua, Di Nokware, Yesu Reba Ntɛm
+603	Christian, Seek Not Repose	Kristoni, Nnye W'ahome
+604	We Know Not the Hour	Yennim B're Ko No a Owura No Reba
+605	My Soul, Be on Thy Guard	Me Kra, Yɛ Ahweyie!
+606	Once to Every Man and Nation	B're Bi Ha Ma Nipa Ne 'Man
+607	God of Grace and God of Glory	Anuonyam Ne Dom Nyame, Hwie
+608	Faith Is the Victory	Mo, Kristo Nsraafo a Mowɔ
+609	Am I a Soldier of the Cross	So Meyɛ 'Sɛnnuan' Ho Sraani
+610	Stand Like the Brave	O Kristoni, Ow'ra No Hyɛ Wo Sɛɛ Nyan
+611	Awake, My Soul!	Me Kra, Nyan, Bɔ Mmɔden Biara
+612	Onward, Christian Soldiers!	Me Kra, Nyan, Bɔ Mmɔden Biara
+613	Fight the Good Fight	Fa W'adoɔden No Ko Ko Pa
+614	Sound the Battle Cry	Monhyɛn Akobɛn! Hwɛ
+615	Rise Up, O Church of God	Monsɔr' Nyame Mmanin
+616	Soldiers of Christ, Arise	Kristo Nsraafo Monsɔr'!
+617	We Are Living, We Are Dwelling	Yɛte Ase, Yɛte Nkwa Mu
+618	Stand Up! Stand Up for Jesus!	Monsɔr' Nnyina Mma Yesu!
+619	Lead On, O King Eternal	Di Yɛn Anim, Daapem Hen
+620	On Jordan's Stormy Banks	Migyina Yordan Agya Hɔ
+621	Gracious Father, Guard Thy Children	Agya Dɛɛfo, BɔW' Mma Ho Ban
+622	Come, Come, Ye Saints	Mommra 'Hotefo, Munnsuro 'Dwuma
+623	I Will Follow Thee	M'agyenkwa, Medi Wo Akyi
+624	I Want Jesus to Walk With Me	Mepɛ Sɛ Yesu Nem' Nantew
+625	Higher Ground	Mepɛ Sɛ Yesu Nem' Nantew
+626	In a Little While We're Going Home	Momma Yɛnto Anigye Dwom Wo
+627	Jacob's Ladder	Yɛref'ro Yakob Atwere
+628	As Jacob With Travel Was Weary	Yakob Akwantu Mu Da K'ro Bi B're a
+629	O Happy Band of Pilgrims	O'nigye Akwantufo
+630	Rise, My Soul, and Stretch Thy Wings	Me Kra, Trɛw Wo Ntaban Mu
+631	When on Life a Darkness Falls	Sɛ ɔbra No Duru Sum
+632	Until Then	Me Koma To Dwom Sɛ Mekae Sɛ Fam Ha
+633	When We All Get to Heaven	Sɛ Yɛn Ny'naa Du S'ro Hɔ a
+634	Come, All Christians, Be Committed	Kristofo Ny'naa, Mommra Mmɛyɛ
+635	Lord of All Good	Nnepa Ny'naa W'ra, Yɛde
+636	God, Whose Giving Knows No Ending	Nyame a W'adɔe Nni Awiei
+637	Son of God, Eternal Savior	Onyame Ba, Daa Agyenkwa
+638	The Wise May Bring Their Learning	Nyansafo De Wɔn Nimdeɛ
+639	A Diligent and Grateful Heart	A Seda Hyɛ Me Koma Ma
+640	For Beauty of Meadows	Sare a Ͻyɛ Fɛ Ne Nnua Akɛse
+641	God in His Love for Us	Nyame Nam Dɔ So De 'Sase Yi Fɛm Yɛn
+642	We Praise Thee With Our Minds	Yɛde Adwen a Ͻyɛ Nnam
+643	Father, Who on Us Do Shower	Agya a Wuhwie 'Kyɛde Pii
+644	O God, Whose Will Is Life and Good	Nyame a Wo Pɛ Yɛ Nkwa Ma
+645	God of our fathers	Yɛn Agyanom Nyamč a WoTumi Nsa
+646	To the Name That Brings Salvation	Ma Aman Nyinaa Nkoto Din
+647	Mine Eyes Have Seen the Glory	M'aniwa Ahu Aw'rade
+648	I Vow to Thee, My Country	Me Man, Mede Me Dɔ Som
+649	Lord, While for All Mankind We Pray	'W'ra Yɛrebɔ Mpae Ma Nnipāā
+650	Our Father, by Whose Name	Agya a Wo Din Ma
+651	Happy the Home That Welcomes You	'Nigye Ne Fič a Ͻgye Wo Tom
+652	Love at Home	'Dɔ Wɔ Fie
+653	Lead Them, My God, to Thee	Me Nyame, Ky'rɛ Wɔn Kwan
+654	Lord, Bless Our Homes	'W'ra, Fa 'Somdwoe, 'Dɔ Ne
+655	Happy the Home	Fie a Nyame Wom Wɔ 'Nigye
+656	O Perfect Love	O ɔdɔ a Ͻb'ro
+657	O God, From Whom Mankind	Nyame a Wo Din Da Adasa So
+658	Heavenly Father, Hear Our Prayer	S'ro Agya, Tie Yɛn Mpaebɔ
+659	May the Grace of Christ Our Savior	Yɛn Agyenkwa Kristo Dom No
+660	Glory Be to the Father	Anuomyam Nka Agya No
+661	Holy, Holy, Holy	Kronkron, Kronkron, Kronkron
+662	Let All Mortal Flesh Keep Silence	Momma Honam Nyinaa Nyɛ
+663	Amens	Amen
+664	Sevenfold Amen	Amen, Amen
+665	All Things Come of Thee	Ade Nyinaa Fi Wo, 'Wura
+666	Cast Thy Burden Upon the Lord	Dan W'adesoa To 'W'rade So
+667	Lord, Bless Thy Word to Every Heart	Hy'ra W'asɛm So Koma Biaram'
+668	O Thou Who Hearest	Wo a Wutie Komam' Mpaebɔ
+669	The Lord Bless You and Keep You	'W'rade Nhy'ra Wo Nhwɛ Wo So
+670	We Give Thee But Thine Own	Nea Yɛde MaW' Biara
+671	Now, Dear Lord, As We Pray	'W'ra Yɛrebɔ Mpae Yi
+672	Spirit of the Living God	Nyame Teasefo Honhom
+673	May God Be With You	Nyame Ne Wo Ntra
+674	Shalom	'Somdwoe, M'adɔfonom
+675	May the Lord Bless and Keep You	'W'rade Nhyira Mo Na
+676	Thy Word Is a Lantern	W'asɛm No Yɛ
+677	Heavenly Father, to Thee We Pray	ɔs'ro Agya, Yɛbɔ Mpae Ky'rɛ Wo
+678	God Be in My Head	Nyame Ntra Me T'rim'
+679	God Be in My Head	Nyame Ntra Me T'rim'
+680	Holy Spirit, Hear Us	Honhom Kronkron, Tie Yɛn
+681	This Is the Day the Lord Hath Made	'Yi Ne Da a 'W'rade Ayɛ
+682	As You Have Promised, Lord	Sɛnea Woahyɛ Bɔ No, 'W'ra, Nnɛ
+683	Jesus, Stand Among Us	Yesu, Gyina Yɛn Mu
+684	Hear Our Prayer, O Lord	Tie Yɛn Mpaebɔ, 'W'ra
+685	Cause Me to Hear	Boa Ma Mintie Wo Dɔ Ayamye
+686	Bless Thou the Gifts	Hyira Yɛn Nsa 'Kyɛde Yi So
+687	The Lord Is in His Holy Temple	Aw'rade Wɔ Ne Fie Kronkron
+688	Surely, Surely	Ampa, Ampa, 'W'rade Aba Ha
+689	Day by Day, Dear Lord	Da Biara Mesrɛ Nneɛma
+690	Dismiss Us, Lord With Blessing	'W'ra Yɛsrɛ Fa Wo Nhiyira Pɔn
+691	Lead Me, Lord	Di M'anim, Di M'anim Wo
+692	The Lord Is in His Holy Temple	Aw'rade Wɔ Ne Fie Kronkron
+693	Almighty Father	Agya Tumfoɔ, Tie Yɛn Mpaebɔ
+694	Praise God, From Whom All Blessings	Domfo Nyame Munyi N'aye
+695	Praise God, From Whom All Blessings	Domfo Nyame Munyi N'aye

@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>FRAME - Side by Side</title>
+<link rel="stylesheet" href="shared/brand.css">
+<style>
+.scene .bg{animation-duration:60s}
+.win{position:absolute;box-shadow:0 0 0 4px rgba(244,237,228,.10),0 24px 60px rgba(0,0,0,.55)}
+.win::before{content:"";position:absolute;inset:-5px;border:2px solid rgba(245,130,31,.85)}
+.win::after{content:"";position:absolute;left:-6px;right:-6px;bottom:-6px;height:4px;background:linear-gradient(90deg,var(--orange),var(--gold) 60%,transparent)}
+.hole{position:absolute;background:transparent}
+.tag{position:absolute;font-weight:700;font-size:18px;letter-spacing:.26em;text-transform:uppercase;color:var(--gold)}
+.ttl{position:absolute;font-weight:800;font-size:40px}
+.cut{position:absolute;inset:0;-webkit-mask:linear-gradient(#000 0 0) 64px 262px / 880px 495px no-repeat, linear-gradient(#000 0 0) 976px 262px / 880px 495px no-repeat, linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}</style></head>
+<body>
+<div class="anim" style="--ain:fadeIn;--dur:.8s;position:absolute;inset:0"><div class="cut"><div class="scene"><div class="bg"></div><canvas class="particles"></canvas><div class="shade"></div>
+  <div class="brandbar"><div class="mini"><img src="../logo/logo-mark-white.png" alt=""></div><div class="nm"><b>Melbourne-Ghana</b>Seventh-day Adventist Fellowship</div></div>
+  <div class="tag" style="left:64px;top:800px" data-f="left"></div><div class="tag" style="left:976px;top:800px" data-f="right"></div><div class="ttl" style="right:96px;top:84px;text-align:right" data-f="title"></div></div></div><div class="win" style="left:64px;top:262px;width:880px;height:495px"></div><div class="win" style="left:976px;top:262px;width:880px;height:495px"></div></div>
+<script src="shared/brand.js"></script>
+<script>BRAND.bind({"left": "Pulpit", "right": "Congregation", "title": "Divine Service"});BRAND.setBg("Clean Charcoal");BRAND.particles(document.querySelector(".particles"),{count:22,alpha:.3});BRAND.start();</script>
+</body></html>

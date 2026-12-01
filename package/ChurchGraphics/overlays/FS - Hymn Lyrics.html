@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>FS - Hymn Lyrics</title>
+<link rel="stylesheet" href="shared/brand.css">
+<style>
+/* Live full-screen hymn (card style), fed by LyricDisplay.
+   Left: hymn card with big number, English + Twi titles, book and verse. Right: the current line, English in white, Twi in gold.
+   bg=NAME changes the background (default "Lyrics Dark"). The previous design is "FS - Hymn Lyrics Classic". */
+.scene .shade { background: linear-gradient(90deg, rgba(12,10,8,.55) 0%, rgba(12,10,8,.35) 38%, rgba(12,10,8,.55) 100%); }
+.staff { position: absolute; left: 0; right: 0; top: 0; height: 1080px; opacity: .28; background: url("../backgrounds/BG - Hymn Lyrics TV.png") center/cover;
+  -webkit-mask-image: linear-gradient(180deg, transparent 19%, #000 33%, #000 46%, transparent 62%); mask-image: linear-gradient(180deg, transparent 19%, #000 33%, #000 46%, transparent 62%); }
+.card { position: absolute; left: 96px; top: 170px; bottom: 170px; width: 600px; background: rgba(24,22,20,.82); border-left: 8px solid var(--gold);
+  padding: 46px 44px; display: flex; flex-direction: column; box-shadow: 0 20px 60px rgba(0,0,0,.45); overflow: hidden; }
+.card::before { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 20% 0%, rgba(245,130,31,.28), transparent 60%); }
+.card > * { position: relative; }
+.kind { font-weight: 800; font-size: 20px; letter-spacing: .4em; text-transform: uppercase; color: var(--gold); }
+.num { font-weight: 800; font-size: 168px; line-height: .95; color: #fff; letter-spacing: -.03em; margin-top: 8px; }
+.title { margin-top: 22px; font-weight: 800; font-size: 44px; line-height: 1.12; color: var(--cream); max-height: 150px; overflow: hidden; }
+.title2 { margin-top: 10px; font-weight: 600; font-size: 30px; line-height: 1.2; color: var(--gold-soft); max-height: 76px; overflow: hidden; }
+.title2.empty, .sec.empty { display: none; }
+.foot { margin-top: auto; display: flex; flex-direction: column; gap: 12px; }
+.book { font-weight: 600; font-size: 16px; letter-spacing: .26em; text-transform: uppercase; color: rgba(244,237,228,.7); }
+.sec { align-self: flex-start; background: var(--orange); color: #fff; font-weight: 800; font-size: 18px; letter-spacing: .26em; text-transform: uppercase; padding: 8px 16px; }
+.words { position: absolute; left: 780px; right: 110px; top: 170px; bottom: 170px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
+.words .text { font-weight: 800; font-size: 66px; line-height: 1.18; color: #fff; text-shadow: 0 4px 22px rgba(0,0,0,.65); max-height: 400px; overflow: hidden; transition: opacity .25s, transform .25s; }
+.words .div { width: 160px; height: 3px; margin: 30px auto; background: linear-gradient(90deg, transparent, var(--gold), transparent); }
+.words .tr { font-weight: 600; font-size: 52px; line-height: 1.2; color: var(--gold-soft); text-shadow: 0 4px 18px rgba(0,0,0,.6); max-height: 260px; overflow: hidden; transition: opacity .25s, transform .25s; }
+.words .tr.empty, .nodiv .div { display: none; }
+.swap { opacity: 0 !important; transform: translateY(14px); }
+.brand { position: absolute; left: 96px; bottom: 64px; display: flex; align-items: center; gap: 16px; font-weight: 700; font-size: 18px; letter-spacing: .24em; text-transform: uppercase; color: rgba(244,237,228,.8); }
+.brand img { height: 44px; }
+.tagr { position: absolute; right: 110px; bottom: 74px; font-weight: 700; font-size: 18px; letter-spacing: .3em; text-transform: uppercase; color: var(--gold); }
+.idle .card, .idle .words { visibility: hidden; }
+</style></head>
+<body class="idle">
+<div class="scene"><div class="bg"></div><div class="staff"></div><canvas class="particles"></canvas><div class="shade"></div></div>
+<div class="card anim" style="--ain:wipeR;--dur:.9s">
+  <div class="kind anim" id="kind" style="--d:.4s">Hymn</div>
+  <div class="num anim" id="num" style="--ain:zoomIn;--d:.5s"></div>
+  <div class="title anim" id="title" style="--d:.65s"></div>
+  <div class="title2 anim empty" id="title2" style="--d:.75s"></div>
+  <div class="foot anim" style="--d:.85s"><div class="book" id="book"></div><div class="sec empty" id="sec"></div></div>
+</div>
+<div class="words anim" id="words" style="--ain:fadeIn;--d:.7s;--dur:.6s"><div class="text" id="text"></div><div class="div"></div><div class="tr empty" id="tr"></div></div>
+<div class="brand"><img src="../logo/logo-mark-white.png" alt="">Melbourne-Ghana SDA</div>
+<div class="tagr">Hymns &middot; Worship</div>
+<script src="shared/brand.js"></script>
+<script src="shared/hymn-feed.js"></script>
+<script>
+(function () {
+  const $ = id => document.getElementById(id);
+  BRAND.setBg('Lyrics Dark');
+  BRAND.particles(document.querySelector('canvas.particles'), { count: 24, alpha: .25, rise: .16, size: [2, 12] });
+  let song = null, lastText = null;
+  const fitText = bi => { BRAND.fit($('text'), bi ? 58 : 70, 30); if (bi) BRAND.fit($('tr'), 48, 26); };
+  function setMeta(x) {
+    $('kind').textContent = parseInt(x.number || '0', 10) > 695 ? 'Song' : 'Hymn';
+    $('num').textContent = x.number || ''; $('num').style.display = x.number ? '' : 'none';
+    $('title').textContent = x.title || '';
+    $('title2').textContent = x.title2 || ''; $('title2').classList.toggle('empty', !x.title2);
+    $('book').textContent = x.book || '';
+    $('sec').textContent = x.section || ''; $('sec').classList.toggle('empty', !x.section);
+  }
+  function setText(t, tr, animate) {
+    const key = t + '|' + (tr || ''); if (key === lastText) return; lastText = key;
+    const el = $('text'), te = $('tr');
+    const put = () => { el.innerText = t; te.innerText = tr || ''; te.classList.toggle('empty', !tr); $('words').classList.toggle('nodiv', !tr); fitText(!!tr); };
+    if (!animate) { put(); return; }
+    el.classList.add('swap'); te.classList.add('swap');
+    setTimeout(() => { put(); el.classList.remove('swap'); te.classList.remove('swap'); }, 250);
+  }
+  HYMN.onUpdate(x => {
+    const hasSong = x.connected && !!x.songKey;
+    document.body.classList.toggle('idle', !hasSong);
+    if (!hasSong) { lastText = null; return; }
+    if (x.songKey !== song) {
+      song = x.songKey; setMeta(x); lastText = null; setText(x.visible ? x.text : '', x.visible ? x.translation : '', false);
+      document.body.classList.remove('in'); void document.body.offsetWidth; document.body.classList.add('in'); return;
+    }
+    setMeta(x); setText(x.visible ? x.text : '', x.visible ? x.translation : '', true);
+  });
+  BRAND.start();
+})();
+</script>
+</body></html>

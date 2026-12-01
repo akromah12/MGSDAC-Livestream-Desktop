@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>LT - Up Next</title>
+<link rel="stylesheet" href="shared/brand.css">
+<style>
+/* "Up Next" lower third: what is coming, who leads it, and when. */
+.lt { position: absolute; left: 110px; bottom: 104px; display: flex; align-items: stretch; filter: drop-shadow(0 18px 40px rgba(0,0,0,.45)); }
+.tagbox { flex: none; width: 150px; background: var(--gold); color: #1c1a18; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 22px; letter-spacing: .2em; text-transform: uppercase; line-height: 1.15; text-align: center; position: relative; overflow: hidden; }
+.tagbox .arr { font-size: 34px; letter-spacing: 0; margin-top: 4px; }
+@keyframes nudge { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(8px); } }
+body.in .tagbox .arr { animation: nudge 1.6s ease-in-out 1.2s infinite; }
+.panel { position: relative; background: var(--glass); padding: 20px 50px 22px 36px; min-width: 620px; max-width: 1300px;
+  display: flex; flex-direction: column; justify-content: center; overflow: hidden; }
+.panel::before { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, rgba(245,130,31,.2), transparent 45%); }
+.panel > * { position: relative; }
+.base { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: linear-gradient(90deg, var(--orange), var(--gold) 55%, transparent); transform-origin: left; }
+.l1 { font-weight: 800; font-size: 46px; line-height: 1.1; white-space: nowrap; }
+.l2 { margin-top: 8px; font-weight: 600; font-size: 22px; letter-spacing: .16em; text-transform: uppercase; color: var(--gold); white-space: nowrap; }
+.time { flex: none; background: var(--orange); padding: 0 30px; display: flex; align-items: center; font-weight: 800; font-size: 34px; color: #fff; letter-spacing: .02em; }
+</style></head>
+<body>
+<div class="lt">
+  <div class="tagbox anim" style="--ain:pop;--dur:.8s;--aout:popOut;--od:.25s"><span data-f="label"></span><span class="arr">&#10140;</span><div class="sweep"></div></div>
+  <div class="panel anim" style="--ain:wipeR;--d:.35s;--aout:wipeOutL;--dur:.8s;--odur:.45s">
+    <div class="l1 anim" data-f="title" style="--d:.65s;--aout:fadeOut;--odur:.2s"></div>
+    <div class="l2 anim" data-f="detail" style="--d:.8s;--aout:fadeOut;--odur:.2s"></div>
+    <div class="base anim" style="--ain:growX;--d:.9s;--aout:shrinkX;--odur:.3s;--dur:1s"></div><div class="sweep"></div>
+  </div>
+  <div class="time anim" data-f="time" style="--ain:wipeR;--d:.9s;--aout:fadeOut;--dur:.6s"></div>
+</div>
+<script src="shared/brand.js"></script>
+<script>BRAND.bind({ label: 'Up Next', title: 'Bible Study', detail: 'Pastor Kwame Mensah', time: '-' }); BRAND.start();</script>
+</body></html>

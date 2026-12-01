@@ -1,0 +1,126 @@
+{
+    "name": "MGSDAC Livestream (App)",
+    "graphics":  "ChurchGraphics",
+    "stinger":  {
+                    "file":  "stinger\\Stinger - Adventist Sweep (50fps, cut at 600ms).mov",
+                    "point":  600
+                },
+    "overlays":  [
+                     "LT - Hymn Lyrics",
+                     "LT - Lower Third",
+                     "BIBLESHOW - NDI",
+                     "LT - Ticker",
+                     "LOGO - Bug"
+                 ],
+    "scenes":  [
+                   {
+                       "name":  "BLACK",
+                       "type":  "colour",
+                       "color":  "#000000"
+                   },
+                   {
+                       "name":  "CAM 1",
+                       "type":  "camera"
+                   },
+                   {
+                       "name":  "BG - Worship Warm",
+                       "type":  "image",
+                       "file":  "backgrounds\\BG - Worship Warm.png"
+                   },
+                   {
+                       "name":  "BG - Worship Ember",
+                       "type":  "image",
+                       "file":  "backgrounds\\BG - Worship Ember.png"
+                   },
+                   {
+                       "name":  "BG - Sabbath Dawn",
+                       "type":  "image",
+                       "file":  "backgrounds\\BG - Sabbath Dawn.png"
+                   },
+                   {
+                       "name":  "BG - Scripture Navy",
+                       "type":  "image",
+                       "file":  "backgrounds\\BG - Scripture Navy.png"
+                   },
+                   {
+                       "name":  "BG - Prayer Navy",
+                       "type":  "image",
+                       "file":  "backgrounds\\BG - Prayer Navy.png"
+                   },
+                   {
+                       "name":  "BG - Lyrics Dark",
+                       "type":  "image",
+                       "file":  "backgrounds\\BG - Lyrics Dark.png"
+                   },
+                   {
+                       "name":  "BG - Offering Gold",
+                       "type":  "image",
+                       "file":  "backgrounds\\BG - Offering Gold.png"
+                   },
+                   {
+                       "name":  "BG - Clean Charcoal",
+                       "type":  "image",
+                       "file":  "backgrounds\\BG - Clean Charcoal.png"
+                   },
+                   {
+                       "name":  "LT - Lower Third",
+                       "type":  "browser",
+                       "page":  "LT - Speaker.html"
+                   },
+                   {
+                       "name":  "FS - A",
+                       "type":  "browser",
+                       "page":  "FS - Countdown.html"
+                   },
+                   {
+                       "name":  "FS - B",
+                       "type":  "browser",
+                       "page":  "FS - Welcome.html"
+                   },
+                   {
+                       "name":  "LOGO - Bug",
+                       "type":  "browser",
+                       "page":  "LOGO - Bug.html"
+                   },
+                   {
+                       "name":  "FRAME - Layout",
+                       "type":  "browser",
+                       "page":  "FRAME - Side by Side.html"
+                   },
+                   {
+                       "name":  "LYRICS - Hymn Full Screen",
+                       "type":  "image",
+                       "file":  "backgrounds\\BG - Hymn Lyrics.png"
+                   },
+                   {
+                       "name":  "LT - Hymn Lyrics",
+                       "type":  "browser",
+                       "page":  "LT - Hymn Lyrics.html"
+                   },
+                   {
+                       "name":  "FS - Hymn Lyrics",
+                       "type":  "browser",
+                       "page":  "FS - Hymn Lyrics.html"
+                   },
+                   {
+                       "name":  "BIBLESHOW - NDI",
+                       "type":  "ndi",
+                       "source":  "JOSH-PC (BibleShowNDI)"
+                   },
+                   {
+                       "name":  "LT - Ticker",
+                       "type":  "browser",
+                       "page":  "LT - Ticker.html",
+                       "query":  "mode=scroll\u0026speed=normal"
+                   },
+                   {
+                       "name":  "LAYOUT",
+                       "type":  "colour",
+                       "color":  "#000000"
+                   },
+                   {
+                       "name":  "MUSIC",
+                       "type":  "list"
+                   }
+               ]
+}

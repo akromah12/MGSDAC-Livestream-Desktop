@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>FS - Announcement</title>
+<link rel="stylesheet" href="shared/brand.css">
+<style>
+.center .anim { max-width: 1560px; }
+.big { font-weight: 800; font-size: 104px; line-height: 1.02; letter-spacing: -.01em; text-shadow: 0 6px 40px rgba(0,0,0,.35); }
+.mid { font-weight: 600; font-size: 40px; line-height: 1.3; color: var(--cream); margin-top: 26px; }
+.small { font-weight: 600; font-size: 24px; letter-spacing: .22em; text-transform: uppercase; color: rgba(244,237,228,.78); margin-top: 26px; }
+.center .rule { width: 220px; margin: 34px auto 0; }
+.center .kicker { margin-bottom: 26px; }
+.when{display:flex;gap:40px;margin-top:40px}.when span{font-weight:700;font-size:26px;letter-spacing:.16em;text-transform:uppercase;padding:14px 26px;background:var(--orange);color:#fff}.when span:nth-child(2){background:rgba(244,237,228,.12)}</style></head>
+<body>
+<div class="scene">
+  <div class="bg anim" style="--ain:zoomIn;--dur:1.6s;--aout:fadeOut;--od:.5s;--odur:.7s"></div>
+  <canvas class="particles anim" style="--ain:fadeIn;--d:.6s;--dur:2s;--aout:fadeOut;--odur:.5s"></canvas>
+  <div class="shade"></div>
+  <div class="brandbar anim" style="--d:.5s;--aout:fadeOut;--odur:.3s">
+    <div class="mini"><img src="../logo/logo-mark-white.png" alt=""></div>
+    <div class="nm"><b>Melbourne-Ghana</b>Seventh-day Adventist Fellowship</div>
+  </div>
+  <div class="center" style="align-items:flex-start;text-align:left;padding:0 160px">
+  <div class="kicker anim" data-f="kicker" style="--d:.7s"></div>
+  <div class="big anim" data-f="headline" style="--ain:fadeUp;--d:.85s;font-size:92px;max-width:1500px"></div>
+  <div class="rule anim" style="--ain:growX;--d:1.1s;margin:34px 0 0"></div>
+  <div class="mid anim" data-f="body" style="--d:1.25s;max-width:1300px"></div>
+  <div class="when anim" style="--d:1.45s"><span data-f="date"></span><span data-f="place"></span></div>
+</div>
+</div>
+<script src="shared/brand.js"></script>
+<script>BRAND.bind({"kicker": "Announcement", "headline": "Youth Camp 2027", "body": "Join us for four days of worship, friendship and adventure. Registration is now open for all young people aged 12\u201325.", "date": "Jan 14\u201317", "place": "Camp Howqua, VIC"});BRAND.setBg("Clean Charcoal");BRAND.particles(document.querySelector(".particles"),{});BRAND.start();</script>
+</body></html>

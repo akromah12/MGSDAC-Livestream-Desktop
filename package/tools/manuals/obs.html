@@ -1,0 +1,93 @@
+<!--TITLE:OBS Studio Operator Manual-->
+<!--SUB:Running the livestream with OBS Studio and the Livestream Graphics Control Panel-->
+
+<h1>1. Before you start</h1>
+<p class="lead">The Control Panel can run the {{ORG}} livestream in <b>OBS Studio</b> instead of vMix, with the same pages, rundowns, graphics and buttons. This manual covers setting OBS up and what is different from vMix. For the panel pages themselves (rundown, graphics, music, videos&hellip;) the vMix manual applies word for word.</p>
+
+<h2>What you need</h2>
+<table>
+<tr><th>Item</th><th>Details</th></tr>
+<tr><td>OBS Studio</td><td>Version 30 or newer (obsproject.com, or <code>winget install OBSProject.OBSStudio</code>). Remote control (OBS WebSocket) is built in.</td></tr>
+<tr><td>DistroAV plugin</td><td>For BibleShow over NDI (<code>winget install DistroAV.DistroAV</code>) with the NDI Runtime or NDI Tools.</td></tr>
+<tr><td>The package folder</td><td>The whole <code>{{REPO}}</code> folder. Paths in this manual start from that folder.</td></tr>
+<tr><td>Microsoft PowerPoint</td><td>Only if you show presentations from the panel.</td></tr>
+</table>
+
+<h2>Set OBS up (once per PC)</h2>
+<ol>
+<li>Close OBS.</li>
+<li>Double-click <code>obs\Set up OBS.cmd</code>. It creates the <b>{{COLLECTION}}</b> scene collection and profile: every graphic as a scene, a 1920&times;1080 30 fps profile that records MP4 into <code>{{GFX}}\recordings</code>, the {{ORG_SHORT}} stinger, Studio Mode, and remote control on port 4455 with a password.</li>
+<li>OBS opens with the scenes. Run it again any time to reset the scenes (the old ones are kept as a <code>.bak</code> file). It still works after the package is moved or copied to another PC.</li>
+</ol>
+<div class="tip"><b>Tip</b> Both packages (Melbourne-Ghana SDA and ANZGAC) can share one OBS. Each panel switches OBS to its own scenes when it connects.</div>
+
+<h2>Start-up checklist (every service)</h2>
+<ol>
+<li>Open OBS.</li>
+<li>Double-click <code>{{GFX}}\Start Control Panel.cmd</code> and keep the server window open.</li>
+<li>In the panel&rsquo;s top-right box choose <b>OBS</b>. The dot turns green: &ldquo;OBS connected&rdquo;. The panel switches OBS to the {{COLLECTION}} scenes and turns on Studio Mode.</li>
+<li>Open BibleShow and LyricDisplay if you need them. Open <b>Program Rundown</b> and choose today&rsquo;s rundown.</li>
+</ol>
+<div class="fig shot"><img src="{{IMG_PANEL}}" style="width:100%"><div class="cap" style="color:#ddd">The Control Panel connected to OBS</div></div>
+
+<h1>2. How vMix ideas map to OBS</h1>
+<table>
+<tr><th>In the panel / vMix</th><th>In OBS</th></tr>
+<tr><td>vMix input</td><td>An OBS scene with the same name. Its picture is the source <code>&lt;name&gt; [src]</code> inside it.</td></tr>
+<tr><td>Preview / Program</td><td>OBS Studio Mode. Fade, Cut and Stinger (the package stinger, cut point 600 ms).</td></tr>
+<tr><td>Overlays 1&ndash;5</td><td>The <b>OVERLAYS</b> scene, nested on top of every scene: lower thirds, hymn lyrics, logo bug, ticker, BibleShow.</td></tr>
+<tr><td>Layouts</td><td>The <b>LAYOUT</b> scene: cameras, slides and videos placed at the exact window sizes, with the frame on top.</td></tr>
+<tr><td>Music</td><td>The <b>MUSIC</b> source inside OVERLAYS, so it is heard whatever is on screen.</td></tr>
+<tr><td>Presentations</td><td>PowerPoint turns the slides into pictures (needs PowerPoint on this PC); one slide shows at a time.</td></tr>
+<tr><td>Videos / Highlights</td><td>Media sources: they play while on air and pause off air.</td></tr>
+<tr><td>Recording</td><td>OBS recording, into the folder set on the Recording page.</td></tr>
+<tr><td>In-house screens</td><td>OBS has one program output: use OBS full-screen projectors on other monitors (see chapter 4).</td></tr>
+</table>
+<div class="warn"><b>Don&rsquo;t rename</b> the <b>OVERLAYS</b> scene or the <code>[src]</code> sources. Rename scenes from the panel&rsquo;s Inputs page or in OBS.</div>
+
+<h1>3. Running the service</h1>
+<p>Everything works as in the vMix manual (chapters 3&ndash;7): Program Rundown and NEXT, lower thirds, full screens, ticker, logo bug, hymn lyrics, cameras (keys 1&ndash;9), layouts, videos, highlights, music, presentations and recording.</p>
+<h2>Cameras</h2>
+<p><b>CAM 1</b> picks the first real camera on the PC by itself (it skips virtual cameras such as &ldquo;NDI Webcam&rdquo; and &ldquo;vMix Video&rdquo;). To change it, double-click <b>CAM 1 [src]</b> in OBS. Add more cameras in OBS as new scenes; they appear on the panel&rsquo;s Cameras page.</p>
+<h2>Hymn lyrics</h2>
+<p>The lyrics graphics load through the panel&rsquo;s server so OBS is allowed to reach LyricDisplay. <b>Keep Start Control Panel open while lyrics are used.</b> If OBS was opened before the panel, the panel refreshes the lyrics scenes when it connects.</p>
+<h2>BibleShow</h2>
+<p>The <b>BIBLESHOW - NDI</b> scene receives BibleShow over NDI (DistroAV plugin). Show it full screen like any scene, or on its overlay channel over the camera with the <code>{{THEME_LT}}</code> theme. See the BibleShow manual.</p>
+
+<h1>4. In-house screens with OBS</h1>
+<p>OBS has one program output, so there is no separate in-house mixer and no separate in-house lower thirds. To feed a projector or TV:</p>
+<ol>
+<li>Connect the screen to the PC as an extra display.</li>
+<li>In OBS right-click the Program view (or a scene) &gt; <b>Fullscreen Projector</b> &gt; choose the display.</li>
+</ol>
+<p>The panel&rsquo;s LIVE / IN-HOUSE / BOTH switch has no separate in-house picture in OBS mode.</p>
+
+<h1>5. OBS password and connection</h1>
+<p>The panel logs in to OBS with the password in OBS&rsquo;s settings. Sometimes OBS runs with a different password. When that happens the panel shows &ldquo;OBS refused the password&rdquo; and asks for it once:</p>
+<ol>
+<li>In OBS open <b>Tools &gt; WebSocket Server Settings &gt; Show Connect Info</b>.</li>
+<li>Copy the <b>Server Password</b>, paste it into the panel&rsquo;s box and press <b>Save</b>.</li>
+</ol>
+<p>The password is kept on this PC only (never in the package or on GitHub). Both panels use it.</p>
+<div class="warn"><b>Careful</b> Don&rsquo;t press <b>Generate Password</b> in OBS&rsquo;s WebSocket settings during a service: the panel would need the new password.</div>
+
+<h1>6. iPad and phone</h1>
+<p>The panel works from an iPad or phone in OBS mode too. The device never talks to OBS directly: the PC passes its commands to OBS and signs the OBS login, so the OBS password never leaves the PC.</p>
+<ol>
+<li>Once per PC: double-click <code>{{GFX}}\control\Allow iPad access (run once).cmd</code>, click <b>Yes</b>, then restart Start Control Panel.</li>
+<li>On the PC panel&rsquo;s <b>&#128241; iPad / phone</b> page save a PIN (4&ndash;8 digits).</li>
+<li>On the device scan the QR code (or type <code>http://&lt;PC address&gt;:{{PORT}}</code>) and enter the PIN.</li>
+</ol>
+<div class="fig"><img src="{{IMG_PANEL_PHONE}}" style="width:34%;border:6px solid #222;border-radius:14px"><div class="cap">The panel on a phone: pages are under &#9776; Menu</div></div>
+
+<h1>7. Troubleshooting</h1>
+<table>
+<tr><th>Problem</th><th>What to do</th></tr>
+<tr><td>&ldquo;OBS not reachable&rdquo;</td><td>Open OBS. Check Tools &gt; WebSocket Server Settings: <b>Enable WebSocket server</b> on, port 4455.</td></tr>
+<tr><td>&ldquo;OBS refused the password&rdquo;</td><td>Paste OBS&rsquo;s password when asked (chapter 5).</td></tr>
+<tr><td>&ldquo;OBS has no &hellip; scenes yet&rdquo;</td><td>Close OBS and run <code>obs\Set up OBS.cmd</code>.</td></tr>
+<tr><td>Lyrics stay empty in OBS</td><td>Keep Start Control Panel open and LyricDisplay running; reconnect the panel (reload the page) so it refreshes the lyrics scenes.</td></tr>
+<tr><td>BibleShow scene is black</td><td>BibleShow open with NDI output on, and the DistroAV plugin installed.</td></tr>
+<tr><td>Wrong camera in CAM 1</td><td>Double-click <b>CAM 1 [src]</b> in OBS and pick the camera.</td></tr>
+<tr><td>Scenes are a mess after changes</td><td>Close OBS and run <code>obs\Set up OBS.cmd</code> again (the old collection is kept as <code>.bak</code>).</td></tr>
+</table>

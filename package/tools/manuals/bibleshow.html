@@ -1,0 +1,64 @@
+<!--TITLE:BibleShow Manual-->
+<!--SUB:Bible verses on the livestream and in-house screens with the {{THEME}}- themes-->
+
+<h1>1. Overview</h1>
+<p class="lead">BibleShow shows Bible verses. Its picture is sent over the network as <b>NDI</b> to vMix or OBS, where the <b>BIBLESHOW - NDI</b> input shows it full screen or over the camera. The package includes {{ORG}} themes that start with <code>{{THEME}}-</code>.</p>
+<table>
+<tr><th>Item</th><th>Details</th></tr>
+<tr><td>BibleShow</td><td>Installed in <code>C:\BibleShow5</code> on the streaming PC.</td></tr>
+<tr><td>NDI</td><td>NDI Tools or the NDI Runtime. For OBS also the DistroAV plugin.</td></tr>
+<tr><td>Themes</td><td><code>bibleshow\Themes</code> and <code>bibleshow\Pictures</code> in the package.</td></tr>
+</table>
+
+<h1>2. Install the themes</h1>
+{{#ANZGAC}}<p>Run <code>tools\make-bibleshow-themes.ps1</code> (right-click &gt; Run with PowerShell). It copies the theme files into BibleShow:</p>{{/ANZGAC}}
+{{#MGSDA}}<p>Copy the theme files into BibleShow (BibleShow closed):</p>{{/MGSDA}}
+<table>
+<tr><th>From the package</th><th>To</th></tr>
+<tr><td>bibleshow\Themes\{{THEME}}-*</td><td><code>C:\BibleShow5\Themes</code></td></tr>
+<tr><td>bibleshow\Pictures\{{THEME}}-*.png</td><td><code>C:\BibleShow5\Backgrounds\Pictures</code></td></tr>
+</table>
+<p>Then open BibleShow; the themes appear in its theme list.</p>
+
+<h2>The themes</h2>
+<table>
+<tr><th>Theme</th><th>Use</th></tr>
+{{THEME_ROWS}}
+<tr><td>{{THEME_LT}}</td><td>Lower third over the camera: transparent background, verse at the bottom, reference on the last line.</td></tr>
+</table>
+<p>All {{THEME}}- themes put the <b>reference under the verse</b>: on the full-screen themes the verse sits in the middle and the reference near the bottom; on the lower third the reference is the last line.</p>
+<div class="tip"><b>After changing a theme file</b> pick another theme in BibleShow and then pick yours again (or restart BibleShow) so it reloads the layout.</div>
+
+<h1>3. Using BibleShow during the service</h1>
+<ol>
+<li>Open BibleShow and choose the theme: a full-screen theme for a verse on its own, or <code>{{THEME_LT}}</code> for a verse over the camera.</li>
+<li>Make sure BibleShow&rsquo;s <b>NDI output</b> is on (in its display / output settings). It appears on the network as <code>&lt;PC name&gt; (BibleShowNDI)</code>.</li>
+<li>Find the passage in BibleShow and show it.</li>
+<li>Put it on air from the panel or vMix / OBS (below).</li>
+</ol>
+
+<h2>In vMix</h2>
+<ul>
+<li><b>Full screen</b>: take the <b>BIBLESHOW - NDI</b> input to air (Fade / Cut / Stinger, or from the Program Rundown).</li>
+<li><b>Over the camera</b>: with the lower-third theme, put <b>BIBLESHOW - NDI</b> on its overlay channel.</li>
+<li>If the input is black, right-click it in vMix &gt; Input Settings and pick the BibleShowNDI source again.</li>
+</ul>
+<h2>In OBS</h2>
+<ul>
+<li>The <b>BIBLESHOW - NDI</b> scene holds a DistroAV NDI source set to the BibleShowNDI output.</li>
+<li>Take the scene to air for full screen, or show it on its overlay channel (it lives in the OVERLAYS scene) for the lower-third theme.</li>
+<li>If it is black: check BibleShow is open with NDI on, then double-click <b>BIBLESHOW - NDI [src]</b> in OBS and pick the source.</li>
+</ul>
+
+<h1>4. The panel&rsquo;s own Bible Verse graphics</h1>
+<p>Without BibleShow, use the Control Panel&rsquo;s <b>Bible Verse</b> lower third or <b>Bible Verse</b> full screen: type the reference, version and verse text, then SHOW. Long verses shrink to fit (about three lines). Verses can be planned in the Program Rundown.</p>
+<div class="fig"><img src="{{IMG_LT_BIBLE}}" style="width:88%"><div class="cap">The panel&rsquo;s Bible Verse lower third</div></div>
+
+<h1>5. Troubleshooting</h1>
+<table>
+<tr><th>Problem</th><th>What to do</th></tr>
+<tr><td>Input / scene is black</td><td>BibleShow open? NDI output on? Re-select the BibleShowNDI source in vMix / OBS.</td></tr>
+<tr><td>Verse covers the whole camera</td><td>A full-screen theme is chosen. Switch BibleShow to <code>{{THEME_LT}}</code>.</td></tr>
+<tr><td>Reference still at the top</td><td>BibleShow has the old layout loaded: pick another theme and back, or restart BibleShow. Re-copy the theme files if needed.</td></tr>
+<tr><td>Themes missing in BibleShow</td><td>Copy the theme files again (chapter 2) and restart BibleShow.</td></tr>
+</table>

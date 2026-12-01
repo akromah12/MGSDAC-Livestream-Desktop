@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>LOGO - Spin Loop</title>
+<link rel="stylesheet" href="shared/brand.css">
+<style>
+.stage{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;perspective:1600px}
+.sq{width:360px;height:360px;background:var(--orange);display:grid;place-items:center;position:relative;animation:turn 12s ease-in-out infinite;transform-style:preserve-3d;box-shadow:0 30px 80px rgba(0,0,0,.45)}
+.sq img{width:74%}
+@keyframes turn{0%,30%{transform:rotateY(0)}50%,80%{transform:rotateY(360deg)}100%{transform:rotateY(360deg)}}
+.cap{margin-top:46px;font-weight:700;font-size:28px;letter-spacing:.34em;text-transform:uppercase}
+.cap2{margin-top:12px;font-weight:500;font-size:22px;letter-spacing:.12em;color:rgba(244,237,228,.75)}
+</style></head>
+<body>
+<div class="scene"><div class="bg"></div><canvas class="particles"></canvas><div class="shade"></div></div>
+<div class="stage">
+  <div class="anim" style="--ain:zoomIn;--dur:1.4s"><div class="sq"><img src="../logo/logo-mark-white.png" alt=""><div class="sweep"></div></div></div>
+  <div class="cap anim" data-f="line1" style="--d:.8s"></div>
+  <div class="cap2 anim" data-f="line2" style="--d:1s"></div>
+</div>
+<script src="shared/brand.js"></script>
+<script>BRAND.bind({line1:'Melbourne-Ghana SDA Fellowship',line2:'Worship · Fellowship · Mission'});
+BRAND.setBg('Worship Warm'); BRAND.particles(document.querySelector('.particles'));
+document.querySelector('.sq .sweep').style.cssText='';
+BRAND.start();</script>
+</body></html>

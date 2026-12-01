@@ -1,0 +1,5 @@
+/src-tauri/target/
+/src-tauri/gen/schemas/
+Thumbs.db
+desktop.ini
+.DS_Store

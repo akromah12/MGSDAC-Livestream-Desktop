@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Melbourne-Ghana SDA · Livestream Graphics Control</title>
+<style>
+@font-face { font-family: "Montserrat"; src: url("../fonts/Montserrat.ttf"); font-weight: 100 900; }
+:root { --orange:#f5821f; --char:#3d3935; --ink:#161412; --navy:#14213d; --gold:#fca311; --cream:#f4ede4; --line:rgba(244,237,228,.12); --mut:rgba(244,237,228,.6); }
+* { box-sizing: border-box; }
+body { margin:0; font-family: Montserrat, "Segoe UI", sans-serif; background: var(--ink); color: var(--cream); font-size: 14px; display:grid; grid-template-columns: 280px 1fr; grid-template-rows: 64px 1fr; height:100vh; }
+header { grid-column: 1 / -1; display:flex; align-items:center; gap:14px; padding:0 20px; background: var(--char); border-bottom: 3px solid var(--orange); }
+header .sq { width:40px; height:40px; background:var(--orange); display:grid; place-items:center; } header .sq img { width:76%; }
+header h1 { font-size:16px; margin:0; font-weight:800; letter-spacing:.02em; } header h1 span { display:block; font-weight:500; font-size:12px; color:var(--mut); }
+header .sp { flex:1; }
+.conn { display:flex; align-items:center; gap:8px; font-size:12px; } .dot { width:10px; height:10px; border-radius:50%; background:#888; } .dot.ok { background:#3ecf6e; box-shadow:0 0 8px #3ecf6e; } .dot.bad { background:#e5484d; }
+header input { background:var(--ink); border:1px solid var(--line); color:var(--cream); padding:6px 8px; width:150px; font-family:inherit; }
+nav { background:#1d1b19; overflow:auto; padding:10px 0; border-right:1px solid var(--line); }
+nav h3 { font-size:11px; letter-spacing:.24em; text-transform:uppercase; color:var(--gold); margin:16px 18px 6px; }
+nav button { display:block; width:100%; text-align:left; background:none; border:0; color:var(--cream); padding:9px 18px; font:inherit; cursor:pointer; border-left:3px solid transparent; }
+nav button:hover { background:rgba(255,255,255,.04); } nav button.on { background:rgba(245,130,31,.12); border-left-color:var(--orange); font-weight:700; }
+main { overflow:auto; padding:22px 28px; display:grid; grid-template-columns: minmax(360px, 460px) 1fr; gap:28px; align-content:start; }
+.card h2 { margin:0 0 4px; font-size:22px; font-weight:800; } .card p.hint { margin:0 0 18px; color:var(--mut); line-height:1.5; }
+label { display:block; font-size:11px; font-weight:700; letter-spacing:.16em; text-transform:uppercase; color:var(--mut); margin:14px 0 6px; }
+input[type=text], textarea, select { width:100%; background:#221f1c; border:1px solid var(--line); color:var(--cream); padding:10px 12px; font:inherit; font-size:15px; }
+textarea { min-height:96px; resize:vertical; line-height:1.4; }
+input:focus, textarea:focus, select:focus { outline:none; border-color:var(--orange); }
+.row { display:flex; gap:10px; } .row > div { flex:1; }
+.btns { display:flex; flex-wrap:wrap; gap:8px; margin-top:22px; }
+.b { border:0; padding:12px 16px; font:inherit; font-weight:700; letter-spacing:.06em; cursor:pointer; color:#fff; background:#4a4540; }
+.b:hover { filter:brightness(1.15); } .b.go { background:var(--orange); } .b.stop { background:#7a2e22; } .b.nv { background:var(--navy); }
+.pv { position:sticky; top:0; }
+.frame { width:100%; aspect-ratio:16/9; position:relative; overflow:hidden; background:
+  repeating-conic-gradient(#2a2724 0 25%, #221f1c 0 50%) 0 0/24px 24px; border:1px solid var(--line); }
+.frame iframe { position:absolute; left:0; top:0; width:1920px; height:1080px; border:0; transform-origin:0 0; }
+.pvbar { display:flex; justify-content:space-between; align-items:center; margin:10px 0; color:var(--mut); font-size:12px; }
+.url { font-family: Consolas, monospace; font-size:11px; color:var(--mut); word-break:break-all; background:#1d1b19; padding:10px; margin-top:10px; border:1px solid var(--line); }
+.presets { display:flex; flex-wrap:wrap; gap:6px; margin-top:16px; } .presets button { background:#221f1c; border:1px solid var(--line); color:var(--cream); padding:6px 10px; font:inherit; font-size:12px; cursor:pointer; }
+.presets button:hover { border-color:var(--orange); } .presets button i { font-style:normal; color:var(--mut); margin-left:6px; }
+.log { margin-top:14px; font-size:12px; color:var(--mut); min-height:18px; }
+.note { background:rgba(252,163,17,.08); border-left:3px solid var(--gold); padding:12px 14px; line-height:1.55; color:var(--cream); margin-top:14px; }
+.note code { color:var(--gold); }
+</style>
+<script src="vendor/sweetalert2.all.min.js"></script>
+<script src="dialogs.js"></script>
+<script src="obs-bridge.js"></script>
+</head>
+<body>
+<header>
+  <div class="sq"><img src="../logo/logo-mark-white.png" alt=""></div>
+  <h1>Livestream Graphics Control<span>Melbourne-Ghana Seventh-day Adventist Fellowship</span></h1>
+  <div class="sp"></div>
+  <div class="conn"><div class="dot" id="dot"></div><span id="connTxt">checking vMix…</span></div>
+  <input id="host" title="vMix Web Controller address" value="127.0.0.1:8088">
+</header>
+<nav id="nav"></nav>
+<main>
+  <section class="card" id="form"></section>
+  <section class="pv">
+    <div class="pvbar"><span>LIVE PREVIEW (animations replay on every change)</span><button class="b" id="replay" style="padding:6px 10px">▶ Replay</button></div>
+    <div class="frame" id="frame"><iframe id="ifr"></iframe></div>
+    <div class="url" id="url"></div>
+    <div class="log" id="log"></div>
+  </section>
+</main>
+<script>
+// BASE = this page's real file location. vMix always loads graphics straight from the files (BASE),
+// even when this panel is opened through "Start Control Panel" (http://127.0.0.1:8090), because
+// vMix 29 refuses commands from pages opened as files ("Browser script access not permitted").
+// PV = where this browser can preview the graphics (same place the page came from).
+let BASE = location.href;
+let OV = new URL('../overlays/', BASE);
+const PV = new URL('../overlays/', location.href);
+const SERVED = location.protocol.startsWith('http');
+// kind: lt = overlay channel graphic, fs = full screen input, bug = always-on overlay, layout = layer frame, bg = background
+const G = [
+ {g:'Lower Thirds', id:'LT - Speaker', kind:'lt', ch:1, hint:'Speaker / presenter name.', f:[['name','Name'],['title','Role / title']]},
+ {g:'Lower Thirds', id:'LT - Program', kind:'lt', ch:1, hint:'What is happening now in the service.', f:[['label','Small label'],['program','Program item'],['sub','Sub line']]},
+ {g:'Lower Thirds', id:'LT - Sermon Title', kind:'lt', ch:1, f:[['label','Small label'],['sermon','Sermon title'],['speaker','Speaker']]},
+ {g:'Lower Thirds', id:'LT - Bible Verse', kind:'lt', ch:1, hint:'Long verses shrink automatically to fit (about 3 lines max). The orange box shows a Bible icon; to use another picture, put it in ChurchGraphics\\images and type its file name in "Icon image".', f:[['ref','Reference'],['version','Version'],['text','Verse text','ta'],['icon','Icon image (file in images folder)']]},
+ {g:'Lower Thirds', id:'LT - Hymn', kind:'lt', ch:1, f:[['num','Number'],['title','Hymn / song title'],['book','Book (e.g. SDA Hymnal)'],['label','Chip label (Hymn / Song)']]},
+ {g:'Lower Thirds', id:'LT - Announcement', kind:'lt', ch:1, f:[['label','Small label'],['headline','Headline'],['detail','Detail']]},
+ {g:'Lower Thirds', id:'LT - Follow Us', kind:'lt', ch:1, f:[['label','Small label'],['handle','Channel / handle'],['detail','Detail']]},
+ {g:'Lower Thirds', id:'LT - Speaker Photo', kind:'lt', ch:1, inp:'LT - Extra', hint:'Speaker with a photo. Easiest: add the person in 👤 Guests (upload their photo there) and press "Photo LT". Or type a picture file name from ChurchGraphics\\images (e.g. speakers\\pastor.jpg) or a full path.', f:[['label','Small label (optional)'],['name','Name'],['title','Role / title'],['topic','Topic (optional)'],['photo','Photo (file in images folder, or full path)']]},
+ {g:'Lower Thirds', id:'LT - Up Next', kind:'lt', ch:1, inp:'LT - Extra', hint:'Tells viewers what is coming next.', f:[['label','Tag (Up Next / Coming Up / Later Today)'],['title','Program item'],['detail','Who / detail'],['time','Time (optional)']]},
+ {g:'Lower Thirds', id:'LT - Custom', kind:'lt', ch:1, inp:'LT - Extra', hint:'Build your own lower third: pick the colour, the square on the left, the position and text size. Save looks you like with ★ Save as preset, or add them to the Program Rundown.', f:[['label','Small label (optional)'],['line1','Main line'],['line2','Second line (optional)'],['style','Colour',['forest','gold','light','clear']],['chip','Left square',['logo','full','text','photo','none']],['chiptext','Text in square (when "text")'],['photo','Photo (when "photo")'],['pos','Position',['left','center','right']],['size','Text size',['m','s','l']]]},
+ {g:'Lower Thirds', id:'LT - Ticker', kind:'lt', ch:5, inp:'LT - Ticker', auto:true, keep:true, hint:'Scrolling ticker bar on its own overlay (Overlay 5), so it can stay up while other lower thirds come and go. Type one message per line. Continuous = loops, Once = scrolls through then goes away, Rotate = one message at a time, Static = no movement. The vMix input is created automatically the first time (save the vMix preset to keep it).', f:[['label','Tag on the left (- hides it)'],['items','Messages (one per line)','ta'],['mode','Mode',['scroll','once','rotate','static']],['speed','Speed (scroll / once)',['normal','slow','fast']],['interval','Seconds per message (rotate)'],['pos','Position',['bottom','top']]]},
+ {g:'Full Screens', id:'FS - Countdown', kind:'fs', hint:'Use EITHER minutes from now OR a clock time (24h, e.g. 10:55). When it reaches zero it shows the "done" text.', f:[['min','Minutes from now'],['at','…or start time (HH:MM)'],['kicker','Top line'],['service','Service name'],['detail','Detail line'],['done','Text at zero'],['bg','Background','bg'],['music','Music link (blank = no music)',['play','play + fade out at zero','fade out']],['song','Song (blank = whole playlist)']]},
+ {g:'Full Screens', id:'FS - Welcome', kind:'fs', f:[['kicker','Small line'],['headline','Headline'],['line','Line'],['detail','Detail'],['left','Footer left'],['right','Footer right'],['bg','Background','bg'],['music','Music link (blank = no music)',['play','fade out']],['song','Song (blank = whole playlist)']]},
+ {g:'Full Screens', id:'FS - Bible Verse', kind:'fs', f:[['ref','Reference'],['text','Verse text','ta'],['version','Version'],['bg','Background','bg']]},
+ {g:'Full Screens', id:'FS - Sermon', kind:'fs', f:[['kicker','Small line'],['sermon','Sermon title'],['speaker','Speaker'],['text','Scripture'],['bg','Background','bg']]},
+ {g:'Full Screens', id:'FS - Offering', kind:'fs', hint:'Church bank details and the online-giving QR code are already filled in. To use a different QR code, put the image in ChurchGraphics\\images and type its file name in "QR code image" (or a full path like C:\\Pictures\\qr.png). Type - to hide the QR card.', f:[['headline','Headline'],['quote','Quote'],['qref','Quote reference'],['acct','Account name'],['bsb','BSB'],['accno','Account number'],['ref','Reference'],['qr','QR code image (file in images folder)'],['qrtext','Text under QR code'],['qrsub','Small line under QR code'],['bg','Background','bg']]},
+ {g:'Full Screens', id:'FS - Prayer', kind:'fs', f:[['kicker','Small line'],['headline','Headline'],['line','Verse / line','ta'],['bg','Background','bg']]},
+ {g:'Full Screens', id:'FS - Announcement', kind:'fs', f:[['kicker','Small line'],['headline','Headline'],['body','Body','ta'],['date','Date'],['place','Place'],['bg','Background','bg']]},
+ {g:'Full Screens', id:'FS - Be Right Back', kind:'fs', f:[['kicker','Small line'],['headline','Headline'],['line','Line'],['bg','Background','bg'],['music','Music link (blank = no music)',['play','fade out']],['song','Song (blank = whole playlist)']]},
+ {g:'Full Screens', id:'FS - Thank You', kind:'fs', f:[['kicker','Small line'],['headline','Headline'],['line','Line'],['detail','Detail'],['bg','Background','bg'],['music','Music link (blank = no music)',['play','fade out']],['song','Song (blank = whole playlist)']]},
+ {g:'Full Screens', id:'FS - After Stream', kind:'fs', inp:'FS - Extra', hint:'End-of-stream screen with the church logo, the next service and where to follow.', f:[['kicker','Small line'],['headline','Headline'],['line','Line'],['nextlabel','Next label'],['next','Next service'],['when','When'],['follow','Follow text'],['handle','Channels'],['end','Bottom line'],['bg','Background','bg'],['music','Music link (blank = no music)',['play','fade out']],['song','Song (blank = whole playlist)']]},
+ {g:'Hymns (LyricDisplay)', id:'LT - Hymn Lyrics', kind:'lt', ch:3, inp:'LT - Hymn Lyrics', hint:'Follows LyricDisplay automatically (number, title, verse, English + Twi). Just pick the hymn and lines in LyricDisplay.', f:[['book','Book line (blank = automatic)']]},
+ {g:'Hymns (LyricDisplay)', id:'FS - Hymn Lyrics', kind:'fs', inp:'FS - Hymn Lyrics', hint:'Full-screen hymn on the music background. Follows LyricDisplay automatically.', f:[['book','Book line (blank = automatic)']]},
+ {g:'Logo', id:'LOGO - Bug', kind:'bug', ch:4, keep:true, hint:'Corner logo with a 3D spin every N seconds. Put on Overlay 4 for the whole stream.', f:[['tag','Tag under logo (blank = none)'],['spin','Spin every (seconds, 0 = off)'],['pos','Position (tr, tl, br, bl)'],['opacity','Opacity (0.3 – 1)']]},
+ {g:'Logo', id:'LOGO - Reveal', kind:'fs', hint:'Animated logo build. Transparent by default; choose a background for a full-screen opener.', f:[['loop','Replay every (seconds, blank = once)'],['bg','Background (optional)','bg']]},
+ {g:'Logo', id:'LOGO - Spin Loop', kind:'fs', hint:'Holding screen with the logo turning in 3D.', f:[['line1','Line 1'],['line2','Line 2'],['bg','Background','bg']]},
+ {g:'Layouts', id:'FRAME - Highlights', kind:'layout', hint:'Frame for an edited highlights video: use the 🌟 Highlights page to choose the video and landscape / portrait. Windows: landscape x256 y120 1408×792, portrait x1240 y72 527×936.', f:[['kicker','Badge'],['title','Title (- hides the lower third)'],['desc','Description','ta'],['date','Date line'],['foot','Bottom line'],['bg','Background','bg']]},
+{g:'Layouts', id:'FRAME - Side by Side', kind:'layout', hint:'Top layer over two cameras. Window rectangles: Left x64 y262 880×495, Right x976 y262 880×495.', f:[['title','Title (top right)'],['left','Left label'],['right','Right label'],['bg','Background','bg']]},
+ {g:'Layouts', id:'FRAME - Preacher + Presentation', kind:'layout', hint:'Top layer. Slides x64 y200 1200×675. Preacher x1296 y200 560×315.', f:[['label','Label'],['speaker','Speaker'],['sermon','Sermon title'],['note','Bottom note'],['bg','Background','bg']]},
+ {g:'Layouts', id:'FRAME - Lyrics Band', kind:'lt', ch:2, hint:'Dark band at the bottom of the camera shot with the live lyrics from LyricDisplay inside it (number, title, verse, English + Twi). Shows on Overlay 2 over whatever camera is on air; for a fixed camera use the Lyrics Band layout on the 🖼 Layouts page.', f:[['lyrics','Lyrics in the band',['on','off']]]},
+ {g:'Bible (BibleShow)', id:'BIBLESHOW - NDI', kind:'ndi', ch:2, hint:'Full-screen Bible from BibleShow (over NDI). In BibleShow pick a full-screen theme such as <b>SDA-ScriptureNavy</b> or <b>SDA-WorshipWarm</b>, choose the verse and press Show, then use these buttons.', f:[]},
+ {g:'Bible (BibleShow)', id:'BIBLESHOW - Lower Third', kind:'ndi', ch:2, inp:'BIBLESHOW - NDI', hint:'Bible verse as a lower third over the camera. In BibleShow pick the theme <b>SDA-LowerThird-Transparent</b> (band at the bottom, the rest see-through), choose the verse and press Show, then press LOWER THIRD ON. Switch BibleShow back to a full-screen theme for the full-screen Bible.', f:[]},
+];
+['Worship Warm','Worship Ember','Scripture Navy','Prayer Navy','Lyrics Dark','Offering Gold'].forEach(n =>
+  G.push({g:'Motion Backgrounds', id:'MOTION - ' + n, kind:'fs', hint:'Moving background with drifting light. Good behind lyrics, BibleShow (as NDI) and holding screens.', f:[]}));
+// every graphic that shows the church logo gets a "Logo image" box
+const NO_LOGO = ['LT - Hymn', 'LT - Bible Verse', 'FRAME - Lyrics Band', 'LT - Speaker Photo', 'LT - Up Next', 'LT - Hymn Lyrics', 'FS - Hymn Lyrics', 'FS - After Stream'];
+G.forEach(g => { if (/^(LT|FS|LOGO|FRAME) - /.test(g.id) && !NO_LOGO.includes(g.id)) g.f.push(['logo', 'Logo image (file in images folder)']); });
+const BGS = ['','Worship Warm','Worship Ember','Sabbath Dawn','Scripture Navy','Prayer Navy','Lyrics Dark','Offering Gold','Clean Charcoal'];
+
+const $ = s => document.querySelector(s);
+const store = { get:(k,d)=>{ try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch(e) { return d; } }, set:(k,v)=>{ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} } };
+let cur = null, vals = {};
+
+function urlFor(g, extra, base, v0) {
+  const q = new URLSearchParams();
+  Object.entries(v0 || vals).forEach(([k,v]) => { if (v !== '' && v != null) q.set(k, v); });
+  if (extra) Object.entries(extra).forEach(([k,v]) => q.set(k, v));
+  const s = q.toString();
+  return new URL(encodeURIComponent(g.id) + '.html' + (s ? '?' + s : ''), base || OV).href;
+}
+function inputName(g) { return store.get('inp:' + g.id, g.inp || g.id); }
+const byId = id => G.find(g => g.id === id);
+const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+// one form field: [key, label, type]  type: 'ta' textarea, 'bg' background list, [..] list of choices, else text
+function fieldHTML([k, lbl, t], v) {
+  const val = v[k] ?? '';
+  if (t === 'ta') return `<label>${lbl}</label><textarea data-k="${k}" placeholder="(default)">${esc(val)}</textarea>`;
+  const opts = t === 'bg' ? BGS : Array.isArray(t) ? t : null;
+  if (opts) return `<label>${lbl}</label><select data-k="${k}">${(opts[0] === '' ? opts : [''].concat(opts)).map(b => `<option value="${esc(b)}" ${b === val ? 'selected' : ''}>${b || '(default)'}</option>`).join('')}</select>`;
+  return `<label>${lbl}</label><input type="text" data-k="${k}" value="${esc(val)}" placeholder="(default)">`;
+}
+
+function api(fn, params) {
+  const q = new URLSearchParams(Object.assign({ Function: fn }, params || {}));
+  const u = 'http://' + $('#host').value.trim() + '/api/?' + q.toString();
+  log('→ ' + fn + (params && params.Input ? ' · ' + params.Input : ''));
+  return fetch(u, { mode: 'no-cors' }).catch(() => log('✖ could not reach vMix at ' + $('#host').value));
+}
+const wait = ms => new Promise(r => setTimeout(r, ms));
+function log(t) { $('#log').textContent = t; }
+
+/* Memory saver: the lean vMix preset uses a few shared "slot" inputs instead of one browser input per graphic.
+     LT - Lower Third    every lower third on Overlay 1 (only one shows at a time anyway)
+     FS - A / FS - B     every full screen; the panel loads the next one into whichever slot is NOT on air,
+                         so fades and stingers still work
+     FRAME - Layout      both frame layouts
+   When those inputs are not in vMix (e.g. the Full preset), each graphic uses its own input as before.
+   A name typed in "vMix input name" always wins. */
+const SLOT_LT = 'LT - Lower Third', SLOT_FS = ['FS - A', 'FS - B'], SLOT_FR = 'FRAME - Layout';
+let VMIX = { titles: new Set(), active: '', preview: '' };
+function parseVmix(text) {
+  const x = new DOMParser().parseFromString(text, 'text/xml'), ins = [...x.querySelectorAll('inputs > input')];
+  const title = n => { const i = ins.find(e => e.getAttribute('number') === n); return i ? i.getAttribute('title') : ''; };
+  VMIX = { titles: new Set(ins.map(i => i.getAttribute('title'))), active: title((x.querySelector('active') || {}).textContent), preview: title((x.querySelector('preview') || {}).textContent) };
+}
+async function vmixState() { try { const r = await fetch('http://' + $('#host').value.trim() + '/api/', { cache: 'no-store' }); if (r.ok) parseVmix(await r.text()); } catch (e) {} return VMIX; }
+const customInput = g => store.get('inp:' + g.id, null);
+const fsSlot = {};
+async function target(g) {
+  const c = customInput(g); if (c) return c;
+  const T = VMIX.titles;
+  if (g.kind === 'lt' && g.ch === 1 && T.has(SLOT_LT)) return SLOT_LT;
+  if (g.kind === 'layout' && T.has(SLOT_FR)) return SLOT_FR;
+  if (g.id === 'FRAME - Lyrics Band' && T.has(SLOT_FR)) return SLOT_FR;
+  if (g.kind === 'fs' && g.id !== 'FS - Hymn Lyrics' && SLOT_FS.every(s => T.has(s))) {
+    await vmixState();
+    if (fsSlot[g.id] && fsSlot[g.id] === VMIX.preview && VMIX.preview !== VMIX.active) return fsSlot[g.id];
+    return fsSlot[g.id] = (VMIX.active === SLOT_FS[0] ? SLOT_FS[1] : SLOT_FS[0]);
+  }
+  const own = g.inp || g.id;
+  // Full preset has no LT - Extra / FS - Extra: borrow an input of the same kind
+  if (T.size && !T.has(own)) { if (g.kind === 'lt' && g.ch === 1 && T.has('LT - Speaker')) return 'LT - Speaker'; if (g.kind === 'fs' && T.has('FS - Thank You')) return 'FS - Thank You'; }
+  return own;
+}
+// graphics marked auto:true get their own vMix browser input created the first time they are shown (e.g. the ticker)
+async function vmixKeys() { try { const t = await fetch('http://' + $('#host').value.trim() + '/api/', { cache: 'no-store' }).then(r => r.text()); return [...new DOMParser().parseFromString(t, 'text/xml').querySelectorAll('inputs > input')].map(e => e.getAttribute('key')); } catch (e) { return null; } }
+async function ensureAuto(g, inp) {
+  if (!g.auto) return;
+  await vmixState(); if (!VMIX.titles.size || VMIX.titles.has(inp)) return;
+  const before = new Set(await vmixKeys() || []);
+  await api('AddInput', { Value: 'Browser|' + urlFor(g) });
+  for (let i = 0; i < 20; i++) {
+    await wait(500); const k = (await vmixKeys() || []).find(x => !before.has(x));
+    if (k) { await api('SetInputName', { Input: k, Value: inp }); await wait(600); await vmixState(); if (window.UI) UI.toast('Created "' + inp + '" in vMix (save the vMix preset to keep it)'); return; }
+  }
+}async function show(g) {
+  const inp = await target(g);
+  await ensureAuto(g, inp);
+  await api('BrowserNavigate', { Input: inp, Value: urlFor(g) });
+  await wait(450);
+  if (g.kind === 'lt' || g.kind === 'bug') await api('OverlayInput' + g.ch + 'In', { Input: inp });
+  else if (g.kind === 'fs') await api('PreviewInput', { Input: inp });
+  log('✔ ' + inp + (g.kind === 'fs' ? ' updated and sent to PREVIEW' : ' updated and shown'));
+}
+async function hide(g) {
+  const inp = await target(g);
+  await api('BrowserNavigate', { Input: inp, Value: urlFor(g, { out: 1 }) });
+  await wait(900);
+  await api('OverlayInput' + g.ch + 'Out', { Input: inp });
+  log('✔ ' + inp + ' hidden');
+}
+async function update(g) { const inp = await target(g); await api('BrowserNavigate', { Input: inp, Value: urlFor(g) }); log('✔ ' + inp + ' updated (animation replays)'); return inp; }
+async function take(g) { const inp = await update(g); await wait(450); await api('Stinger1', { Input: inp }); log('✔ stinger to ' + inp); }
+async function fade(g) { const inp = await update(g); await wait(450); await api('Fade', { Input: inp, Duration: 1000 }); log('✔ faded to ' + inp); }
+
+function render(g) {
+  cur = g; vals = store.get('vals:' + g.id, {});
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.id === g.id));
+  const fields = g.f.map(f => fieldHTML(f, vals)).join('');
+  let btns = '';
+  if (g.kind === 'lt' || g.kind === 'bug') btns = `<button class="b go" data-a="show">SHOW (Overlay ${g.ch})</button><button class="b stop" data-a="hide">HIDE</button><button class="b" data-a="update">Update text only</button>`;
+  else if (g.kind === 'fs') btns = `<button class="b nv" data-a="show">Update → PREVIEW</button><button class="b go" data-a="fade">Fade to PROGRAM</button><button class="b go" data-a="take">Stinger to PROGRAM</button>`;
+  else if (g.kind === 'ndi') btns = `<button class="b go" data-a="ndiOn">LOWER THIRD ON (Overlay ${g.ch})</button><button class="b stop" data-a="ndiOff">OFF</button><button class="b nv" data-a="ndiPrev">Full screen → PREVIEW</button><button class="b go" data-a="ndiFade">Fade to PROGRAM</button><button class="b go" data-a="ndiTake">Stinger to PROGRAM</button>`;
+  else btns = `<button class="b go" data-a="update">Update in vMix</button>`;
+  const ps = store.get('pre:' + g.id, []);
+  $('#form').innerHTML = `<div class="card"><h2>${g.id.replace(/^\w+ - /, '')}</h2><p class="hint">${g.hint || ''}</p>
+    <label>vMix input name (blank = automatic)</label><input type="text" id="inp" value="${esc(customInput(g) || '')}" placeholder="automatic: shared slot, or ${esc(g.inp || g.id)}">
+    ${fields}
+    <div class="btns">${btns}<button class="b" data-a="copy">Copy URL</button></div>
+    <div class="btns" style="margin-top:10px"><button class="b" data-a="save">★ Save as preset</button><button class="b" data-a="clear">Reset to defaults</button></div>
+    <div class="presets">${ps.map((p, i) => `<button data-p="${i}">${p.n}<i data-del="${i}">✕</i></button>`).join('')}</div></div>`;
+  $('#form').querySelectorAll('[data-k]').forEach(el => el.addEventListener('input', () => { vals[el.dataset.k] = el.value; store.set('vals:' + g.id, vals); preview(); }));
+  $('#inp').addEventListener('change', e => store.set('inp:' + g.id, e.target.value.trim() || null));
+  $('#form').querySelectorAll('[data-a]').forEach(b => b.onclick = () => ({
+    show: () => show(g), hide: () => hide(g), update: () => update(g), take: () => take(g), fade: () => fade(g),
+    ndiOn: () => api('OverlayInput' + g.ch + 'In', { Input: inputName(g) }).then(() => log('✔ BibleShow on Overlay ' + g.ch)),
+    ndiOff: () => api('OverlayInput' + g.ch + 'Out', { Input: inputName(g) }).then(() => log('✔ BibleShow off')),
+    ndiPrev: () => api('PreviewInput', { Input: inputName(g) }).then(() => log('✔ BibleShow in PREVIEW')),
+    ndiFade: () => api('Fade', { Input: inputName(g), Duration: 1000 }).then(() => log('✔ faded to BibleShow')),
+    ndiTake: () => api('Stinger1', { Input: inputName(g) }).then(() => log('✔ stinger to BibleShow')),
+    copy: () => { navigator.clipboard.writeText(urlFor(g)); log('✔ URL copied'); },
+    save: async () => { const n = await UI.prompt('Name this preset', Object.values(vals).find(v => v) || 'Preset'); if (!n) return; ps.push({ n, v: { ...vals } }); store.set('pre:' + g.id, ps); render(g); UI.toast('Preset saved'); },
+    clear: () => { store.set('vals:' + g.id, {}); render(g); },
+  })[b.dataset.a]());
+  $('#form').querySelectorAll('[data-p]').forEach(b => b.onclick = e => {
+    const i = +b.dataset.p;
+    if (e.target.dataset.del !== undefined) { ps.splice(i, 1); store.set('pre:' + g.id, ps); render(g); return; }
+    vals = { ...ps[i].v }; store.set('vals:' + g.id, vals); render(g);
+  });
+  preview();
+}
+let pvT;
+function preview() { clearTimeout(pvT); pvT = setTimeout(() => {
+  if (cur && cur.kind === 'ndi') { $('#ifr').src = 'about:blank'; $('#url').textContent = 'BibleShow is previewed in BibleShow itself and in vMix (input "' + inputName(cur) + '").'; return; }
+  $('#ifr').src = urlFor(cur, null, PV); $('#url').textContent = urlFor(cur); }, 250); }
+function scale() { const w = $('#frame').clientWidth; $('#ifr').style.transform = `scale(${w / 1920})`; }
+addEventListener('resize', scale);
+$('#replay').onclick = () => { $('#ifr').src = 'about:blank'; setTimeout(preview, 50); };
+
+// sidebar
+let last = '';
+G.forEach(g => {
+  if (g.g !== last) { $('#nav').insertAdjacentHTML('beforeend', `<h3>${g.g}</h3>`); last = g.g; }
+  const b = document.createElement('button'); b.textContent = g.id.replace(/^\w+ - /, ''); b.dataset.id = g.id; b.onclick = () => render(g);
+  $('#nav').appendChild(b);
+});
+$('#nav').insertAdjacentHTML('beforeend', '<h3>Setup</h3>');
+const sb = document.createElement('button'); sb.textContent = '⚙ One-click vMix setup'; sb.onclick = setup; $('#nav').appendChild(sb);
+
+function setup() {
+  cur = null;
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('on')); sb.classList.add('on');
+  const bgDir = new URL('../backgrounds/', BASE);
+  const winPath = u => decodeURIComponent(new URL(u).pathname).replace(/^\/(\w:)/, '$1').replace(/\//g, '\\');
+  $('#form').innerHTML = `<div class="card"><h2>One-click vMix setup</h2>
+    <p class="hint">Adds every graphic to vMix as a Web Browser input, plus the background images and stinger. Run once, then save the vMix preset.</p>
+    <div class="note">Before you click:<br>1. vMix → Settings → <b>Web Controller</b> → tick <b>Enable</b> (port 8088) → OK.<br>2. The green dot at the top right should be lit.<br>3. After it finishes, rename each new browser input to the name shown in this panel (right-click input → <b>Rename</b>), or type vMix's name into the <code>vMix input name</code> box on each page.<br>4. vMix → <b>Save Preset</b> as <code>Church Service.vmix</code>.</div>
+    <div class="btns"><button class="b go" id="runAll">Add all graphics</button><button class="b" id="runBg">Add background images</button></div></div>`;
+  $('#runAll').onclick = async () => {
+    // graphics that share a vMix input (e.g. LT - Extra) are added once
+    const seen = new Set(), list = G.filter(g => g.kind !== 'ndi' && !seen.has(g.inp || g.id) && seen.add(g.inp || g.id));
+    for (const g of list) { await api('AddInput', { Value: 'Browser|' + new URL(encodeURIComponent(g.id) + '.html', OV).href }); await wait(1500); }
+    log('✔ Requested ' + list.length + ' browser inputs. Now rename them as listed (shared ones: LT - Extra, FS - Extra).');
+  };
+  $('#runBg').onclick = async () => {
+    for (const b of BGS.filter(Boolean)) { await api('AddInput', { Value: 'Image|' + winPath(new URL('BG - ' + b + '.png', bgDir).href) }); await wait(800); }
+    await api('AddInput', { Value: 'Video|' + winPath(new URL('../stinger/Stinger - Adventist Sweep (50fps, cut at 600ms).mov', BASE).href) });
+    log('✔ Requested background images + stinger video.');
+  };
+  $('#ifr').src = new URL('LOGO - Reveal.html?bg=Worship%20Warm', PV).href; $('#url').textContent = '';
+}
+
+// connection check: asks vMix for its state and reads the answer, so a refused page shows red
+async function ping() {
+  const bad = t => { $('#dot').className = 'dot bad'; $('#connTxt').textContent = t; };
+  try {
+    const r = await fetch('http://' + $('#host').value.trim() + '/api/', { cache: 'no-store' });
+    const t = await r.text();
+    if (r.ok) parseVmix(t);
+    if (r.ok) { $('#dot').className = 'dot ok'; $('#connTxt').textContent = 'vMix connected'; }
+    else if (/not permitted/i.test(t)) bad('vMix is refusing this page');
+    else bad('vMix error ' + r.status);
+  } catch (e) { bad('vMix not reachable'); }
+}
+$('#host').value = store.get('host', '127.0.0.1:8088'); $('#host').onchange = () => { store.set('host', $('#host').value); ping(); };
+if (!SERVED) document.body.insertAdjacentHTML('afterbegin', '<div style="background:#b3261e;color:#fff;padding:12px 18px;font:600 15px Montserrat,Segoe UI,sans-serif">This panel was opened as a file, so vMix will ignore its buttons. Close this tab and open it with <b>Start Control Panel</b> (in the ChurchGraphics folder or on the desktop).</div>');
+(async () => {
+  if (SERVED) { try { const r = await fetch('/__base', { cache: 'no-store' }); if (r.ok) { BASE = (await r.text()).trim(); OV = new URL('../overlays/', BASE); } } catch (e) {} }
+  setInterval(ping, 5000); ping();
+  scale(); render(G[0]);
+})();
+</script>
+<script src="extras.js"></script>
+<script src="mobile.js"></script>
+</body></html>

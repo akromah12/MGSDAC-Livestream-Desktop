@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>LT - Speaker</title>
+<link rel="stylesheet" href="shared/brand.css">
+<style>
+.lt { position: absolute; left: 110px; bottom: 104px; display: flex; align-items: stretch; filter: drop-shadow(0 18px 40px rgba(0,0,0,.45)); }
+.lt .chip { flex: none; }
+.lt .accent { width: 8px; background: linear-gradient(var(--gold), var(--orange)); transform-origin: bottom; }
+.lt .panel { position: relative; background: var(--glass); backdrop-filter: blur(14px);
+  padding: 20px 56px 22px 36px; min-width: 560px; max-width: 1400px; display: flex; flex-direction: column; justify-content: center; overflow: hidden; }
+.lt .panel::before { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, rgba(245,130,31,.16), transparent 45%); }
+.lt .panel > * { position: relative; }
+.lt .base { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: linear-gradient(90deg, var(--orange), var(--gold) 55%, transparent); transform-origin: left; }
+.lt .l1 { font-weight: 800; font-size: 46px; line-height: 1.1; letter-spacing: .005em; white-space: nowrap; }
+.lt .l2 { margin-top: 8px; font-weight: 600; font-size: 22px; letter-spacing: .2em; text-transform: uppercase; color: var(--gold); white-space: nowrap; }
+.lt .l0 { font-weight: 700; font-size: 17px; letter-spacing: .32em; text-transform: uppercase; color: var(--gold); margin-bottom: 6px; }
+</style></head>
+<body>
+<div class="lt">
+  <div class="chip anim" style="--ain:pop;--d:0s;--aout:popOut;--od:.25s;--dur:.8s"><img src="../logo/logo-mark-white.png" alt=""><div class="sweep"></div></div>
+  <div class="accent anim" style="--ain:growY;--d:.25s;--aout:shrinkY;--od:.2s;--dur:.5s"></div>
+  <div class="panel anim" style="--ain:wipeR;--d:.4s;--aout:wipeOutL;--od:0s;--dur:.8s;--odur:.45s"><div class="l1 anim" data-f="name" style="--d:.7s;--aout:fadeOut;--odur:.2s"></div><div class="l2 anim" data-f="title" style="--d:.85s;--aout:fadeOut;--odur:.2s"></div><div class="base anim" style="--ain:growX;--d:.9s;--aout:shrinkX;--odur:.3s;--dur:1s"></div><div class="sweep"></div></div>
+</div>
+<script src="shared/brand.js"></script>
+<script>BRAND.bind({"name": "Pastor Kwame Mensah", "title": "Guest Speaker"}); BRAND.start();</script>
+</body></html>

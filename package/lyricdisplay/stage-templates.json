@@ -1,0 +1,82 @@
+[
+    {
+        "id":  "user-mgsda-stage",
+        "name":  "MGSDA Stage Display",
+        "description":  "Musicians / platform screen: big current line, next line in grey with an orange arrow, song title in gold, clock.",
+        "settings":  {
+                         "fontStyle":  "Montserrat",
+                         "backgroundColor":  "#141210",
+                         "backgroundPaint":  {
+                                                 "type":  "linear",
+                                                 "angle":  135,
+                                                 "stops":  [
+                                                               {
+                                                                   "color":  "#141210",
+                                                                   "position":  0
+                                                               },
+                                                               {
+                                                                   "color":  "#1F1812",
+                                                                   "position":  55
+                                                               },
+                                                               {
+                                                                   "color":  "#3A2414",
+                                                                   "position":  100
+                                                               }
+                                                           ]
+                                             },
+                         "clearEmptyLyricsScreen":  false,
+                         "liveFontSize":  80,
+                         "liveColor":  "#FFFFFF",
+                         "liveBold":  true,
+                         "liveItalic":  false,
+                         "liveUnderline":  false,
+                         "liveAllCaps":  false,
+                         "liveAlign":  "left",
+                         "liveLetterSpacing":  0,
+                         "liveLineSpacing":  1,
+                         "nextFontSize":  50,
+                         "nextColor":  "#9CA3AF",
+                         "nextBold":  false,
+                         "nextItalic":  false,
+                         "nextUnderline":  false,
+                         "nextAllCaps":  false,
+                         "nextAlign":  "left",
+                         "nextLetterSpacing":  0,
+                         "nextLineSpacing":  1,
+                         "showNextLine":  true,
+                         "showNextArrow":  true,
+                         "nextArrowColor":  "#F5821F",
+                         "prevFontSize":  28,
+                         "prevColor":  "#4B4B4B",
+                         "prevBold":  false,
+                         "prevItalic":  false,
+                         "prevUnderline":  false,
+                         "prevAllCaps":  false,
+                         "prevAlign":  "left",
+                         "prevLetterSpacing":  0,
+                         "prevLineSpacing":  1,
+                         "showPrevLine":  true,
+                         "currentSongColor":  "#FCA311",
+                         "currentSongSize":  26,
+                         "upcomingSongColor":  "#9CA3AF",
+                         "upcomingSongSize":  20,
+                         "upcomingSongMode":  "automatic",
+                         "upcomingSongFullScreen":  false,
+                         "timerFullScreen":  false,
+                         "customMessagesFullScreen":  false,
+                         "showTime":  true,
+                         "messageScrollSpeed":  3000,
+                         "bottomBarColor":  "#F4EDE4",
+                         "bottomBarSize":  22,
+                         "translationLineColor":  "#E9B464",
+                         "maxLinesEnabled":  false,
+                         "maxLines":  3,
+                         "minFontSize":  24,
+                         "transitionAnimation":  "fade",
+                         "transitionSpeed":  200
+                     },
+        "createdAt":  1795963778956,
+        "updatedAt":  1795963778956,
+        "isUserTemplate":  true
+    }
+]

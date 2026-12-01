@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>FS - Bible Verse</title>
+<link rel="stylesheet" href="shared/brand.css">
+<style>
+.center .anim { max-width: 1560px; }
+.big { font-weight: 800; font-size: 104px; line-height: 1.02; letter-spacing: -.01em; text-shadow: 0 6px 40px rgba(0,0,0,.35); }
+.mid { font-weight: 600; font-size: 40px; line-height: 1.3; color: var(--cream); margin-top: 26px; }
+.small { font-weight: 600; font-size: 24px; letter-spacing: .22em; text-transform: uppercase; color: rgba(244,237,228,.78); margin-top: 26px; }
+.center .rule { width: 220px; margin: 34px auto 0; }
+.center .kicker { margin-bottom: 26px; }
+.verse{font-family:"Crimson",Georgia,serif;font-size:76px;line-height:1.22;max-height:560px;width:1500px;overflow:hidden;text-shadow:0 4px 30px rgba(0,0,0,.4)}</style></head>
+<body>
+<div class="scene">
+  <div class="bg anim" style="--ain:zoomIn;--dur:1.6s;--aout:fadeOut;--od:.5s;--odur:.7s"></div>
+  <canvas class="particles anim" style="--ain:fadeIn;--d:.6s;--dur:2s;--aout:fadeOut;--odur:.5s"></canvas>
+  <div class="shade"></div>
+  <div class="brandbar anim" style="--d:.5s;--aout:fadeOut;--odur:.3s">
+    <div class="mini"><img src="../logo/logo-mark-white.png" alt=""></div>
+    <div class="nm"><b>Melbourne-Ghana</b>Seventh-day Adventist Fellowship</div>
+  </div>
+  <div class="center" style="padding:0 200px">
+  <div class="kicker anim" data-f="ref" style="--d:.7s;font-size:30px"></div>
+  <div class="verse anim" id="vt" data-f="text" style="--ain:zoomIn;--d:.9s;--dur:1.3s"></div>
+  <div class="rule anim" style="--ain:growX;--d:1.3s;transform-origin:center"></div>
+  <div class="small anim" data-f="version" style="--d:1.45s"></div>
+</div>
+</div>
+<script src="shared/brand.js"></script>
+<script>BRAND.bind({"ref": "Psalm 46:10", "text": "Be still, and know that I am God: I will be exalted among the heathen, I will be exalted in the earth.", "version": "King James Version"});BRAND.setBg("Scripture Navy");BRAND.particles(document.querySelector(".particles"),{colors:['243,210,154','244,237,228','252,163,17'],count:34,rise:.15});BRAND.start(()=>BRAND.fit(document.getElementById('vt'),76,40));</script>
+</body></html>

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>LT - Custom</title>
+<link rel="stylesheet" href="shared/brand.css">
+<style>
+/* Build-your-own lower third.
+   label / line1 / line2   text ("-" hides a line)
+   chip=logo|full|text|photo|none   what sits in the square on the left (chiptext=, photo=)
+   style=forest|gold|light|clear    panel colour
+   pos=left|center|right            where it sits
+   size=s|m|l                       text size */
+.lt { position: absolute; bottom: 104px; display: flex; align-items: stretch; filter: drop-shadow(0 18px 40px rgba(0,0,0,.45)); }
+.pos-left .lt { left: 110px; } .pos-right .lt { right: 110px; flex-direction: row-reverse; }
+.pos-center .lt { left: 50%; transform: translateX(-50%); }
+.chip { flex: none; }
+.chip .txt { font-weight: 800; font-size: 40px; color: #fff; letter-spacing: .02em; text-align: center; line-height: 1; padding: 0 8px; }
+.chip img.ph { width: 100%; height: 100%; object-fit: cover; }
+.chip img.camp { width: 90%; height: auto; }
+.accent { width: 8px; background: linear-gradient(var(--gold), var(--orange)); transform-origin: bottom; }
+.panel { position: relative; background: var(--glass); padding: 20px 56px 22px 36px; min-width: 520px; max-width: 1500px;
+  display: flex; flex-direction: column; justify-content: center; overflow: hidden; }
+.panel::before { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, rgba(245,130,31,.18), transparent 45%); }
+.panel > * { position: relative; }
+.base { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: linear-gradient(90deg, var(--orange), var(--gold) 55%, transparent); transform-origin: left; }
+.l0 { font-weight: 700; font-size: 17px; letter-spacing: .32em; text-transform: uppercase; color: var(--gold); margin-bottom: 6px; }
+.l1 { font-weight: 800; font-size: 46px; line-height: 1.1; white-space: nowrap; }
+.l2 { margin-top: 8px; font-weight: 600; font-size: 22px; letter-spacing: .16em; text-transform: uppercase; color: var(--gold); white-space: nowrap; }
+.size-s .l1 { font-size: 36px; } .size-s .l2 { font-size: 18px; }
+.size-l .l1 { font-size: 58px; } .size-l .l2 { font-size: 26px; }
+.st-gold .panel { background: linear-gradient(100deg, #fca311, #f5821f); color: #1c1a18; } .st-gold .panel::before { display: none; }
+.st-gold .l0, .st-gold .l2 { color: #3d2410; } .st-gold .base { background: var(--orange-deep); }
+.st-light .panel { background: rgba(244,237,228,.95); color: #1c1a18; } .st-light .panel::before { display: none; }
+.st-light .l0, .st-light .l2 { color: var(--orange-deep); }
+.st-clear .panel { background: none; } .st-clear .panel::before { display: none; }
+.st-clear .l1 { text-shadow: 0 3px 16px rgba(0,0,0,.8); } .st-clear .l2, .st-clear .l0 { text-shadow: 0 2px 10px rgba(0,0,0,.8); }
+.pos-right .panel { text-align: right; }
+</style></head>
+<body>
+<div class="lt">
+  <div class="chip anim" id="chip" style="--ain:pop;--dur:.8s;--aout:popOut;--od:.25s"><img src="../logo/logo-mark-white.png" alt="" id="clogo"><div class="sweep"></div></div>
+  <div class="accent anim" id="acc" style="--ain:growY;--d:.25s;--aout:shrinkY;--od:.2s;--dur:.5s"></div>
+  <div class="panel anim" style="--ain:wipeR;--d:.4s;--aout:wipeOutL;--dur:.8s;--odur:.45s">
+    <div class="l0 anim" data-f="label" style="--d:.6s;--aout:fadeOut;--odur:.2s"></div>
+    <div class="l1 anim" data-f="line1" style="--d:.7s;--aout:fadeOut;--odur:.2s"></div>
+    <div class="l2 anim" data-f="line2" style="--d:.85s;--aout:fadeOut;--odur:.2s"></div>
+    <div class="base anim" style="--ain:growX;--d:.9s;--aout:shrinkX;--odur:.3s;--dur:1s"></div><div class="sweep"></div>
+  </div>
+</div>
+<script src="shared/brand.js"></script>
+<script>
+BRAND.bind({ label: '-', line1: 'Your headline here', line2: 'Second line' });
+const B = document.body, chip = document.getElementById('chip'), mode = BRAND.q('chip', 'logo');
+B.classList.add('pos-' + BRAND.q('pos', 'left'), 'st-' + BRAND.q('style', 'forest'), 'size-' + BRAND.q('size', 'm'));
+if (mode === 'none') { chip.remove(); document.getElementById('acc').remove(); }
+else if (mode === 'text') { chip.innerHTML = '<div class="txt"></div><div class="sweep"></div>'; chip.querySelector('.txt').textContent = BRAND.q('chiptext', 'CM'); }
+else if ((mode === 'camp' || mode === 'full')) { chip.innerHTML = '<img class="camp" src="../logo/logo-full.png" alt=""><div class="sweep"></div>'; }
+else if (mode === 'photo') { chip.innerHTML = '<img class="ph" alt=""><div class="sweep"></div>'; chip.querySelector('img').src = BRAND.imgSrc(BRAND.q('photo', 'speaker-placeholder.png')); }
+BRAND.start();
+</script>
+</body></html>

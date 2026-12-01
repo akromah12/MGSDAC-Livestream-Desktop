@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>FS - Sermon</title>
+<link rel="stylesheet" href="shared/brand.css">
+<style>
+.center .anim { max-width: 1560px; }
+.big { font-weight: 800; font-size: 104px; line-height: 1.02; letter-spacing: -.01em; text-shadow: 0 6px 40px rgba(0,0,0,.35); }
+.mid { font-weight: 600; font-size: 40px; line-height: 1.3; color: var(--cream); margin-top: 26px; }
+.small { font-weight: 600; font-size: 24px; letter-spacing: .22em; text-transform: uppercase; color: rgba(244,237,228,.78); margin-top: 26px; }
+.center .rule { width: 220px; margin: 34px auto 0; }
+.center .kicker { margin-bottom: 26px; }
+</style></head>
+<body>
+<div class="scene">
+  <div class="bg anim" style="--ain:zoomIn;--dur:1.6s;--aout:fadeOut;--od:.5s;--odur:.7s"></div>
+  <canvas class="particles anim" style="--ain:fadeIn;--d:.6s;--dur:2s;--aout:fadeOut;--odur:.5s"></canvas>
+  <div class="shade"></div>
+  <div class="brandbar anim" style="--d:.5s;--aout:fadeOut;--odur:.3s">
+    <div class="mini"><img src="../logo/logo-mark-white.png" alt=""></div>
+    <div class="nm"><b>Melbourne-Ghana</b>Seventh-day Adventist Fellowship</div>
+  </div>
+  <div class="center">
+  <div class="kicker anim" data-f="kicker" style="--d:.7s"></div>
+  <div class="big anim" data-f="sermon" style="--ain:zoomIn;--d:.85s;--dur:1.2s"></div>
+  <div class="rule anim" style="--ain:growX;--d:1.2s;transform-origin:center"></div>
+  <div class="mid anim" data-f="speaker" style="--d:1.35s"></div>
+  <div class="small anim" data-f="text" style="--d:1.5s"></div>
+</div>
+</div>
+<script src="shared/brand.js"></script>
+<script>BRAND.bind({"kicker": "Today's Message", "sermon": "Faith That Endures", "speaker": "Pastor Kwame Mensah", "text": "Hebrews 11:1\u20136"});BRAND.setBg("Worship Warm");BRAND.particles(document.querySelector(".particles"),{});BRAND.start();</script>
+</body></html>

@@ -1,0 +1,86 @@
+/* Melbourne-Ghana SDA Fellowship - broadcast design system
+   Palette: Adventist Orange / Charcoal / Midnight Navy / Gold / Cream */
+@font-face { font-family: "Montserrat"; src: url("../../fonts/Montserrat.ttf") format("truetype"); font-weight: 100 900; }
+@font-face { font-family: "Crimson"; src: url("../../fonts/CrimsonText-Regular.ttf"); font-weight: 400; }
+@font-face { font-family: "Crimson"; src: url("../../fonts/CrimsonText-Italic.ttf"); font-weight: 400; font-style: italic; }
+@font-face { font-family: "Crimson"; src: url("../../fonts/CrimsonText-SemiBold.ttf"); font-weight: 600; }
+
+:root {
+  --orange: #f5821f;
+  --orange-deep: #d96a0e;
+  --charcoal: #3d3935;
+  --ink: #1c1a18;
+  --navy: #14213d;
+  --gold: #fca311;
+  --gold-soft: #e9b464;
+  --cream: #f4ede4;
+  --glass: rgba(24, 22, 20, 0.86);
+  --glass-navy: rgba(14, 22, 42, 0.86);
+  --ease-out: cubic-bezier(.16, 1, .3, 1);
+  --ease-in: cubic-bezier(.7, 0, .84, 0);
+  --ease-back: cubic-bezier(.34, 1.56, .64, 1);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1920px; height: 1080px; overflow: hidden; background: transparent; }
+body { font-family: "Montserrat", "Segoe UI", sans-serif; color: var(--cream); -webkit-font-smoothing: antialiased; }
+.empty { display: none !important; }
+
+/* ---------- animation engine ----------
+   .anim elements wait hidden; body.in plays their --ain keyframes after --d delay;
+   body.out plays --aout after --od delay. */
+.anim { opacity: 0; }
+body.in .anim  { animation: var(--ain, fadeUp) var(--dur, .9s) var(--ease-out) var(--d, 0s) both; }
+body.out .anim { animation: var(--aout, fadeDown) var(--odur, .5s) var(--ease-in) var(--od, 0s) both; }
+body.static .anim { animation: none !important; opacity: 1; }
+/* Text inside a wiping panel must not inherit the panel's clip-path wipe: vMix's built-in browser leaves it invisible. */
+.panel .anim { --ain: fadeUp; }
+
+@keyframes fadeUp   { from { opacity: 0; transform: translateY(28px); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes fadeIn   { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fadeDown { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(16px); } }
+@keyframes fadeOut  { from { opacity: 1; } to { opacity: 0; } }
+@keyframes wipeR    { from { opacity: 1; clip-path: inset(0 100% 0 0); } to { opacity: 1; clip-path: inset(0 0 0 0); } }
+@keyframes wipeOutL { from { opacity: 1; clip-path: inset(0 0 0 0); } to { opacity: 1; clip-path: inset(0 100% 0 0); } }
+@keyframes wipeUp   { from { opacity: 1; clip-path: inset(100% 0 0 0); } to { opacity: 1; clip-path: inset(0 0 0 0); } }
+@keyframes growY    { from { opacity: 1; transform: scaleY(0); } to { opacity: 1; transform: scaleY(1); } }
+@keyframes shrinkY  { from { opacity: 1; transform: scaleY(1); } to { opacity: 1; transform: scaleY(0); } }
+@keyframes growX    { from { opacity: 1; transform: scaleX(0); } to { opacity: 1; transform: scaleX(1); } }
+@keyframes shrinkX  { from { opacity: 1; transform: scaleX(1); } to { opacity: 0; transform: scaleX(0); } }
+@keyframes pop      { 0% { opacity: 0; transform: scale(.4) rotate(-90deg); } 70% { opacity: 1; transform: scale(1.08) rotate(4deg); } 100% { opacity: 1; transform: none; } }
+@keyframes popOut   { from { opacity: 1; transform: none; } to { opacity: 0; transform: scale(.5) rotate(45deg); } }
+@keyframes zoomIn   { from { opacity: 0; transform: scale(1.12); filter: blur(10px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes zoomOut  { from { opacity: 1; transform: none; } to { opacity: 0; transform: scale(.94); filter: blur(8px); } }
+@keyframes kenburns { from { transform: scale(1.02) translate(0, 0); } to { transform: scale(1.14) translate(-1.5%, -1%); } }
+@keyframes shine    { 0%, 100% { transform: translateX(-120%) skewX(-20deg); } 40% { transform: translateX(260%) skewX(-20deg); } }
+@keyframes breathe  { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+
+/* light sweep across a panel */
+.sweep { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.sweep::after { content: ""; position: absolute; top: 0; bottom: 0; width: 30%;
+  background: linear-gradient(90deg, transparent, rgba(255, 236, 210, .22), transparent);
+  transform: translateX(-120%) skewX(-20deg); }
+body.in .sweep::after { animation: shine 2.4s ease-in-out 1.2s 1 both; }
+
+/* ---------- shared components ---------- */
+.chip { width: 128px; height: 128px; background: var(--orange); display: grid; place-items: center;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, .45); position: relative; overflow: hidden; }
+.chip img { width: 78%; height: auto; }
+
+.kicker { font-weight: 700; font-size: 22px; letter-spacing: .28em; text-transform: uppercase; color: var(--gold); }
+.rule { height: 3px; background: linear-gradient(90deg, var(--orange), var(--gold) 60%, transparent); transform-origin: left; }
+
+/* full-screen scenes */
+.scene { position: absolute; inset: 0; overflow: hidden; background: var(--ink); }
+.scene .bg { position: absolute; inset: -2%; background-size: cover; background-position: center; }
+html.fx .scene .bg:not(.anim) { animation: kenburns 40s ease-in-out infinite alternate; }
+.scene canvas.particles { position: absolute; inset: 0; }
+.scene .shade { position: absolute; inset: 0; background: radial-gradient(ellipse at center, rgba(0,0,0,0) 30%, rgba(0,0,0,.55) 100%); }
+.brandbar { position: absolute; left: 96px; top: 72px; display: flex; align-items: center; gap: 22px; }
+.brandbar .mini { width: 72px; height: 72px; background: var(--orange); display: grid; place-items: center; }
+.brandbar .mini img { width: 76%; }
+.brandbar .nm { font-weight: 600; font-size: 22px; line-height: 1.25; letter-spacing: .04em; }
+.brandbar .nm b { display: block; font-weight: 800; font-size: 26px; }
+.footer { position: absolute; left: 96px; right: 96px; bottom: 64px; display: flex; justify-content: space-between;
+  font-weight: 600; font-size: 20px; letter-spacing: .2em; text-transform: uppercase; color: rgba(244, 237, 228, .7); }
+.center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 180px; }

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>LOGO - Reveal</title>
+<link rel="stylesheet" href="shared/brand.css">
+<style>
+.stage{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;perspective:1400px}
+.sq{width:440px;height:440px;background:var(--orange);display:grid;place-items:center;position:relative;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.sq img{width:74%;filter:drop-shadow(0 0 0 rgba(255,255,255,0))}
+.sq .glow{position:absolute;inset:0;background:radial-gradient(circle at 50% 70%,rgba(255,240,210,.55),transparent 60%);mix-blend-mode:screen}
+.nm{width:440px;background:var(--charcoal);padding:30px 20px 34px;text-align:center;font-weight:500;font-size:31px;line-height:1.3;transform-origin:top;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.nm span{display:block}
+@keyframes sqIn{0%{opacity:0;transform:rotateY(-110deg) scale(.5)}60%{opacity:1;transform:rotateY(12deg) scale(1.04)}100%{opacity:1;transform:none}}
+@keyframes markIn{0%{opacity:1;clip-path:inset(100% 0 0 0);filter:drop-shadow(0 0 30px rgba(255,240,210,.9))}100%{opacity:1;clip-path:inset(0 0 0 0);filter:drop-shadow(0 0 0 rgba(255,240,210,0))}}
+@keyframes unfold{from{opacity:1;transform:rotateX(-90deg)}to{opacity:1;transform:none}}
+@keyframes fold{from{opacity:1;transform:none}to{opacity:0;transform:rotateX(-90deg)}}
+@keyframes sqOut{from{opacity:1;transform:none}to{opacity:0;transform:rotateY(90deg) scale(.6)}}
+</style></head>
+<body>
+<div class="stage">
+  <div class="sq anim" style="--ain:sqIn;--dur:1.4s;--aout:sqOut;--od:.4s;--odur:.7s">
+    <img class="anim" src="../logo/logo-mark-white.png" alt="" style="--ain:markIn;--d:.9s;--dur:1.4s;--aout:fadeOut">
+    <div class="glow anim" style="--ain:breathe;--d:2.2s;--dur:3s"></div>
+    <div class="sweep"></div>
+  </div>
+  <div class="nm anim" style="--ain:unfold;--d:1.9s;--dur:1s;--aout:fold;--odur:.4s">
+    <span class="anim" style="--d:2.4s">Melbourne-Ghana</span><span class="anim" style="--d:2.55s">Seventh-day Adventist</span><span class="anim" style="--d:2.7s">Fellowship</span>
+  </div>
+</div>
+<script src="shared/brand.js"></script>
+<script>// loop=SECONDS replays the reveal every N seconds; bg=NAME puts a background behind it
+if (BRAND.has('bg')) { document.body.style.background = 'url("../backgrounds/BG - '+BRAND.q('bg')+'.png") center/cover'; }
+BRAND.start();
+const lp = parseFloat(BRAND.q('loop','0'));
+if (lp>0) setInterval(()=>{BRAND.out(); setTimeout(()=>{document.body.classList.remove('out'); void document.body.offsetWidth; document.body.classList.add('in');},1400);}, lp*1000);</script>
+</body></html>

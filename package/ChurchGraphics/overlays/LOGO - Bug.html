@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>LOGO - Bug</title>
+<link rel="stylesheet" href="shared/brand.css">
+<style>
+.bug{position:absolute;right:72px;top:60px;width:118px;perspective:600px}
+.face{width:118px;height:118px;background:var(--orange);display:grid;place-items:center;position:relative;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.35);transform-style:preserve-3d}
+.face img{width:76%}
+.face.spin{animation:spin 1.6s var(--ease-out)}
+@keyframes spin{from{transform:rotateY(0)}to{transform:rotateY(360deg)}}
+.face .sweep::after{animation:shine 3s ease-in-out infinite;animation-delay:2s}
+.tag{margin-top:8px;font-weight:700;font-size:13px;letter-spacing:.22em;text-align:center;text-transform:uppercase;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.6)}
+</style></head>
+<body>
+<div class="bug" style="opacity:var(--o,0.92)">
+  <div class="face anim" id="face" style="--ain:pop;--dur:1s;--aout:popOut"><img src="../logo/logo-mark-white.png" alt=""><div class="sweep"></div></div>
+  <div class="tag anim" data-f="tag" style="--d:.6s;--ain:fadeIn"></div>
+</div>
+<script src="shared/brand.js"></script>
+<script>// spin=SECONDS rotates the logo in 3D every N seconds (0 = off). opacity=0.0-1.0 pos=tl|tr|bl|br
+BRAND.bind({tag:'Live'});
+document.querySelector('.bug').style.setProperty('--o', BRAND.q('opacity','0.92'));
+const pos = BRAND.q('pos','tr'), bug = document.querySelector('.bug');
+if (pos[0]==='b'){bug.style.top='auto';bug.style.bottom='60px';} if (pos[1]==='l'){bug.style.right='auto';bug.style.left='72px';}
+const sp = parseFloat(BRAND.q('spin','20'));
+if (sp>0) setInterval(()=>{const f=document.getElementById('face');f.classList.remove('spin');void f.offsetWidth;f.classList.add('spin');}, sp*1000);
+BRAND.start();</script>
+</body></html>

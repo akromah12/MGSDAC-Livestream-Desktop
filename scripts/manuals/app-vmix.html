@@ -1,0 +1,74 @@
+<!--TITLE:Desktop App &middot; vMix Guide-->
+<!--SUB:Install the {{APP}} app on Windows and Mac, run vMix, and control it from a Mac, iPad or phone-->
+
+<h1>1. The desktop app</h1>
+<p class="lead"><b>{{APP}}</b> is the Livestream Graphics Control Panel as a normal Windows and Mac app. It replaces <i>Start Control Panel</i>: there is no server window to keep open, it has its own icon, and it can be used as a remote from a Mac.</p>
+<table>
+<tr><th>Computer</th><th>Role with vMix</th></tr>
+<tr><td>Windows PC (with vMix)</td><td>The <b>main</b> computer: vMix and the app run here. The graphics load from this PC.</td></tr>
+<tr><td>Mac</td><td>A <b>remote</b>: the Mac app opens the Windows PC&rsquo;s panel (<b>Tools &gt; Control another computer</b>). vMix itself only runs on Windows.</td></tr>
+<tr><td>iPad / phone</td><td>A <b>remote</b> in Safari / Chrome, with a PIN.</td></tr>
+</table>
+<div class="note"><b>Why the Mac is a remote for vMix</b> vMix loads every graphic from files on the Windows PC. A Mac can&rsquo;t hand vMix its own files, so the Windows PC runs the app and the Mac controls it.</div>
+
+<h1>2. Install on Windows</h1>
+<ol>
+<li>Run <code>{{APP}}_&lt;version&gt;_x64-setup.exe</code>.</li>
+<li>Windows may say &ldquo;Windows protected your PC&rdquo; (the app is not signed by a publisher): click <b>More info</b> &gt; <b>Run anyway</b>.</li>
+<li>Follow the installer. The app appears in the Start menu as <b>{{APP}}</b>.</li>
+<li>Open it. The first time it copies the graphics to <code>Documents\{{DOCS}}</code> (a few seconds).</li>
+<li>Windows Firewall asks about network access: tick <b>Private networks</b> and click <b>Allow</b>. This lets the Mac, iPad and phone connect.</li>
+</ol>
+<div class="tip"><b>Where things are</b> <code>Documents\{{DOCS}}</code> holds the graphics, hymns, BibleShow themes, the vMix preset and your rundowns, guests, photos, music, videos and recordings. Updating the app never overwrites your own files. <b>Tools &gt; Open graphics folder</b> opens it.</div>
+
+<h1>3. Set up vMix (Windows PC)</h1>
+<ol>
+<li>vMix &gt; <b>Settings</b> &gt; <b>Web Controller</b>: tick <b>Enable</b> (port 8088) and click OK.</li>
+<li>Open the preset <code>Documents\{{DOCS}}\vmix\{{PRESET}}</code> (vMix &gt; Open).</li>
+<li>Open the app. At the top right choose <b>vMix</b>; the dot turns green (&ldquo;vMix connected&rdquo;).</li>
+<li>Show each graphic once (or run the Program Rundown): the panel loads every graphic from the app&rsquo;s folder. Then vMix &gt; <b>Save Preset</b>.</li>
+</ol>
+<p>Everything else works as in the vMix Operator Manual: Program Rundown and NEXT, lower thirds, full screens, ticker, logo bug, hymns, BibleShow, cameras (keys 1&ndash;9), layouts, videos, highlights, music, presentations, recording and in-house screens.</p>
+<div class="fig shot"><img src="{{IMG_PANEL}}" style="width:100%"><div class="cap" style="color:#ddd">The {{APP}} app</div></div>
+
+<h1>4. Install on the Mac</h1>
+<p>The Mac version is made on the Mac from the GitHub project (once). Someone who has the <code>.dmg</code> can skip to step 3.</p>
+<ol>
+<li>Download the project from GitHub (green <b>Code</b> button &gt; Download ZIP, or GitHub Desktop) and open <b>Terminal</b> in that folder.</li>
+<li>Run <code>bash scripts/build-mac.sh</code>. The first time it installs Apple&rsquo;s developer tools, Rust and the Tauri build tool (click <b>Install</b> if a window asks, then run the command again). It makes <code>{{APP}}_&lt;version&gt;_universal.dmg</code>, for Apple Silicon and Intel Macs.</li>
+<li>Open the <code>.dmg</code> and drag <b>{{APP}}</b> into <b>Applications</b>.</li>
+</ol>
+<h2>Opening it the first time</h2>
+<ol>
+<li>In Applications, <b>right-click</b> (or Control-click) <b>{{APP}}</b> &gt; <b>Open</b>, then <b>Open</b> again. (The app isn&rsquo;t signed with an Apple Developer ID; after this first time it opens normally.)</li>
+<li>If macOS says it &ldquo;can&rsquo;t be opened&rdquo;: <b>System Settings &gt; Privacy &amp; Security</b>, scroll down, click <b>Open Anyway</b>.</li>
+<li>When macOS asks to <b>find devices on your local network</b>, click <b>Allow</b>. Without it the Mac can&rsquo;t reach the Windows PC.</li>
+</ol>
+
+<h1>5. Control vMix from the Mac</h1>
+<ol>
+<li>On the Windows PC: open the app, open the <b>&#128241; iPad / phone</b> page and save a PIN (4&ndash;8 digits). Note the address it shows (e.g. <code>192.168.0.23</code>).</li>
+<li>On the Mac: open <b>{{APP}}</b>, choose <b>Tools &gt; Control another computer&hellip;</b>, type the Windows PC&rsquo;s address and press OK.</li>
+<li>Enter the PIN. The Mac now shows the Windows PC&rsquo;s panel: every button controls vMix on the Windows PC.</li>
+<li><b>Tools &gt; Back to this computer</b> returns to the Mac&rsquo;s own panel.</li>
+</ol>
+<div class="tip"><b>Tip</b> Both computers must be on the same Wi-Fi / network. Any browser on the Mac works too: open <code>http://&lt;PC address&gt;:{{APPPORT}}</code>.</div>
+
+<h1>6. Control from an iPad or phone</h1>
+<ol>
+<li>On the Windows PC&rsquo;s app open <b>&#128241; iPad / phone</b> and save a PIN.</li>
+<li>On the iPad or phone (same Wi-Fi) scan the QR code, or type <code>http://&lt;PC address&gt;:{{APPPORT}}</code>.</li>
+<li>Enter the PIN. Share &gt; <b>Add to Home Screen</b> makes it an app icon.</li>
+</ol>
+<div class="fig"><img src="{{IMG_PANEL_PHONE}}" style="width:34%;border:6px solid #222;border-radius:14px"><div class="cap">The panel on a phone: pages are under &#9776; Menu</div></div>
+<p>Five wrong PINs mean a one-minute wait. Saving a new PIN signs every device out; <b>Turn off other devices</b> removes the PIN.</p>
+
+<h1>7. Troubleshooting</h1>
+<table>
+<tr><th>Problem</th><th>What to do</th></tr>
+<tr><td>&ldquo;vMix not reachable&rdquo;</td><td>vMix open on the Windows PC with Web Controller enabled (port 8088); the address box says <code>127.0.0.1:8088</code>.</td></tr>
+<tr><td>Mac / iPad can&rsquo;t connect</td><td>Same network? App open on the Windows PC? PIN set? Windows Firewall: allow {{APP}} on <b>Private networks</b> (Windows Security &gt; Firewall &gt; Allow an app). Mac: System Settings &gt; Privacy &amp; Security &gt; <b>Local Network</b> &gt; turn on {{APP}}.</td></tr>
+<tr><td>A graphic in vMix is blank</td><td>Show it once from the panel so vMix loads it from <code>Documents\{{DOCS}}</code>, then save the vMix preset.</td></tr>
+<tr><td>Mac says the app is damaged / can&rsquo;t be opened</td><td>Right-click &gt; Open, or System Settings &gt; Privacy &amp; Security &gt; Open Anyway.</td></tr>
+<tr><td>The app shows another computer&rsquo;s panel</td><td>Tools &gt; <b>Back to this computer</b>.</td></tr>
+</table>

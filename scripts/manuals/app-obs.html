@@ -1,0 +1,80 @@
+<!--TITLE:Desktop App &middot; OBS Guide-->
+<!--SUB:Install the {{APP}} app on Windows and Mac, run OBS Studio, and control it from a Mac, iPad or phone-->
+
+<h1>1. The desktop app</h1>
+<p class="lead"><b>{{APP}}</b> is the Livestream Graphics Control Panel as a normal Windows and Mac app. With OBS Studio it runs the whole livestream on <b>either</b> a Windows PC or a Mac, and any other computer, iPad or phone can be the remote.</p>
+<table>
+<tr><th>Set-up</th><th>How</th></tr>
+<tr><td>OBS on Windows</td><td>The app and OBS on the Windows PC.</td></tr>
+<tr><td>OBS on a Mac</td><td>The app and OBS for Mac on the Mac.</td></tr>
+<tr><td>Remote</td><td>Another computer&rsquo;s app (<b>Tools &gt; Control another computer</b>), or an iPad / phone in the browser, with a PIN.</td></tr>
+</table>
+
+<h1>2. Install</h1>
+<h2>Windows</h2>
+<ol>
+<li>Install OBS Studio (obsproject.com). For BibleShow also the <b>DistroAV</b> plugin and NDI Tools.</li>
+<li>Run <code>{{APP}}_&lt;version&gt;_x64-setup.exe</code>. If Windows says &ldquo;Windows protected your PC&rdquo;: <b>More info</b> &gt; <b>Run anyway</b>.</li>
+<li>Open the app. The first time it copies the graphics to <code>Documents\{{DOCS}}</code>.</li>
+<li>Windows Firewall asks about network access: tick <b>Private networks</b> &gt; <b>Allow</b>.</li>
+</ol>
+<h2>Mac</h2>
+<ol>
+<li>Install OBS Studio for Mac (obsproject.com) and drag it to Applications. For BibleShow from a Windows PC, also the <b>DistroAV</b> plugin and NDI.</li>
+<li>Make the Mac app once from the GitHub project: in <b>Terminal</b>, in the project folder, run <code>bash scripts/build-mac.sh</code> (it installs what it needs the first time). It makes a <code>.dmg</code> for Apple Silicon and Intel Macs.</li>
+<li>Open the <code>.dmg</code> and drag <b>{{APP}}</b> into <b>Applications</b>.</li>
+</ol>
+<h2>Opening it the first time on a Mac</h2>
+<ol>
+<li><b>Right-click</b> (Control-click) <b>{{APP}}</b> in Applications &gt; <b>Open</b> &gt; <b>Open</b>. After this first time it opens normally.</li>
+<li>If macOS says it &ldquo;can&rsquo;t be opened&rdquo;: <b>System Settings &gt; Privacy &amp; Security</b> &gt; <b>Open Anyway</b>.</li>
+<li>Allow it to <b>find devices on your local network</b> when asked.</li>
+<li>The graphics are copied to <code>Documents/{{DOCS}}</code>.</li>
+</ol>
+
+<h1>3. Set up OBS (once per computer)</h1>
+<ol>
+<li><b>Close OBS.</b></li>
+<li>In the app choose <b>Tools &gt; Set up OBS scenes&hellip;</b> (or press <b>Set up OBS</b> when the panel offers it). The app creates the <b>{{APPCOLLECTION}}</b> scenes, a 1080p 30 fps profile recording MP4 into the app&rsquo;s <code>recordings</code> folder, the stinger, Studio Mode and remote control, then opens OBS.</li>
+<li>In the panel&rsquo;s top-right box choose <b>OBS</b>. The dot turns green: &ldquo;OBS connected&rdquo;.</li>
+</ol>
+<table>
+<tr><th>On a Mac</th><th>Details</th></tr>
+<tr><td>Cameras</td><td>CAM 1 picks the Mac&rsquo;s first camera by itself. macOS asks OBS for camera permission: allow it.</td></tr>
+<tr><td>Graphics</td><td>Every graphic loads into OBS through the app (<code>http://127.0.0.1:{{APPPORT}}</code>): <b>keep the app open</b> while OBS shows graphics.</td></tr>
+<tr><td>BibleShow</td><td>BibleShow is Windows-only: run it on a Windows PC and receive it over NDI (DistroAV) in the BIBLESHOW - NDI scene.</td></tr>
+<tr><td>LyricDisplay</td><td>The hymn graphics follow LyricDisplay running on the same computer.</td></tr>
+<tr><td>PowerPoint</td><td>Showing slides needs Windows with PowerPoint. On a Mac, export the slides as pictures and add them as images.</td></tr>
+</table>
+<div class="fig shot"><img src="{{IMG_PANEL}}" style="width:100%"><div class="cap" style="color:#ddd">The app connected to OBS</div></div>
+
+<h1>4. OBS password</h1>
+<p>If the panel says &ldquo;OBS refused the password&rdquo;, it asks for it once: in OBS open <b>Tools &gt; WebSocket Server Settings &gt; Show Connect Info</b>, copy the <b>Server Password</b>, paste it into the panel and press <b>Save</b>. It is kept on this computer only.</p>
+
+<h1>5. Remote control from another computer (Mac or Windows)</h1>
+<ol>
+<li>On the computer running OBS: open the app&rsquo;s <b>&#128241; iPad / phone</b> page and save a PIN. Note its address (e.g. <code>192.168.0.23</code>).</li>
+<li>On the other computer: open <b>{{APP}}</b> &gt; <b>Tools &gt; Control another computer&hellip;</b> &gt; type that address &gt; OK.</li>
+<li>Enter the PIN. Every button now controls OBS on the first computer. The OBS password never leaves that computer.</li>
+<li><b>Tools &gt; Back to this computer</b> returns to its own panel.</li>
+</ol>
+<p>Example: OBS runs on the Windows PC in the booth and the Mac at the front controls it, or the other way round.</p>
+
+<h1>6. Remote control from an iPad or phone</h1>
+<ol>
+<li>On the computer running OBS, open <b>&#128241; iPad / phone</b> and save a PIN.</li>
+<li>On the device (same Wi-Fi) scan the QR code or type <code>http://&lt;address&gt;:{{APPPORT}}</code>.</li>
+<li>Enter the PIN. Share &gt; <b>Add to Home Screen</b> makes it an app icon.</li>
+</ol>
+<div class="fig"><img src="{{IMG_PANEL_PHONE}}" style="width:34%;border:6px solid #222;border-radius:14px"><div class="cap">The panel on a phone: pages are under &#9776; Menu</div></div>
+
+<h1>7. Troubleshooting</h1>
+<table>
+<tr><th>Problem</th><th>What to do</th></tr>
+<tr><td>&ldquo;OBS not reachable&rdquo;</td><td>Open OBS. Tools &gt; WebSocket Server Settings: server enabled, port 4455.</td></tr>
+<tr><td>&ldquo;OBS has no scenes yet&rdquo;</td><td>Close OBS, then <b>Tools &gt; Set up OBS scenes</b>.</td></tr>
+<tr><td>Graphics blank in OBS on a Mac</td><td>Keep the app open (OBS loads the graphics from it). Reload the panel.</td></tr>
+<tr><td>Other computer / iPad can&rsquo;t connect</td><td>Same network, app open, PIN set. Windows: allow {{APP}} on <b>Private networks</b> in Windows Firewall. Mac: System Settings &gt; Privacy &amp; Security &gt; <b>Local Network</b> &gt; turn on {{APP}}.</td></tr>
+<tr><td>Mac camera black</td><td>System Settings &gt; Privacy &amp; Security &gt; <b>Camera</b> &gt; allow OBS; double-click <b>CAM 1 [src]</b> in OBS to pick the camera.</td></tr>
+<tr><td>Mac says the app can&rsquo;t be opened</td><td>Right-click &gt; Open, or Privacy &amp; Security &gt; Open Anyway.</td></tr>
+</table>

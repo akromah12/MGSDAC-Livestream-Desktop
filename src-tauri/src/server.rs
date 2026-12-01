@@ -33,7 +33,8 @@ pub struct Ctx {
 
 impl Ctx {
     pub fn new(root: PathBuf, port: u16, conf: PathBuf) -> Self {
-        let gfx = root.join("ChurchGraphics");
+        // MGSDA packages keep the graphics in ChurchGraphics, ANZGAC in Graphics
+        let gfx = if root.join("ChurchGraphics").exists() { root.join("ChurchGraphics") } else { root.join("Graphics") };
         Ctx { root, gfx, port, conf, fails: Mutex::new(HashMap::new()) }
     }
     fn rem_file(&self) -> PathBuf { self.conf.join(format!("remote-{}.json", self.port)) }

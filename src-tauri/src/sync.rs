@@ -7,14 +7,15 @@ use std::io;
 use std::path::Path;
 
 /// folders (relative, forward slashes) that belong to the operator once created
-const USER_DIRS: &[&str] = &["ChurchGraphics/control/data", "ChurchGraphics/images/speakers", "ChurchGraphics/music", "ChurchGraphics/videos",
-    "ChurchGraphics/highlights", "ChurchGraphics/recordings", "ChurchGraphics/presentations"];
+const USER_DIRS: &[&str] = &["control/data", "images/speakers", "music", "videos", "highlights", "recordings", "presentations"];
+/// graphics folder names: MGSDA (ChurchGraphics) and ANZGAC (Graphics)
+const GFX_DIRS: &[&str] = &["ChurchGraphics", "Graphics"];
 
 pub fn sync(src: &Path, dst: &Path, version: &str) -> io::Result<()> {
     fs::create_dir_all(dst)?;
     let stamp = dst.join(".app-version");
     let same = fs::read_to_string(&stamp).map(|v| v.trim() == version).unwrap_or(false);
-    if same && dst.join("ChurchGraphics").join("control").join("Control Panel.html").exists() { return Ok(()); }
+    if same && GFX_DIRS.iter().any(|g| dst.join(g).join("control").join("Control Panel.html").exists()) { return Ok(()); }
     copy_dir(src, dst, src)?;
     fs::write(stamp, version)
 }
@@ -31,7 +32,7 @@ fn copy_dir(dir: &Path, dst_root: &Path, src_root: &Path) -> io::Result<()> {
             fs::create_dir_all(&to)?;
             copy_dir(&p, dst_root, src_root)?;
         } else {
-            let user = USER_DIRS.iter().any(|d| rel_s.starts_with(&format!("{}/", d)));
+            let user = GFX_DIRS.iter().any(|g| USER_DIRS.iter().any(|d| rel_s.starts_with(&format!("{}/{}/", g, d))));
             if user && to.exists() { continue; }
             fs::copy(&p, &to)?;
         }

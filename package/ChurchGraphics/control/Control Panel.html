@@ -262,26 +262,54 @@ G.forEach(g => {
 $('#nav').insertAdjacentHTML('beforeend', '<h3>Setup</h3>');
 const sb = document.createElement('button'); sb.textContent = '⚙ One-click vMix setup'; sb.onclick = setup; $('#nav').appendChild(sb);
 
+/* One-click setup: adds the graphics, background pictures and stingers to vMix (or OBS), each with its proper name
+   (LT - Lower Third, FS - A, BG - Worship Warm, Stinger - ..., BIBLESHOW - NDI ...), the same set and names as the saved
+   vMix preset and the OBS scenes. The list is control/inputs.json (a copy of obs/obs-scenes.json: keep them the same).
+   Inputs that are already there (same name) are skipped, so it is safe to run again. */
 function setup() {
   cur = null;
   document.querySelectorAll('nav button').forEach(b => b.classList.remove('on')); sb.classList.add('on');
-  const bgDir = new URL('../backgrounds/', BASE);
-  const winPath = u => decodeURIComponent(new URL(u).pathname).replace(/^\/(\w:)/, '$1').replace(/\//g, '\\');
+  const fsPath = rel => { const p = decodeURIComponent(new URL('../' + rel.replace(/\\/g, '/'), BASE).pathname); return /^\/\w:/.test(p) ? p.slice(1).replace(/\//g, '\\') : p; };
+  const obs = window.PANEL_ENGINE === 'obs';
   $('#form').innerHTML = `<div class="card"><h2>One-click vMix setup</h2>
-    <p class="hint">Adds every graphic to vMix as a Web Browser input, plus the background images and stinger. Run once, then save the vMix preset.</p>
-    <div class="note">Before you click:<br>1. vMix → Settings → <b>Web Controller</b> → tick <b>Enable</b> (port 8088) → OK.<br>2. The green dot at the top right should be lit.<br>3. After it finishes, rename each new browser input to the name shown in this panel (right-click input → <b>Rename</b>), or type vMix's name into the <code>vMix input name</code> box on each page.<br>4. vMix → <b>Save Preset</b> as <code>Church Service.vmix</code>.</div>
-    <div class="btns"><button class="b go" id="runAll">Add all graphics</button><button class="b" id="runBg">Add background images</button></div></div>`;
-  $('#runAll').onclick = async () => {
-    // graphics that share a vMix input (e.g. LT - Extra) are added once
-    const seen = new Set(), list = G.filter(g => g.kind !== 'ndi' && !seen.has(g.inp || g.id) && seen.add(g.inp || g.id));
-    for (const g of list) { await api('AddInput', { Value: 'Browser|' + new URL(encodeURIComponent(g.id) + '.html', OV).href }); await wait(1500); }
-    log('✔ Requested ' + list.length + ' browser inputs. Now rename them as listed (shared ones: LT - Extra, FS - Extra).');
-  };
-  $('#runBg').onclick = async () => {
-    for (const b of BGS.filter(Boolean)) { await api('AddInput', { Value: 'Image|' + winPath(new URL('BG - ' + b + '.png', bgDir).href) }); await wait(800); }
-    await api('AddInput', { Value: 'Video|' + winPath(new URL('../stinger/Stinger - Adventist Sweep (50fps, cut at 600ms).mov', BASE).href) });
-    log('✔ Requested background images + stinger video.');
-  };
+    <p class="hint">Adds every graphic, background picture and stinger to vMix, each already named the way the panel expects (LT - Lower Third, FS - A, BG - Worship Warm ...), the same as the saved preset. Anything already there is skipped, so you can run it again.</p>
+    <div class="note">${obs ? 'OBS must be open with the green dot lit. The scenes go into the scene collection that is open in OBS.' : 'Before you click:<br>1. vMix → Settings → <b>Web Controller</b> → tick <b>Enable</b> (port 8088) → OK.<br>2. The green dot at the top right should be lit.<br>3. When it finishes: vMix → <b>Save Preset</b>.'}</div>
+    <div class="btns"><button class="b go" id="runAll">Add everything</button><button class="b" id="runGfx">Graphics only</button><button class="b" id="runBg">Backgrounds and stingers only</button></div>
+    <div id="setupLog" class="hint" style="margin-top:10px;white-space:pre-line"></div></div>`;
+  const out = t => { $('#setupLog').textContent += t + '\n'; };
+  async function items() {
+    const spec = await fetch('inputs.json', { cache: 'no-store' }).then(r => r.json());
+    const L = [];
+    for (const s of spec.scenes || []) {
+      const q = s.query ? '?' + s.query : '';
+      if (s.type === 'browser') L.push({ name: s.name, gfx: true, v: 'Browser|' + new URL(encodeURIComponent(s.page.replace(/\.html$/, '')) + '.html', OV).href + q });
+      else if (s.type === 'image') L.push({ name: s.name, v: 'Image|' + fsPath(s.file) });
+      else if (s.type === 'colour' && s.name !== 'LAYOUT') L.push({ name: s.name, v: 'Colour|' + s.color });
+      else if (s.type === 'ndi') L.push({ name: s.name, gfx: true, v: 'NDI|' + s.source });
+    }
+    for (const k of ['stinger', 'stinger2']) { const f = spec[k] && spec[k].file; if (f) L.push({ name: f.split(/[\\/]/).pop().replace(/\s*\(.*$/, '').replace(/\.\w+$/, ''), st: true, v: 'Video|' + fsPath(f) }); }
+    // OBS plays the stingers as transitions (made by "Set up OBS"), not as scenes
+    return obs ? L.filter(it => !it.st) : L;
+  }
+  async function run(which) {
+    $('#setupLog').textContent = '';
+    let L; try { L = await items(); } catch (e) { out('Could not read the list of inputs (inputs.json): ' + e.message); return; }
+    L = L.filter(which); let made = 0, skip = 0, fail = [];
+    for (const it of L) {
+      await vmixState();
+      if (VMIX.titles.has(it.name)) { skip++; continue; }
+      const before = new Set(await vmixKeys() || []);
+      await api('AddInput', { Value: it.v });
+      let k = null; for (let i = 0; i < 20 && !k; i++) { await wait(500); k = (await vmixKeys() || []).find(x => !before.has(x)); }
+      if (!k) { fail.push(it.name); out('✕ ' + it.name + ': not added'); continue; }
+      await api('SetInputName', { Input: k, Value: it.name }); await wait(300); made++; out('✔ ' + it.name);
+    }
+    const msg = `Added ${made}, already there ${skip}` + (fail.length ? `, not added: ${fail.join(', ')}` + (fail.some(n => /NDI/.test(n)) ? ' (NDI: add it in vMix with Add Input → NDI and name it BIBLESHOW - NDI)' : '') : '');
+    out(msg); log('✔ Setup: ' + msg); if (!obs && made) UI.toast('Done. Now vMix → Save Preset to keep them.');
+  }
+  $('#runAll').onclick = () => run(() => true);
+  $('#runGfx').onclick = () => run(it => it.gfx);
+  $('#runBg').onclick = () => run(it => !it.gfx);
   $('#ifr').src = new URL('LOGO - Reveal.html?bg=Worship%20Warm', PV).href; $('#url').textContent = '';
 }
 

@@ -55,10 +55,33 @@
         if (authFail && /not reachable/.test(s)) s = 'OBS refused the password: paste OBS\'s password when asked';
         if (s !== t.textContent) t.textContent = s;
       }).observe(t, { childList: true, characterData: true, subtree: true });
-      const lg = document.getElementById('log');
-      if (lg) new MutationObserver(() => { if (/vMix/.test(lg.textContent)) lg.textContent = lg.textContent.replace(/vMix/g, 'OBS'); }).observe(lg, { childList: true, characterData: true, subtree: true });
     }
+    wordSwap();
   });
+
+  /* ---------- the panel's words follow the switch ----------
+     OBS mode: every "vMix" on the page reads "OBS" ("vMix / OBS" reads "OBS").
+     vMix mode: "vMix / OBS" reads "vMix" and any other "OBS" reads "vMix".
+     Text, tooltips and placeholders everywhere (pages, dialogs, log, header) are changed as they appear; typed
+     values, code and the vMix | OBS switch itself are left alone. */
+  function wordSwap() {
+    const both = /vMix\s*(?:\/|or)\s*OBS|OBS\s*(?:\/|or)\s*vMix/g;
+    const swap = OBS ? s => s.replace(both, 'OBS').replace(/vMix/g, 'OBS') : s => s.replace(both, 'vMix').replace(/\bOBS\b/g, 'vMix');
+    const has = OBS ? /vMix/ : /OBS/;
+    const skip = el => !el || el.closest('#engine, script, style, textarea, code, [data-noswap]');
+    const text = n => { if (has.test(n.nodeValue) && !skip(n.parentElement)) { const v = swap(n.nodeValue); if (v !== n.nodeValue) n.nodeValue = v; } };
+    const attrs = el => { if (skip(el)) return; for (const a of ['title', 'placeholder', 'aria-label']) { const v = el.getAttribute(a); if (v && has.test(v)) el.setAttribute(a, swap(v)); } };
+    const fix = root => {
+      if (root.nodeType === 3) return text(root);
+      if (root.nodeType !== 1) return;
+      attrs(root);
+      const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
+      for (let n = w.nextNode(); n; n = w.nextNode()) n.nodeType === 3 ? text(n) : attrs(n);
+    };
+    fix(document.body); if (has.test(document.title)) document.title = swap(document.title);
+    new MutationObserver(ms => { for (const m of ms) { if (m.type === 'characterData') text(m.target); else if (m.type === 'attributes') attrs(m.target); else m.addedNodes.forEach(fix); } })
+      .observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['title', 'placeholder', 'aria-label'] });
+  }
   if (!OBS) return;
 
   /* ---------- OBS WebSocket ---------- */

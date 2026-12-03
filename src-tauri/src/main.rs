@@ -7,6 +7,7 @@
 mod obs_setup;
 mod server;
 mod sync;
+mod vmix_fix;
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -65,7 +66,7 @@ fn change_root(app: tauri::AppHandle, ctx: Arc<server::Ctx>) {
             if let Err(e) = sync::copy_all(&ctx.root, &new) { say(&app, &format!("Could not copy to {}: {}. Nothing was changed.", new.display(), e)); return; }
         }
         save_root(&ctx.conf, &new);
-        say(&app, &format!("{} now keeps everything in {}. Restarting... After the restart run Tools > Set up OBS scenes again so OBS uses the new folder.", APP_NAME, new.display()));
+        say(&app, &format!("{} now keeps everything in {}. Restarting... vMix presets and OBS scenes are pointed at the new folder (OBS: when it is closed).", APP_NAME, new.display()));
         std::thread::sleep(std::time::Duration::from_secs(6));
         app.restart();
     });
@@ -87,6 +88,9 @@ fn main() {
             sync::sync(&res, &root, env!("CARGO_PKG_VERSION"))?;
             let ctx = Arc::new(server::Ctx::new(root.clone(), PORT, conf));
             let started = server::start(ctx.clone());
+            // vMix presets and OBS scenes point at this data folder, with every input named (LT - ..., FS - ..., NDI ...)
+            vmix_fix::run(&ctx.root, &ctx.gfx);
+            { let c = ctx.clone(); std::thread::spawn(move || obs_setup::auto(&c)); }
             app.manage(ctx);
 
             // if the port is taken (the app is already open) the window simply shows that running panel

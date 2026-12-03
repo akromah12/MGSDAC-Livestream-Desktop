@@ -65,7 +65,30 @@ fn set_ini(path: &Path, section: &str, values: &[(&str, String)]) {
     let _ = fs::write(path, out.join("\n") + "\n");
 }
 
-pub fn run(ctx: &Ctx) -> Result<String, String> {
+pub fn run(ctx: &Ctx) -> Result<String, String> { run_opt(ctx, true) }
+
+fn mark(ctx: &Ctx) -> PathBuf { ctx.conf.join("obs-root.txt") }
+
+/// On start: set up the named OBS scenes without being asked when this is a fresh install (no scenes yet) or the
+/// data folder has moved since the last setup. Only while OBS is closed; OBS is not opened.
+pub fn auto(ctx: &Ctx) {
+    if !obs_installed() || obs_running() { return; }
+    let root = ctx.root.to_string_lossy().to_string();
+    match fs::read_to_string(mark(ctx)) {
+        Ok(s) if s.trim() == root => {}
+        Ok(_) => { let _ = run_opt(ctx, false); }
+        Err(_) => {
+            // installs from before this check: keep scenes that are already there
+            let name = fs::read_to_string(ctx.root.join("obs").join("obs-scenes.json")).ok()
+                .and_then(|t| serde_json::from_str::<Value>(&t).ok()).and_then(|v| v["name"].as_str().map(|s| s.to_string())).unwrap_or_default();
+            let file: String = name.chars().filter(|c| c.is_alphanumeric() || *c == '_' || *c == '-' || *c == ' ').collect::<String>().replace(' ', "_");
+            if !file.is_empty() && obs_config_dir().join("basic").join("scenes").join(format!("{}.json", file)).exists() { let _ = fs::create_dir_all(&ctx.conf); let _ = fs::write(mark(ctx), &root); }
+            else { let _ = run_opt(ctx, false); }
+        }
+    }
+}
+
+pub fn run_opt(ctx: &Ctx, launch: bool) -> Result<String, String> {
     if !obs_installed() { return Err("OBS Studio is not installed. Install it from obsproject.com, then try again.".into()); }
     if obs_running() { return Err("Close OBS first (OBS rewrites its settings when it closes), then press Set up OBS again.".into()); }
     let spec: Value = serde_json::from_str(&fs::read_to_string(ctx.root.join("obs").join("obs-scenes.json")).map_err(|e| format!("obs-scenes.json: {}", e))?)
@@ -171,6 +194,9 @@ pub fn run(ctx: &Ctx) -> Result<String, String> {
         set_ini(&p, "Basic", &[("Profile", name.clone()), ("ProfileDir", file.clone()), ("SceneCollection", name.clone()), ("SceneCollectionFile", file.clone())]);
         set_ini(&p, "BasicWindow", &[("PreviewProgramMode", "true".into()), ("SceneDuplicationMode", "true".into()), ("SwapScenesMode", "true".into())]);
     }
+
+    let _ = fs::create_dir_all(&ctx.conf); let _ = fs::write(mark(ctx), ctx.root.to_string_lossy().as_bytes());
+    if !launch { return Ok(format!("OBS is set up with the \"{}\" scenes.", name)); }
 
     // open OBS again
     if mac { let _ = std::process::Command::new("open").args(["-a", "OBS", "--args", "--disable-shutdown-check"]).spawn(); }

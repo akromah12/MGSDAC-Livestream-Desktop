@@ -740,7 +740,7 @@
   async function ihReady() {
     const s = await ihState(); if (!s) return null;
     if (s.hasMix) return ihMode = 'mix';
-    if (ihMode === 'route') return ihMode;
+    if (ihMode === 'route' || window.PANEL_ENGINE === 'obs') return ihMode = 'route';   // OBS: one mixer, in-house = projector
     const before = new Set(s.keys); await rawApi('AddInput', { Value: 'Mix|' });
     for (let i = 0; i < 10; i++) {
       await wait(500); const n = await ihState(); const k = n && n.keys.find(x => !before.has(x));
@@ -759,7 +759,15 @@
     if (mode === 'mix') return rawApi(({ CutDirect: 'ActiveInput', Cut: 'ActiveInput' })[fn] || fn, Object.assign({ Input: input, Mix: IH.mix }, extra || {}));
     if (fn === 'PreviewInput') return;   // no preview in direct mode: screens switch on Cut / Fade / Stinger
     store.set('ihRoute', input);
-    for (const s of SCR.filter(s => s.feed === 'inhouse')) await rawApi(OUTFN[s.out], { Value: 'Input', Input: input });
+    const scr = SCR.filter(s => s.feed === 'inhouse');
+    if (!scr.length && !ihNoScr) { ihNoScr = true; UI.toast('No in-house screen yet: open Screens, press "+ Add screen" and choose the TV (Fullscreen 1 = HDMI).', 'warning'); }
+    for (const s of scr) await rawApi(OUTFN[s.out], { Value: 'Input', Input: input });
+  }
+  let ihNoScr = false;
+  // what the in-house screens show now (input title)
+  function ihNow(s) {
+    if (s && s.hasMix) return s.ih || '';
+    return ihMode === 'route' || window.PANEL_ENGINE === 'obs' ? store.get('ihRoute', '') : '';
   }
   // every switching / overlay command the panel sends goes through here and follows LIVE / IN-HOUSE / BOTH
   const SWITCH = /^(CutDirect|Cut|Fade|Stinger[1-4]|PreviewInput|ActiveInput)$/, OVL = /^OverlayInput([1-8])(In|Out)$/;
@@ -779,6 +787,12 @@
     if (DEST === 'live' || params.Mix != null) return rawApi(fn, params);
     const sw = SWITCH.test(fn) && params.Input, ov = fn.match(OVL);
     if (!sw && !ov) return rawApi(fn, params);
+    // IN-HOUSE: Preview uses the main vMix / OBS preview (check it there first); Cut / Fade / Stinger then send
+    // that same graphic to the in-house screens only. The livestream does not change.
+    if (DEST === 'inhouse' && sw) {
+      if (fn === 'PreviewInput') return rawApi(fn, params);
+      return ihSwitch(fn, params.Input, fn === 'Fade' ? { Duration: params.Duration || 1000 } : null);
+    }
     if (DEST === 'both') await rawApi(fn, params);
     if (sw) { const inp = DEST === 'both' ? await ihCopy(params.Input, false) : params.Input; return ihSwitch(fn, inp, fn === 'Fade' ? { Duration: params.Duration || 1000 } : null); }
     if ((await ihReady()) !== 'mix') { if (!ihWarned) { ihWarned = true; UI.toast('Lower thirds in-house need vMix 4K / Pro / Max.', 'info'); } return; }
@@ -787,13 +801,27 @@
     return rawApi('OverlayInput' + ch + ov[2], Object.assign({}, params, inp ? { Input: inp } : {}, { Mix: IH.mix }));
   };
   window.api = api;
-  // graphics sent IN-HOUSE only use their own inputs, so the live graphics are never changed
+  // IN-HOUSE full screens use the normal graphic inputs, so they show in the main preview like any other graphic.
+  // Only when that input is busy (on the livestream, or already on the in-house screens) does a spare input
+  // (IH - FS A / B) get used, so what is on air never changes under anyone.
   const rawTarget = target;
+  const freeSlot = (s, busy) => IH.slots.find(x => !busy.includes(x)) || IH.slots[0];
   target = async function (g) {
-    if (DEST !== 'inhouse' || customInput(g)) return rawTarget(g);
+    if (customInput(g)) return rawTarget(g);
+    if (DEST === 'live') {
+      // a live graphic is about to be reloaded: if the in-house screens show that input, hand them a copy first
+      const r = await rawTarget(g), s = await ihState(), ih = ihNow(s);
+      if (r && r === ih && lastNav[r] && !SHARED.test(r)) {
+        const slot = freeSlot(s, [ih]); await ensureBrowser(slot, lastNav[r]); await rawApi('BrowserNavigate', { Input: slot, Value: lastNav[r] });
+        await wait(1500); await ihSwitch('CutDirect', slot);
+      }
+      return r;
+    }
+    if (DEST !== 'inhouse') return rawTarget(g);
     if (g.kind === 'fs' && g.id !== 'FS - Hymn Lyrics') {
-      const s = await ihState(); const slot = s && s.ih === IH.slots[0] ? IH.slots[1] : IH.slots[0];
-      await ensureBrowser(slot, urlFor(g)); return slot;
+      const r = await rawTarget(g), s = await ihState(), busy = [s && s.live, ihNow(s)];
+      if (!busy.includes(r)) return r;
+      const slot = freeSlot(s, busy); await ensureBrowser(slot, urlFor(g)); return slot;
     }
     if (g.kind === 'lt' && g.ch === 1) { await ensureBrowser(IH.lt, urlFor(g)); return IH.lt; }
     return rawTarget(g);
@@ -824,13 +852,13 @@
   const drawDest = () => document.querySelectorAll('.dest button').forEach(b => b.classList.toggle('on', b.dataset.d === DEST));
   document.querySelectorAll('.dest button').forEach(b => b.onclick = () => { DEST = b.dataset.d; store.set('dest', DEST); drawDest(); log('Buttons now send to: ' + ({ live: 'LIVE (stream)', inhouse: 'IN-HOUSE screens only', both: 'LIVE and IN-HOUSE' })[DEST]); });
   drawDest();
-  setInterval(async () => { const s = await ihState(); const el = document.getElementById('tally2'); if (!s || !el) return; el.innerHTML = '<b class="l">LIVE</b> ' + esc(s.live || '-') + (s.hasMix ? '<br><b class="i">IN-HOUSE</b> ' + esc(s.ih || '-') : ''); }, 2500);
+  setInterval(async () => { const s = await ihState(); const el = document.getElementById('tally2'); if (!s || !el) return; const ih = ihNow(s); el.innerHTML = '<b class="l">LIVE</b> ' + esc(s.live || '-') + (s.hasMix || ih ? '<br><b class="i">IN-HOUSE</b> ' + esc(ih || '-') : ''); }, 2500);
 
   // Screens page
   async function screensPage() {
     const s = await ihState();
     $('#form').innerHTML = `<div class="card"><h2>Screens</h2>
-      <p class="hint">Add the displays in the building and choose what each shows. <b>In-house</b> screens get their own picture: use the <b style="color:#6aa8ff">IN-HOUSE</b> switch at the top (or <b>BOTH</b>) and every button sends there instead of, or as well as, the livestream. Program Rundown items can have their own destination.</p>
+      <p class="hint">Add the displays in the building and choose what each shows. <b>In-house</b> screens get their own picture: use the <b style="color:#6aa8ff">IN-HOUSE</b> switch at the top (or <b>BOTH</b>) and every button sends there instead of, or as well as, the livestream. Program Rundown items can have their own destination.<br>With <b style="color:#6aa8ff">IN-HOUSE</b> on, <b>Preview</b> puts the graphic in the normal ${window.PANEL_ENGINE === 'obs' ? 'OBS' : 'vMix'} preview so you can check it; <b>Cut / Fade / Stinger</b> then send it to the in-house screens only (the livestream does not change).</p>
       <div class="ihbox"><b>In-house mixer:</b> ${s && s.hasMix ? 'ready (vMix input "IN-HOUSE")' : ihMode === 'route' ? 'not available in this vMix edition: screens are switched directly' : 'created automatically the first time you send something in-house'}<br>
         <span style="font-size:12px;color:var(--mut)">In-house now: <b>${esc((s && s.ih) || '-')}</b>${s && s.ihPrev ? ' · in-house preview: ' + esc(s.ihPrev) : ''}</span>
         <div class="bar" style="margin-top:8px"><button class="sb" id="ihMirror">Show live on in-house now</button><button class="sb stop" id="ihBlack">In-house to black</button><button class="sb" id="fsOn">vMix Fullscreen ON</button><button class="sb" id="fsOff">Fullscreen OFF</button></div></div>

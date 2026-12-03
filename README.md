@@ -9,7 +9,7 @@ PowerShell window to keep open and it also runs on a Mac.
 
 - **Opens the Control Panel in its own window.** All pages work as in the package: Program Rundown, graphics,
   cameras, layouts, videos, highlights, music, presentations, recording, screens, iPad / phone.
-- **First start:** copies the graphics into `Documents/MGSDAC Livestream`. vMix and OBS load the graphics from there,
+- **First start:** asks where to keep everything (Cancel = `Documents/MGSDAC Livestream`; computers that already have that folder keep using it), then copies the graphics there. **Tools > Change data folder** moves it later (copies everything, then restarts; run *Set up OBS scenes* again after). If the folder's drive is not plugged in, the app asks for it instead of starting empty. vMix and OBS load the graphics from there,
   and rundowns, guests, photos, music, videos and recordings are saved there. App updates replace the app's own files
   but never the operator's.
 - **Built-in server** on port **8095** (the PowerShell panels use 8090 / 8091, so they can run side by side).

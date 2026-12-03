@@ -1,5 +1,6 @@
 // MGSDAC Livestream: the Melbourne-Ghana SDA livestream Control Panel as a desktop app (Windows and Mac).
-// On start: copies the bundled graphics into Documents/MGSDAC Livestream (vMix / OBS load them from there and the
+// On start: copies the bundled graphics into the data folder (Documents/MGSDAC Livestream unless the operator chose
+// another place; vMix / OBS load them from there and the
 // panel saves rundowns, uploads and recordings there), starts the panel's local server and opens the panel window.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
@@ -7,6 +8,8 @@ mod obs_setup;
 mod server;
 mod sync;
 
+use std::fs;
+use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use tauri::menu::{MenuBuilder, MenuItemBuilder, PredefinedMenuItem, SubmenuBuilder};
 use tauri::{Manager, WebviewUrl, WebviewWindowBuilder};
@@ -16,6 +19,57 @@ const APP_NAME: &str = "MGSDAC Livestream";
 const PORT: u16 = 8095;
 
 fn panel_url() -> String { format!("http://127.0.0.1:{}/control/Control%20Panel.html", PORT) }
+
+/* ---------- where the graphics, rundowns, music and recordings are kept (the data folder) ----------
+   First start of a new install: the app asks where (Cancel = Documents). Installs that already have
+   Documents/<APP_NAME> keep using it. The choice is saved in the app's settings folder (data-folder.txt)
+   and can be changed later with Tools > Change data folder. */
+fn default_root() -> PathBuf { dirs::document_dir().or_else(dirs::home_dir).unwrap_or_default().join(APP_NAME) }
+fn loc_file(conf: &Path) -> PathBuf { conf.join("data-folder.txt") }
+fn save_root(conf: &Path, root: &Path) { let _ = fs::create_dir_all(conf); let _ = fs::write(loc_file(conf), root.to_string_lossy().as_bytes()); }
+/// a picked folder: the data folder itself if that is what was picked, otherwise a new "<APP_NAME>" folder inside it
+fn data_in(picked: &str) -> PathBuf {
+    let p = PathBuf::from(picked);
+    if p.join(".app-version").exists() || p.file_name().map_or(false, |n| n.to_string_lossy() == APP_NAME) { p } else { p.join(APP_NAME) }
+}
+fn ask_folder(start: &Path, prompt: &str) -> Option<PathBuf> {
+    server::pick_folder(&start.to_string_lossy(), prompt)["path"].as_str().map(data_in)
+}
+fn resolve_root(conf: &Path) -> PathBuf {
+    if let Ok(s) = fs::read_to_string(loc_file(conf)) {
+        let p = PathBuf::from(s.trim());
+        if !s.trim().is_empty() {
+            if p.exists() { return p; }
+            // e.g. a USB / external drive that is not plugged in: never start over with an empty folder
+            let msg = format!("{} cannot find its data folder {} - plug in that drive and choose the folder, or Cancel to close", APP_NAME, p.display());
+            match ask_folder(p.parent().unwrap_or(p.as_path()), &msg) { Some(n) => { save_root(conf, &n); return n; } None => std::process::exit(0) }
+        }
+    }
+    let def = default_root();
+    let root = if def.join(".app-version").exists() { def.clone() } else {
+        let msg = format!("Where should {} keep its graphics, rundowns, music and recordings? A folder called {} is made in the one you choose. Cancel = Documents.", APP_NAME, APP_NAME);
+        ask_folder(def.parent().unwrap_or(def.as_path()), &msg).unwrap_or(def)
+    };
+    save_root(conf, &root);
+    root
+}
+/// Tools > Change data folder: copy everything to the new place, remember it, restart
+fn change_root(app: tauri::AppHandle, ctx: Arc<server::Ctx>) {
+    std::thread::spawn(move || {
+        let msg = format!("Choose where to keep {} from now on. Everything in {} is copied there (the old folder is kept until you delete it).", APP_NAME, ctx.root.display());
+        let Some(new) = ask_folder(ctx.root.parent().unwrap_or(ctx.root.as_path()), &msg) else { return };
+        if new == ctx.root { say(&app, "That is already the data folder."); return; }
+        if new.starts_with(&ctx.root) { say(&app, "Choose a folder outside the current data folder."); return; }
+        if !new.join(".app-version").exists() {
+            say(&app, &format!("Copying to {} ... this can take a few minutes. The app restarts when it is done.", new.display()));
+            if let Err(e) = sync::copy_all(&ctx.root, &new) { say(&app, &format!("Could not copy to {}: {}. Nothing was changed.", new.display(), e)); return; }
+        }
+        save_root(&ctx.conf, &new);
+        say(&app, &format!("{} now keeps everything in {}. Restarting... After the restart run Tools > Set up OBS scenes again so OBS uses the new folder.", APP_NAME, new.display()));
+        std::thread::sleep(std::time::Duration::from_secs(6));
+        app.restart();
+    });
+}
 
 fn say(app: &tauri::AppHandle, msg: &str) {
     if let Some(w) = app.get_webview_window("main") {
@@ -28,9 +82,9 @@ fn main() {
     tauri::Builder::default()
         .setup(|app| {
             let res = app.path().resource_dir()?.join("package");
-            let root = dirs::document_dir().or_else(dirs::home_dir).unwrap_or_default().join(APP_NAME);
-            sync::sync(&res, &root, env!("CARGO_PKG_VERSION"))?;
             let conf = app.path().app_local_data_dir()?;
+            let root = resolve_root(&conf);
+            sync::sync(&res, &root, env!("CARGO_PKG_VERSION"))?;
             let ctx = Arc::new(server::Ctx::new(root.clone(), PORT, conf));
             let started = server::start(ctx.clone());
             app.manage(ctx);
@@ -47,11 +101,12 @@ fn main() {
 
             let setup_obs = MenuItemBuilder::with_id("setup_obs", "Set up OBS scenes...").build(app)?;
             let open_data = MenuItemBuilder::with_id("open_data", "Open graphics folder").build(app)?;
+            let move_data = MenuItemBuilder::with_id("move_data", "Change data folder...").build(app)?;
             let open_manuals = MenuItemBuilder::with_id("open_manuals", "Open manuals").build(app)?;
             let reload = MenuItemBuilder::with_id("reload", "Reload panel").accelerator("CmdOrCtrl+R").build(app)?;
             let remote = MenuItemBuilder::with_id("remote", "Control another computer...").build(app)?;
             let home = MenuItemBuilder::with_id("home", "Back to this computer").build(app)?;
-            let tools = SubmenuBuilder::new(app, "Tools").items(&[&remote, &home]).separator().items(&[&setup_obs, &open_data, &open_manuals, &reload]).build()?;
+            let tools = SubmenuBuilder::new(app, "Tools").items(&[&remote, &home]).separator().items(&[&setup_obs, &open_data, &move_data, &open_manuals, &reload]).build()?;
             let edit = SubmenuBuilder::new(app, "Edit").undo().redo().separator().cut().copy().paste().select_all().build()?;
             let mut menu = MenuBuilder::new(app);
             if cfg!(target_os = "macos") {
@@ -68,6 +123,7 @@ fn main() {
                 match e.id().as_ref() {
                     "setup_obs" => { let m = match obs_setup::run(&ctx) { Ok(m) => m, Err(e) => e }; say(app, &m); }
                     "open_data" => server::open_folder(&ctx.root),
+                    "move_data" => change_root(app.clone(), ctx),
                     "open_manuals" => server::open_folder(&ctx.root.join("manuals")),
                     "reload" => { if let Some(w) = app.get_webview_window("main") { let _ = w.eval("location.reload()"); } }
                     // use this app as the remote for the app running on another computer (e.g. the Windows PC with vMix)

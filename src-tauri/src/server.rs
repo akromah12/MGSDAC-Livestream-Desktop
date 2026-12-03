@@ -366,7 +366,7 @@ fn route(req: &Req, r: &mut BufReader<TcpStream>, o: &mut Out, ctx: &Ctx) -> std
             let _ = fs::remove_file(dir.join(&f));
             o.json(&json!({ "ok": true }))
         }
-        "/__pick" if post => { if !local { return o.status(403); } o.json(&pick_folder(&req.q("start"))) }
+        "/__pick" if post => { if !local { return o.status(403); } o.json(&pick_folder(&req.q("start"), "Choose a folder")) }
         "/__music" => media_folder(req, r, o, &ctx.gfx.join("music"), AUDIO_EXT, 200 * 1048576, "()&',"),
         "/__pres" => media_folder(req, r, o, &ctx.gfx.join("presentations"), PPT_EXT, 300 * 1048576, "()&"),
         "/__upload" if post => {
@@ -534,11 +534,11 @@ fn images(req: &Req, r: &mut BufReader<TcpStream>, o: &mut Out, ctx: &Ctx) -> st
 }
 
 /// the computer's own folder window (Windows: folder browser; Mac: Finder "choose folder")
-fn pick_folder(start: &str) -> Value {
+pub fn pick_folder(start: &str, prompt: &str) -> Value {
     let out = if cfg!(target_os = "macos") {
-        std::process::Command::new("osascript").args(["-e", "POSIX path of (choose folder with prompt \"Choose a folder\")"]).output()
+        std::process::Command::new("osascript").args(["-e", &format!("POSIX path of (choose folder with prompt \"{}\")", prompt.replace(['"', '\\'], ""))]).output()
     } else {
-        let mut ps = String::from("Add-Type -AssemblyName System.Windows.Forms; $o = New-Object System.Windows.Forms.Form -Property @{ TopMost = $true; ShowInTaskbar = $false }; $d = New-Object System.Windows.Forms.FolderBrowserDialog; $d.Description = 'Choose a folder'; $d.ShowNewFolderButton = $true; ");
+        let mut ps = format!("Add-Type -AssemblyName System.Windows.Forms; $o = New-Object System.Windows.Forms.Form -Property @{{ TopMost = $true; ShowInTaskbar = $false }}; $d = New-Object System.Windows.Forms.FolderBrowserDialog; $d.Description = '{}'; $d.ShowNewFolderButton = $true; ", prompt.replace('\'', "''"));
         if !start.is_empty() && Path::new(start).is_dir() { ps.push_str(&format!("$d.SelectedPath = '{}'; ", start.replace('\'', "''"))); }
         ps.push_str("if ($d.ShowDialog($o) -eq 'OK') { [Console]::Out.Write($d.SelectedPath) }");
         let wide: Vec<u8> = ps.encode_utf16().flat_map(|u| u.to_le_bytes()).collect();

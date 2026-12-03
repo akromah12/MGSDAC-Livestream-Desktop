@@ -20,6 +20,17 @@ pub fn sync(src: &Path, dst: &Path, version: &str) -> io::Result<()> {
     fs::write(stamp, version)
 }
 
+/// copies a whole folder (everything in it) to a new place: used when the operator moves the data folder
+pub fn copy_all(src: &Path, dst: &Path) -> io::Result<()> {
+    fs::create_dir_all(dst)?;
+    for e in fs::read_dir(src)? {
+        let p = e?.path();
+        let to = dst.join(p.file_name().unwrap());
+        if p.is_dir() { copy_all(&p, &to)?; } else { fs::copy(&p, &to)?; }
+    }
+    Ok(())
+}
+
 fn copy_dir(dir: &Path, dst_root: &Path, src_root: &Path) -> io::Result<()> {
     if !dir.exists() { return Ok(()); }
     for e in fs::read_dir(dir)? {

@@ -1,0 +1,75 @@
+# Builds the installers on GitHub's computers and puts them on the repo's Releases page (the download page).
+#   Automatic: whenever the version in src-tauri/tauri.conf.json changes on main (e.g. 1.0.3 -> 1.0.4).
+#   By hand:   Actions tab > "Build installers" > Run workflow.
+# Windows: <name>_<version>_x64-setup.exe     Mac: <name>_<version>_universal.dmg (Apple Silicon and Intel, not signed)
+name: Build installers
+
+on:
+  push:
+    branches: [main]
+    paths: [src-tauri/tauri.conf.json]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-installers
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.v.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: src-tauri/tauri.conf.json
+          sparse-checkout-cone-mode: false
+      - id: v
+        run: echo "tag=v$(jq -r .version src-tauri/tauri.conf.json)" >> "$GITHUB_OUTPUT"
+      - name: Make the release (if it is not there yet)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.v.outputs.tag }}
+        run: |
+          gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
+          gh release create "$TAG" -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$TAG" \
+            --notes "Download the Windows installer (.exe) or the Mac installer (.dmg) below. Mac: the first time, right-click the app > Open > Open."
+
+  build:
+    needs: release
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            args: ""
+            files: src-tauri/target/release/bundle/nsis/*-setup.exe
+          - os: macos-latest
+            args: --target universal-apple-darwin
+            files: src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.os == 'macos-latest' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Build
+        shell: bash
+        run: |
+          npm install -g @tauri-apps/cli@^2
+          cd src-tauri
+          tauri build ${{ matrix.args }}
+      - name: Upload to the release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${{ needs.release.outputs.tag }}" ${{ matrix.files }} --clobber -R "$GITHUB_REPOSITORY"

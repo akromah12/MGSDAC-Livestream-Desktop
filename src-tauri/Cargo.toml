@@ -1,6 +1,6 @@
 [package]
 name = "mgsdac-livestream"
-version = "1.0.6"
+version = "1.0.7"
 description = "Melbourne-Ghana SDA livestream graphics Control Panel (desktop app for Windows and Mac)"
 edition = "2021"
 

@@ -12,6 +12,11 @@ PowerShell window to keep open and it also runs on a Mac.
 - **First start:** asks where to keep everything (Cancel = `Documents/MGSDAC Livestream`; computers that already have that folder keep using it), then copies the graphics there. **Tools > Change data folder** moves it later (copies everything, then restarts; run *Set up OBS scenes* again after). If the folder's drive is not plugged in, the app asks for it instead of starting empty. vMix and OBS load the graphics from there,
   and rundowns, guests, photos, music, videos and recordings are saved there. App updates replace the app's own files
   but never the operator's.
+- **Camera Multiview** (Camera Multiview page): every camera in vMix / OBS (capture cards, webcams, NDI, SRT) in a grid
+  of up to 9 on a screen of its own (vMix: Fullscreen 2, Output 2-4 / NDI or External 2; OBS: a projector, full screen or
+  in a window), with names and red (on air) / green (preview) / blue (in-house) borders. It is its own vMix / OBS input
+  ("CAM MULTIVIEW"), never on program or the in-house mixer, so it does not change LIVE or IN-HOUSE and they do not change it.
+  Cameras added or removed in vMix / OBS are picked up automatically. The panel shows only names and tally (no video).
 - **Built-in server** on port **8095** (the PowerShell panels use 8090 / 8091, so they can run side by side).
 - **iPad / phone:** same as the package: set a PIN on the panel's iPad / phone page and scan the QR code.
   Windows asks once to allow the app on the network: choose **Private networks**.

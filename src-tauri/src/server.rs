@@ -13,6 +13,9 @@ use std::net::{IpAddr, Shutdown, TcpListener, TcpStream};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 use std::thread;
+
+/// camera multiview tally (see "/__mv")
+static MV_STATE: Mutex<String> = Mutex::new(String::new());
 use std::time::{Duration, Instant, SystemTime};
 
 const VID_EXT: &[&str] = &["mp4", "mov", "m4v", "avi", "mkv", "wmv", "webm", "mpg", "mpeg", "ts", "mxf"];
@@ -333,6 +336,19 @@ fn route(req: &Req, r: &mut BufReader<TcpStream>, o: &mut Out, ctx: &Ctx) -> std
     }
 
     match path {
+        // camera multiview: names + tally from the panel (POST), read by the "MULTIVIEW - Labels" page in vMix / OBS
+        // (GET, from a file:// page, hence Access-Control-Allow-Origin). Kept in memory only: it changes every second.
+        "/__mv" => {
+            if post {
+                let body = match body_string(r, req, 256 * 1024) { Some(b) => b, None => return o.status(413) };
+                if serde_json::from_str::<Value>(&body).is_err() { return o.status(400); }
+                *MV_STATE.lock().unwrap() = body;
+                return o.raw_json("\"ok\"");
+            }
+            let s = MV_STATE.lock().unwrap().clone();
+            let s = if s.is_empty() { "{}".to_string() } else { s };
+            o.send(200, "application/json; charset=utf-8", &[("Cache-Control", "no-store".into()), ("Access-Control-Allow-Origin", "*".into())], s.as_bytes())
+        }
         "/__videos" => videos(req, r, o, ctx),
         "/__file" => stream_file(req, o, ctx),
         "/__reccfg" => rec_cfg(req, r, o, ctx),

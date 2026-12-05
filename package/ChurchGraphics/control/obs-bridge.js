@@ -112,6 +112,7 @@
     return new Promise((resolve, reject) => { pending[id] = { resolve, reject }; ws.send(JSON.stringify({ op: 6, d: { requestType: type, requestId: id, requestData: data || {} } })); setTimeout(() => { if (pending[id]) { delete pending[id]; reject(new Error(type + ' timed out')); } }, 8000); });
   }
   const tryReq = (t, d) => req(t, d).catch(() => null);
+  window.obsReq = req; window.obsInval = sc => inval(sc);   // used by the camera multiview (monitors, its own scene)
 
   /* ---------- model: scenes as vMix inputs ---------- */
   let M = null, dirty = true; const itemCache = {};
@@ -293,7 +294,7 @@
       await req('SetSceneItemEnabled', { sceneName: OV_SCENE, sceneItemId: it.sceneItemId, sceneItemEnabled: true }); inval(OV_SCENE);
       return;
     }
-    const lay = fn.match(/^SetLayer(\d)Rectangle$/), crop = /^SetLayer\d?Crop$/.test(fn);
+    const lay = fn.match(/^SetLayer(\d+)Rectangle$/), crop = /^SetLayer\d?Crop$/.test(fn);
     if (crop) return;
     if (lay || fn === 'SetLayer' || fn === 'LayerOn' || fn === 'LayerOff') {
       if (!x) throw new Error('no such input');
@@ -305,7 +306,7 @@
         if (t && t.main && !(L[n] && (await items(x.name)).some(i => i.sceneItemId === L[n].id))) L[n] = { src: t.main, id: await addItem(x.name, t.main, true) };
         LS.set('obsLayers:' + x.uuid, L);
         // order: background, layer 1, 2, 3 ..., OVERLAYS on top
-        let idx = 1; for (const k2 of Object.keys(L).sort()) { await tryReq('SetSceneItemIndex', { sceneName: x.name, sceneItemId: L[k2].id, sceneItemIndex: idx++ }); }
+        let idx = 1; for (const k2 of Object.keys(L).sort((a, b) => a - b)) { await tryReq('SetSceneItemIndex', { sceneName: x.name, sceneItemId: L[k2].id, sceneItemIndex: idx++ }); }
         inval(x.name); await overlaysOnTop(x.name); return;
       }
       const n = lay ? lay[1] : String(p.Value); const l = L[n]; if (!l) return;
@@ -397,7 +398,7 @@
       case 'PauseRecording': await tryReq('PauseRecord'); return;
       case 'Snapshot': case 'SnapshotInput': { const sc = fn === 'Snapshot' ? m.program : x && x.name; if (sc && p.Value) await req('SaveSourceScreenshot', { sourceName: sc, imageFormat: 'png', imageFilePath: p.Value, imageWidth: 1920, imageHeight: 1080 }); return; }
       case 'SetOutputFullscreen': case 'SetOutputFullscreen2': {
-        const mon = LS.get('obsMon' + MON[fn], MON[fn]);
+        const mon = p.Monitor != null && p.Monitor !== '' ? +p.Monitor : LS.get('obsMon' + MON[fn], MON[fn]);   // Monitor: the camera multiview's own monitor
         if (p.Value === 'Input' && x) return req('OpenSourceProjector', { sourceName: x.name, monitorIndex: mon });
         return req('OpenVideoMixProjector', { videoMixType: p.Value === 'Preview' ? 'OBS_WEBSOCKET_VIDEO_MIX_TYPE_PREVIEW' : 'OBS_WEBSOCKET_VIDEO_MIX_TYPE_PROGRAM', monitorIndex: mon });
       }

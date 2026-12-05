@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>MULTIVIEW - Labels</title>
+<!-- Camera multiview: names and tally on top of the camera grid (the top layer of the vMix / OBS input "CAM MULTIVIEW").
+     Transparent page. The Control Panel works out the grid and which camera is on PROGRAM / PREVIEW / IN-HOUSE and hands
+     it to the app's server; this page reads it there a few times a second, so it never talks to vMix or OBS itself.
+     URL parameters: srv=HOST:PORT  the app's server (default: the server this page came from, else 127.0.0.1:8095) -->
+<style>
+  @font-face { font-family: "Montserrat"; src: url("../fonts/Montserrat.ttf") format("truetype"); font-weight: 100 900; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1920px; height: 1080px; overflow: hidden; background: transparent; }
+  body { font-family: "Montserrat", "Segoe UI", Arial, sans-serif; color: #fff; -webkit-font-smoothing: antialiased; }
+  .cell { position: absolute; }
+  .frame { position: absolute; border: 3px solid rgba(255,255,255,.18); }
+  .cell.pvw .frame { border: 6px solid #22c55e; }
+  .cell.pgm .frame { border: 8px solid #ef2b2b; }
+  .cell.ih:not(.pgm):not(.pvw) .frame { border: 6px solid #1e6fd9; }
+  .num { position: absolute; left: 10px; top: 10px; min-width: 40px; height: 40px; padding: 0 8px; background: rgba(0,0,0,.62);
+         font-size: 24px; font-weight: 800; line-height: 40px; text-align: center; }
+  .cell.pgm .num { background: #ef2b2b; } .cell.pvw:not(.pgm) .num { background: #16a34a; }
+  .lab { position: absolute; display: flex; align-items: center; gap: 10px; padding: 0 14px; background: rgba(0,0,0,.66); overflow: hidden; }
+  .lab .n { flex: 1; font-size: 26px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lab .t { font-size: 15px; font-weight: 800; letter-spacing: .12em; padding: 4px 8px; white-space: nowrap; }
+  .t.pgm { background: #ef2b2b; } .t.pvw { background: #16a34a; } .t.ih { background: #1e6fd9; }
+  .cell.empty .frame { border-style: dashed; } .cell.empty .n { color: rgba(255,255,255,.45); font-weight: 600; }
+  #clock { position: absolute; right: 14px; bottom: 10px; font-size: 22px; font-weight: 700; color: rgba(255,255,255,.8);
+           text-shadow: 0 1px 3px #000; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<div id="cells"></div>
+<div id="clock"></div>
+<script>
+(function () {
+  const Q = new URLSearchParams(location.search);
+  const SRV = Q.get('srv') || (/^https?:$/.test(location.protocol) && location.host !== 'absolute' ? location.host : '127.0.0.1:8095');
+  const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const px = r => `left:${r[0]}px;top:${r[1]}px;width:${r[2]}px;height:${r[3]}px`;
+  let sig = '';
+  function draw(S) {
+    const s = JSON.stringify(S); if (s === sig) return; sig = s;
+    const box = document.getElementById('cells');
+    if (!S || !Array.isArray(S.cells) || S.labels === false) { box.innerHTML = ''; return; }
+    box.innerHTML = S.cells.map((c, i) => {
+      const cls = ['cell', c.empty ? 'empty' : '', c.pgm ? 'pgm' : '', c.pvw ? 'pvw' : '', c.ih ? 'ih' : ''].join(' ');
+      const tags = (c.pgm ? '<span class="t pgm">ON AIR</span>' : '') + (c.pvw ? '<span class="t pvw">PREVIEW</span>' : '') + (c.ih ? '<span class="t ih">IN-HOUSE</span>' : '');
+      return `<div class="${cls}"><div class="frame" style="${px(c.pic)}"></div>`
+        + `<div class="num" style="left:${c.pic[0] + 10}px;top:${c.pic[1] + 10}px">${i + 1}</div>`
+        + `<div class="lab" style="${px(c.lab)}"><span class="n">${esc(c.empty ? 'No camera' : c.name)}</span>${tags}</div></div>`;
+    }).join('');
+  }
+  async function poll() {
+    try { const r = await fetch('http://' + SRV + '/__mv', { cache: 'no-store' }); if (r.ok) draw(await r.json()); } catch (e) {}
+    setTimeout(poll, 300);
+  }
+  function clock() { const d = new Date(); document.getElementById('clock').textContent = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }); }
+  setInterval(clock, 1000); clock(); poll();
+})();
+</script>
+</body>
+</html>

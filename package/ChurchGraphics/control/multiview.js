@@ -195,7 +195,7 @@
   async function pageMV() {
     const eng = OBSM ? 'OBS' : 'vMix';
     $('#form').innerHTML = `<div class="card"><h2>Camera Multiview</h2>
-      <p class="hint">All your cameras in a grid on a screen of their own (a monitor or TV next to you), so you can see what every camera is doing before you take it to <b>Preview</b> and <b>Program</b>. Every camera in ${eng} (capture cards, webcams, NDI, SRT / streams) is picked up automatically, with its name and a <b style="color:#ff6b6b">red</b> (on air), <b style="color:#3ecf6e">green</b> (preview) or <b style="color:#6aa8ff">blue</b> (in-house) border. It is a picture of its own: it never changes LIVE or the IN-HOUSE screens, and they never change it.</p>
+      <p class="hint">Every camera in ${eng} (capture cards, webcams, NDI, SRT / streams) is picked up automatically, with its name and a <b style="color:#ff6b6b">red</b> (on air), <b style="color:#3ecf6e">green</b> (preview) or <b style="color:#6aa8ff">blue</b> (in-house) border. It is a picture of its own: it never changes LIVE or the IN-HOUSE screens, and they never change it.</p>
       <div class="mvst" id="mvSt"></div>
       <div class="row"><div><label>Show it on</label><select id="mvOut">${Object.entries(OUTS).map(([k, v]) => `<option value="${k}">${v[1]}</option>`).join('')}</select></div>
         ${OBSM ? '<div><label>Monitor</label><select id="mvMon"><option value="' + MV.mon + '">Monitor ' + (MV.mon + 1) + '</option></select></div>' : ''}

@@ -27,6 +27,17 @@
       });
     });
     B.images();
+    B.brandbar();
+  };
+
+  /* Top-left brand bar ("ANZGAC" + event line): org=TEXT and event=TEXT replace them ("-" hides one). */
+  B.brandbar = function () {
+    document.querySelectorAll('.brandbar .nm').forEach(nm => {
+      const b = nm.querySelector('b'); let t = null;
+      nm.childNodes.forEach(n => { if (n.nodeType === 3 && n.textContent.trim()) t = n; });
+      if (B.has('org') && b) { const v = B.q('org'); b.textContent = v === '-' ? '' : v; b.style.display = v === '-' ? 'none' : ''; }
+      if (B.has('event')) { const v = B.q('event'); if (!t) { t = document.createTextNode(''); nm.appendChild(t); } t.textContent = v === '-' ? '' : v; }
+    });
   };
 
   /* Images you can swap:

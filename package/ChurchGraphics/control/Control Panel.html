@@ -82,25 +82,25 @@ const G = [
  {g:'Lower Thirds', id:'LT - Up Next', kind:'lt', ch:1, inp:'LT - Extra', hint:'Tells viewers what is coming next.', f:[['label','Tag (Up Next / Coming Up / Later Today)'],['title','Program item'],['detail','Who / detail'],['time','Time (optional)']]},
  {g:'Lower Thirds', id:'LT - Custom', kind:'lt', ch:1, inp:'LT - Extra', hint:'Build your own lower third: pick the colour, the square on the left, the position and text size. Save looks you like with ★ Save as preset, or add them to the Program Rundown.', f:[['label','Small label (optional)'],['line1','Main line'],['line2','Second line (optional)'],['style','Colour',['forest','gold','light','clear']],['chip','Left square',['logo','full','text','photo','none']],['chiptext','Text in square (when "text")'],['photo','Photo (when "photo")'],['pos','Position',['left','center','right']],['size','Text size',['m','s','l']]]},
  {g:'Lower Thirds', id:'LT - Ticker', kind:'lt', ch:5, inp:'LT - Ticker', auto:true, keep:true, hint:'Scrolling ticker bar on its own overlay (Overlay 5), so it can stay up while other lower thirds come and go. Type one message per line. Continuous = loops, Once = scrolls through then goes away, Rotate = one message at a time, Static = no movement. The vMix input is created automatically the first time (save the vMix preset to keep it).', f:[['label','Tag on the left (- hides it)'],['items','Messages (one per line)','ta'],['mode','Mode',['scroll','once','rotate','static']],['speed','Speed (scroll / once)',['normal','slow','fast']],['interval','Seconds per message (rotate)'],['pos','Position',['bottom','top']]]},
- {g:'Full Screens', id:'FS - Countdown', kind:'fs', hint:'Use EITHER minutes from now OR a clock time (24h, e.g. 10:55). When it reaches zero it shows the "done" text.', f:[['min','Minutes from now'],['at','…or start time (HH:MM)'],['kicker','Top line'],['service','Service name'],['detail','Detail line'],['done','Text at zero'],['bg','Background','bg'],['music','Music link (blank = no music)',['play','play + fade out at zero','fade out']],['song','Song (blank = whole playlist)']]},
- {g:'Full Screens', id:'FS - Welcome', kind:'fs', f:[['kicker','Small line'],['headline','Headline'],['line','Line'],['detail','Detail'],['left','Footer left'],['right','Footer right'],['bg','Background','bg'],['music','Music link (blank = no music)',['play','fade out']],['song','Song (blank = whole playlist)']]},
+ {g:'Full Screens', id:'FS - Countdown', kind:'fs', hint:'Use EITHER minutes from now OR a clock time (24h, e.g. 10:55). When it reaches zero it shows the "done" text. Music: pick the whole playlist, some songs or one song; it starts when the countdown is on PROGRAM, fades out at zero and stops when the countdown leaves PROGRAM.', f:[['min','Minutes from now'],['at','…or start time (HH:MM)'],['kicker','Top line'],['service','Service name'],['detail','Detail line'],['done','Text at zero'],['donekicker','Top line at zero'],['left','Footer left'],['right','Footer right'],['bg','Background','bg'],['music','Music (blank = none)',['whole playlist','chosen songs','one song','fade out']],['song','Songs','songs']]},
+ {g:'Full Screens', id:'FS - Welcome', kind:'fs', f:[['kicker','Small line'],['headline','Headline'],['line','Line'],['detail','Detail'],['left','Footer left'],['right','Footer right'],['bg','Background','bg'],['music','Music (blank = none)',['whole playlist','chosen songs','one song','fade out']],['song','Songs','songs']]},
  {g:'Full Screens', id:'FS - Bible Verse', kind:'fs', f:[['ref','Reference'],['text','Verse text','ta'],['version','Version'],['bg','Background','bg']]},
  {g:'Full Screens', id:'FS - Sermon', kind:'fs', f:[['kicker','Small line'],['sermon','Sermon title'],['speaker','Speaker'],['text','Scripture'],['bg','Background','bg']]},
- {g:'Full Screens', id:'FS - Offering', kind:'fs', hint:'Church bank details and the online-giving QR code are already filled in. To use a different QR code, put the image in ChurchGraphics\\images and type its file name in "QR code image" (or a full path like C:\\Pictures\\qr.png). Type - to hide the QR card.', f:[['headline','Headline'],['quote','Quote'],['qref','Quote reference'],['acct','Account name'],['bsb','BSB'],['accno','Account number'],['ref','Reference'],['qr','QR code image (file in images folder)'],['qrtext','Text under QR code'],['qrsub','Small line under QR code'],['bg','Background','bg']]},
+ {g:'Full Screens', id:'FS - Offering', kind:'fs', hint:'Church bank details and the online-giving QR code are already filled in. To use a different QR code, put the image in ChurchGraphics\\images and type its file name in "QR code image" (or a full path like C:\\Pictures\\qr.png). Type - to hide the QR card.', f:[['kicker','Small line'],['headline','Headline'],['quote','Quote'],['qref','Quote reference'],['acct','Account name'],['bsb','BSB'],['accno','Account number'],['ref','Reference'],['lacct','Label: Account Name'],['lbsb','Label: BSB'],['laccno','Label: Account No.'],['lref','Label: Reference'],['qr','QR code image (file in images folder)'],['qrtext','Text under QR code'],['qrsub','Small line under QR code'],['bg','Background','bg']]},
  {g:'Full Screens', id:'FS - Prayer', kind:'fs', f:[['kicker','Small line'],['headline','Headline'],['line','Verse / line','ta'],['bg','Background','bg']]},
  {g:'Full Screens', id:'FS - Announcement', kind:'fs', f:[['kicker','Small line'],['headline','Headline'],['body','Body','ta'],['date','Date'],['place','Place'],['bg','Background','bg']]},
- {g:'Full Screens', id:'FS - Be Right Back', kind:'fs', f:[['kicker','Small line'],['headline','Headline'],['line','Line'],['bg','Background','bg'],['music','Music link (blank = no music)',['play','fade out']],['song','Song (blank = whole playlist)']]},
- {g:'Full Screens', id:'FS - Thank You', kind:'fs', f:[['kicker','Small line'],['headline','Headline'],['line','Line'],['detail','Detail'],['bg','Background','bg'],['music','Music link (blank = no music)',['play','fade out']],['song','Song (blank = whole playlist)']]},
- {g:'Full Screens', id:'FS - After Stream', kind:'fs', inp:'FS - Extra', hint:'End-of-stream screen with the church logo, the next service and where to follow.', f:[['kicker','Small line'],['headline','Headline'],['line','Line'],['nextlabel','Next label'],['next','Next service'],['when','When'],['follow','Follow text'],['handle','Channels'],['end','Bottom line'],['bg','Background','bg'],['music','Music link (blank = no music)',['play','fade out']],['song','Song (blank = whole playlist)']]},
+ {g:'Full Screens', id:'FS - Be Right Back', kind:'fs', f:[['kicker','Small line'],['headline','Headline'],['line','Line'],['bg','Background','bg'],['music','Music (blank = none)',['whole playlist','chosen songs','one song','fade out']],['song','Songs','songs']]},
+ {g:'Full Screens', id:'FS - Thank You', kind:'fs', f:[['kicker','Small line'],['headline','Headline'],['line','Line'],['detail','Detail'],['left','Footer left'],['right','Footer right'],['bg','Background','bg'],['music','Music (blank = none)',['whole playlist','chosen songs','one song','fade out']],['song','Songs','songs']]},
+ {g:'Full Screens', id:'FS - After Stream', kind:'fs', inp:'FS - Extra', hint:'End-of-stream screen with the church logo, the next service and where to follow.', f:[['kicker','Small line'],['headline','Headline'],['line','Line'],['nextlabel','Next label'],['next','Next service'],['when','When'],['follow','Follow text'],['handle','Channels'],['end','Bottom line'],['bg','Background','bg'],['music','Music (blank = none)',['whole playlist','chosen songs','one song','fade out']],['song','Songs','songs']]},
  {g:'Full Screens', id:'FS - Image', kind:'fs', hint:'Any picture full screen: a poster, flyer or photo. Press Choose&hellip; to pick a picture from this computer (or use the &#128444; Images page). Fit: contain shows the whole picture on the background, cover fills the screen.', f:[['img','Picture (images folder)'],['fit','Fit',['contain','cover']],['caption','Caption (optional)'],['bg','Background','bg']]},
- {g:'Hymns (LyricDisplay)', id:'LT - Hymn Lyrics', kind:'lt', ch:3, inp:'LT - Hymn Lyrics', hint:'Follows LyricDisplay automatically (number, title, verse, English + Twi). Just pick the hymn and lines in LyricDisplay.', f:[['book','Book line (blank = automatic)']]},
- {g:'Hymns (LyricDisplay)', id:'FS - Hymn Lyrics', kind:'fs', inp:'FS - Hymn Lyrics', hint:'Full-screen hymn on the music background. Follows LyricDisplay automatically.', f:[['book','Book line (blank = automatic)']]},
+ {g:'Hymns (LyricDisplay)', id:'LT - Hymn Lyrics', kind:'lt', ch:3, inp:'LT - Hymn Lyrics', hint:'Follows LyricDisplay automatically (number, title, verse, English + Twi). Just pick the hymn and lines in LyricDisplay.', f:[['book','Book line (blank = automatic)'],['kind','Hymn / Song label (blank = automatic)']]},
+ {g:'Hymns (LyricDisplay)', id:'FS - Hymn Lyrics', kind:'fs', inp:'FS - Hymn Lyrics', hint:'Full-screen hymn on the music background. Follows LyricDisplay automatically.', f:[['book','Book line (blank = automatic)'],['kind','Hymn / Song label (blank = automatic)'],['left','Footer left'],['right','Footer right']]},
  {g:'Logo', id:'LOGO - Bug', kind:'bug', ch:4, keep:true, hint:'Corner logo with a 3D spin every N seconds. Put on Overlay 4 for the whole stream.', f:[['tag','Tag under logo (blank = none)'],['spin','Spin every (seconds, 0 = off)'],['pos','Position (tr, tl, br, bl)'],['opacity','Opacity (0.3 – 1)']]},
- {g:'Logo', id:'LOGO - Reveal', kind:'fs', hint:'Animated logo build. Transparent by default; choose a background for a full-screen opener.', f:[['loop','Replay every (seconds, blank = once)'],['bg','Background (optional)','bg']]},
+ {g:'Logo', id:'LOGO - Reveal', kind:'fs', hint:'Animated logo build. Transparent by default; choose a background for a full-screen opener.', f:[['org','Name'],['event','Event line'],['tagline','Theme line'],['loop','Replay every (seconds, blank = once)'],['bg','Background (optional)','bg']]},
  {g:'Logo', id:'LOGO - Spin Loop', kind:'fs', hint:'Holding screen with the logo turning in 3D.', f:[['line1','Line 1'],['line2','Line 2'],['bg','Background','bg']]},
  {g:'Layouts', id:'FRAME - Highlights', kind:'layout', hint:'Frame for an edited highlights video: use the 🌟 Highlights page to choose the video and landscape / portrait. Windows: landscape x256 y120 1408×792, portrait x1240 y72 527×936.', f:[['kicker','Badge'],['title','Title (- hides the lower third)'],['desc','Description','ta'],['date','Date line'],['foot','Bottom line'],['bg','Background','bg']]},
 {g:'Layouts', id:'FRAME - Side by Side', kind:'layout', hint:'Top layer over two cameras. Window rectangles: Left x64 y262 880×495, Right x976 y262 880×495.', f:[['title','Title (top right)'],['left','Left label'],['right','Right label'],['bg','Background','bg']]},
- {g:'Layouts', id:'FRAME - Preacher + Presentation', kind:'layout', hint:'Top layer. Slides x64 y200 1200×675. Preacher x1296 y200 560×315.', f:[['label','Label'],['speaker','Speaker'],['sermon','Sermon title'],['note','Bottom note'],['bg','Background','bg']]},
+ {g:'Layouts', id:'FRAME - Preacher + Presentation', kind:'layout', hint:'Top layer. Slides x64 y200 1200×675. Preacher x1296 y200 560×315.', f:[['label','Label'],['speaker','Speaker'],['msglabel','Sermon label'],['sermon','Sermon title'],['note','Bottom note'],['bg','Background','bg']]},
  {g:'Layouts', id:'FRAME - Lyrics Band', kind:'lt', ch:2, hint:'Dark band at the bottom of the camera shot with the live lyrics from LyricDisplay inside it (number, title, verse, English + Twi). Shows on Overlay 2 over whatever camera is on air; for a fixed camera use the Lyrics Band layout on the 🖼 Layouts page.', f:[['lyrics','Lyrics in the band',['on','off']]]},
  {g:'Bible (BibleShow)', id:'BIBLESHOW - NDI', kind:'ndi', ch:2, hint:'Full-screen Bible from BibleShow (over NDI). In BibleShow pick a full-screen theme such as <b>SDA-ScriptureNavy</b> or <b>SDA-WorshipWarm</b>, choose the verse and press Show, then use these buttons.', f:[]},
  {g:'Bible (BibleShow)', id:'BIBLESHOW - Lower Third', kind:'ndi', ch:2, inp:'BIBLESHOW - NDI', hint:'Bible verse as a lower third over the camera. In BibleShow pick the theme <b>SDA-LowerThird-Transparent</b> (band at the bottom, the rest see-through), choose the verse and press Show, then press LOWER THIRD ON. Switch BibleShow back to a full-screen theme for the full-screen Bible.', f:[]},
@@ -109,6 +109,9 @@ const G = [
   G.push({g:'Motion Backgrounds', id:'MOTION - ' + n, kind:'fs', hint:'Moving background with drifting light. Good behind lyrics, BibleShow (as NDI) and holding screens.', f:[]}));
 // every graphic that shows the church logo gets a "Logo image" box
 const NO_LOGO = ['LT - Hymn', 'LT - Bible Verse', 'FRAME - Lyrics Band', 'LT - Speaker Photo', 'LT - Up Next', 'LT - Hymn Lyrics', 'FS - Hymn Lyrics', 'FS - After Stream'];
+// graphics with the top-left brand bar (church name + line) get boxes to change it
+const BRANDBAR = ['FRAME - Highlights', 'FRAME - Preacher + Presentation', 'FRAME - Side by Side', 'FS - Announcement', 'FS - Be Right Back', 'FS - Countdown', 'FS - Bible Verse', 'FS - Image', 'FS - Offering', 'FS - Thank You', 'FS - Prayer', 'FS - Welcome', 'FS - Sermon'];
+G.forEach(g => { if (BRANDBAR.includes(g.id)) g.f.push(['org', 'Top-left name'], ['event', 'Top-left line']); });
 G.forEach(g => { if (/^(LT|FS|LOGO|FRAME) - /.test(g.id) && !NO_LOGO.includes(g.id)) g.f.push(['logo', 'Logo image (file in images folder)']); });
 const BGS = ['','Worship Warm','Worship Ember','Sabbath Dawn','Scripture Navy','Prayer Navy','Lyrics Dark','Offering Gold','Clean Charcoal'];
 
@@ -243,6 +246,30 @@ function render(g) {
     vals = { ...ps[i].v }; store.set('vals:' + g.id, vals); render(g);
   });
   preview();
+  showDefaults(g);
+}
+// empty boxes show the graphic's own default text (read from its page) so you can see what you are overwriting
+const DEFS = {};
+async function showDefaults(g) {
+  if (!SERVED) return;
+  if (!DEFS[g.id]) try {
+    const src = await fetch(new URL(encodeURIComponent(g.id) + '.html', PV), { cache: 'no-store' }).then(r => r.ok ? r.text() : '');
+    const d = {};
+    const b = src.match(/BRAND\.bind\((\{[\s\S]*?\})\)\s*;/);
+    if (b) try { Object.assign(d, JSON.parse(b[1])); } catch (e) { try { Object.assign(d, Function('return (' + b[1] + ')')()); } catch (e2) {} }
+    for (const m of src.matchAll(/BRAND\.q\('([\w]+)',\s*'((?:[^'\\]|\\.)*)'\)/g)) if (!(m[1] in d) && m[2]) d[m[1]] = m[2];
+    const nm = src.match(/class="brandbar[\s\S]*?<div class="nm"><b>([^<]*)<\/b>([^<]*)<\/div>/);
+    if (nm) { d.org = nm[1]; d.event = nm[2].replace(/&middot;/g, '·').trim(); }
+    const bg = src.match(/BRAND\.setBg\("([^"]*)"\)/); if (bg) d.bg = bg[1];
+    DEFS[g.id] = d;
+  } catch (e) { DEFS[g.id] = {}; }
+  if (cur !== g) return;
+  const d = DEFS[g.id];
+  $('#form').querySelectorAll('[data-k]').forEach(el => {
+    const v = d[el.dataset.k]; if (v == null || v === '') return;
+    if (el.tagName === 'SELECT') { const o = el.querySelector('option[value=""]'); if (o) o.textContent = '(default: ' + v + ')'; }
+    else el.placeholder = String(v).replace(/\n/g, ' / ');
+  });
 }
 let pvT;
 function preview() { clearTimeout(pvT); pvT = setTimeout(() => {

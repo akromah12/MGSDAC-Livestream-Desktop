@@ -45,10 +45,11 @@
 (function () {
   const $ = id => document.getElementById(id);
   let shown = false, song = null, lastText = null;
+  if (BRAND.has('kind')) document.getElementById('hl').textContent = BRAND.q('kind');
   const fitText = bi => { BRAND.fit($('text'), bi ? 40 : 44, 24); if (bi) BRAND.fit($('tr'), 34, 22); };
   function setMeta(x) {
     $('num').textContent = x.number || '';
-    $('hl').textContent = x.number ? (parseInt(x.number, 10) > 695 ? 'Song' : 'Hymn') : 'Hymn';
+    $('hl').textContent = BRAND.q('kind', x.number ? (parseInt(x.number, 10) > 695 ? 'Song' : 'Hymn') : 'Hymn');
     $('num').style.fontSize = (x.number || '').length > 3 ? '46px' : '62px';
     $('title').textContent = x.title2 ? x.title + '  \u00B7  ' + x.title2 : (x.title || '');
     document.body.classList.toggle('bi', !!x.bilingual);

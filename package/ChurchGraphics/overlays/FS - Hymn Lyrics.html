@@ -41,19 +41,21 @@
   <div class="foot anim" style="--d:.85s"><div class="book" id="book"></div><div class="sec empty" id="sec"></div></div>
 </div>
 <div class="words anim" id="words" style="--ain:fadeIn;--d:.7s;--dur:.6s"><div class="text" id="text"></div><div class="div"></div><div class="tr empty" id="tr"></div></div>
-<div class="brand"><img src="../logo/logo-mark-white.png" alt="">Melbourne-Ghana SDA</div>
-<div class="tagr">Hymns &middot; Worship</div>
+<div class="brand"><img src="../logo/logo-mark-white.png" alt=""><span data-f="left"></span></div>
+<div class="tagr" data-f="right"></div>
 <script src="shared/brand.js"></script>
 <script src="shared/hymn-feed.js"></script>
 <script>
 (function () {
   const $ = id => document.getElementById(id);
+  BRAND.bind({ left: 'Melbourne-Ghana SDA', right: 'Hymns · Worship' });
   BRAND.setBg('Lyrics Dark');
   BRAND.particles(document.querySelector('canvas.particles'), { count: 24, alpha: .25, rise: .16, size: [2, 12] });
   let song = null, lastText = null;
+  if (BRAND.has('kind')) document.getElementById('kind').textContent = BRAND.q('kind');
   const fitText = bi => { BRAND.fit($('text'), bi ? 58 : 70, 30); if (bi) BRAND.fit($('tr'), 48, 26); };
   function setMeta(x) {
-    $('kind').textContent = parseInt(x.number || '0', 10) > 695 ? 'Song' : 'Hymn';
+    $('kind').textContent = BRAND.q('kind', parseInt(x.number || '0', 10) > 695 ? 'Song' : 'Hymn');
     $('num').textContent = x.number || ''; $('num').style.display = x.number ? '' : 'none';
     $('title').textContent = x.title || '';
     $('title2').textContent = x.title2 || ''; $('title2').classList.toggle('empty', !x.title2);

@@ -22,11 +22,12 @@
     <div class="sweep"></div>
   </div>
   <div class="nm anim" style="--ain:unfold;--d:1.9s;--dur:1s;--aout:fold;--odur:.4s">
-    <span class="anim" style="--d:2.4s">Melbourne-Ghana</span><span class="anim" style="--d:2.55s">Seventh-day Adventist</span><span class="anim" style="--d:2.7s">Fellowship</span>
+    <span class="anim" style="--d:2.4s" data-f="org"></span><span class="anim" style="--d:2.55s" data-f="event"></span><span class="anim" style="--d:2.7s" data-f="tagline"></span>
   </div>
 </div>
 <script src="shared/brand.js"></script>
 <script>// loop=SECONDS replays the reveal every N seconds; bg=NAME puts a background behind it
+BRAND.bind({ org: 'Melbourne-Ghana', event: 'Seventh-day Adventist', tagline: 'Fellowship' });
 if (BRAND.has('bg')) { document.body.style.background = 'url("../backgrounds/BG - '+BRAND.q('bg')+'.png") center/cover'; }
 BRAND.start();
 const lp = parseFloat(BRAND.q('loop','0'));

@@ -35,10 +35,10 @@
   <div class="vq anim" style="--d:1.1s"><span data-f="quote"></span> <em data-f="qref"></em></div>
   <div class="giverow">
     <div class="give anim" style="--d:1.35s">
-      <div class="gcol wide"><div class="gl">Account Name</div><div class="gv" data-f="acct"></div></div>
-      <div class="gcol l"><div class="gl">BSB</div><div class="gv" data-f="bsb"></div></div>
-      <div class="gcol"><div class="gl">Account No.</div><div class="gv" data-f="accno"></div></div>
-      <div class="gcol wide" style="border-top:1px solid rgba(244,237,228,.14)"><div class="gl">Reference</div><div class="gv" data-f="ref"></div></div>
+      <div class="gcol wide"><div class="gl" data-f="lacct"></div><div class="gv" data-f="acct"></div></div>
+      <div class="gcol l"><div class="gl" data-f="lbsb"></div><div class="gv" data-f="bsb"></div></div>
+      <div class="gcol"><div class="gl" data-f="laccno"></div><div class="gv" data-f="accno"></div></div>
+      <div class="gcol wide" style="border-top:1px solid rgba(244,237,228,.14)"><div class="gl" data-f="lref"></div><div class="gv" data-f="ref"></div></div>
     </div>
     <div class="qrcard anim" id="qrcard" style="--d:1.55s">
       <div class="qrbox"><img data-img="qr" id="qrimg" src="../images/qr-giving.png" alt=""></div>
@@ -49,5 +49,5 @@
 </div>
 </div>
 <script src="shared/brand.js"></script>
-<script>BRAND.bind({"kicker": "Returning to God", "headline": "Tithes & Offerings", "quote": "\u201cGod loveth a cheerful giver.\u201d", "qref": "2 Corinthians 9:7", "acct": "Melbourne Ghana S.D.A Group", "bsb": "083-310", "accno": "75-910-7065", "ref": "Tithe / Offering", "qrtext": "Scan to give", "qrsub": "Online giving"});if(BRAND.q('qr','')==='-')document.getElementById('qrcard').classList.add('empty');BRAND.setBg("Offering Gold");BRAND.particles(document.querySelector(".particles"),{colors:['255,225,160','252,163,17','244,237,228'],count:40});BRAND.start();</script>
+<script>BRAND.bind({"lacct": "Account Name", "lbsb": "BSB", "laccno": "Account No.", "lref": "Reference", "kicker": "Returning to God", "headline": "Tithes & Offerings", "quote": "\u201cGod loveth a cheerful giver.\u201d", "qref": "2 Corinthians 9:7", "acct": "Melbourne Ghana S.D.A Group", "bsb": "083-310", "accno": "75-910-7065", "ref": "Tithe / Offering", "qrtext": "Scan to give", "qrsub": "Online giving"});if(BRAND.q('qr','')==='-')document.getElementById('qrcard').classList.add('empty');BRAND.setBg("Offering Gold");BRAND.particles(document.querySelector(".particles"),{colors:['255,225,160','252,163,17','244,237,228'],count:40});BRAND.start();</script>
 </body></html>

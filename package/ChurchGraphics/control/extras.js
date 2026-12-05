@@ -147,7 +147,7 @@
     const g = byId(it.g); if (!g) return;
     cur = g; vals = it.v;
     if (act === 'hide') { if (g.kind === 'lt' || g.kind === 'bug') await hide(g); else if (g.kind === 'ndi') await api('OverlayInput' + g.ch + 'Out', { Input: inputName(g) }); if (onAir === it.id) onAir = null; drawRows(); return; }
-    if (act === 'prev') { if (g.kind === 'ndi') await api('PreviewInput', { Input: inputName(g) }); else { const inp = await target(g); await api('BrowserNavigate', { Input: inp, Value: urlFor(g) }); await wait(400); await api('PreviewInput', { Input: inp }); } log('✔ ' + short(g.id) + ' in PREVIEW'); return; }
+    if (act === 'prev') { if (g.kind === 'ndi') await api('PreviewInput', { Input: inputName(g) }); else { const inp = await target(g); if (g.kind === 'fs' && g.f.some(f => f[0] === 'music')) musArm(g, Object.assign({}, it.v), inp); await api('BrowserNavigate', { Input: inp, Value: urlFor(g) }); await wait(400); await api('PreviewInput', { Input: inp }); } log('✔ ' + short(g.id) + ' in PREVIEW'); return; }
     if (g.kind === 'lt' || g.kind === 'bug') await show(g);
     else if (g.kind === 'fs') await (act === 'sting' ? take(g) : fade(g));
     else if (g.kind === 'ndi') { if (g.id === 'BIBLESHOW - Lower Third') await api('OverlayInput' + g.ch + 'In', { Input: inputName(g) }); else await api(act === 'sting' ? 'Stinger1' : 'Fade', { Input: inputName(g), Duration: 1000 }); }
@@ -262,6 +262,7 @@
     $('#edG').onchange = e => { it.g = e.target.value; saveRD(); drawRows(); edit(); };
     $('#edN').oninput = e => { it.note = e.target.value; saveRD(); drawRows(); };
     ed.querySelectorAll('[data-k]').forEach(el => el.addEventListener('input', () => { it.v[el.dataset.k] = el.value; saveRD(); drawRowsSoon(); cur = g; vals = it.v; preview(); }));
+    markOld(ed, it.v); songWidget(ed);
     if (g) { cur = g; vals = it.v; preview(); }
   }
   let drT; const drawRowsSoon = () => { clearTimeout(drT); drT = setTimeout(() => { const a = document.activeElement; if (!a || !a.closest('#ed')) drawRows(); else { const li = document.querySelector(`#rows li[data-id="${selId}"] .s span`); const it = curList().items.find(x => x.id === selId); if (li && it) li.textContent = sum(it); } }, 300); };
@@ -617,26 +618,141 @@
   // vMix does not wrap a List around, so the panel does: last song -> first, first song -> last
   async function musNext() { const m = await ensureMusic(); if (!m) return; const n = (m.items || []).length; if (n && (m.sel || 1) >= n) await api('SelectIndex', { Input: m.key, Value: 1 }); else await api('NextItem', { Input: m.key }); await api('AudioOn', { Input: m.key }); await api('Play', { Input: m.key }); }
   async function musPrev() { await fetchVX().catch(() => {}); const m = musInput(); if (!m) return; const n = (m.items || []).length; if (n && (m.sel || 1) <= 1) await api('SelectIndex', { Input: m.key, Value: n }); else await api('PreviousItem', { Input: m.key }); await api('Play', { Input: m.key }); }
-  // countdown and holding screens can drive the music: field "music" on those graphics
-  function musHook(g, v) {
-    const a = (v && v.music) || ''; if (!a) return;
-    if (a === 'fade out') { musFadeOut(3000); return; }
-    if (v.song) musPlaySong(v.song); else musPlay(true);
+  /* ---------- music linked to a screen (Countdown, Welcome, Be Right Back, Thank You, After Stream) ----------
+     "Music": whole playlist / chosen songs / one song / fade out. The music starts when that screen is on PROGRAM
+     (however it got there: this panel, the rundown or vMix / OBS itself), the countdown fades it out at zero, and it
+     fades out and stops when the screen leaves PROGRAM. Chosen songs (and one song) repeat until then. */
+  const musMode = v => { const a = (v && v.music) || ''; if (a === 'play' || a === 'play + fade out at zero') return !v.song ? 'whole playlist' : /\|/.test(v.song) ? 'chosen songs' : 'one song'; return a; };
+  const songsOf = v => String((v && v.song) || '').split('|').map(x => x.trim()).filter(Boolean);
+  let link = null, linkT = null, linkNext = null;
+  const sameSong = (path, name) => { const n = String(name).toLowerCase(); return fileName(path).toLowerCase() === n || songName(path).toLowerCase() === n; };
+  function cdEnd(v) {
+    let end; const at = String(v.at || '').match(/^(\d{1,2}):(\d{2})$/);
+    if (at) { end = new Date(); end.setHours(+at[1], +at[2], 0, 0); if (end - Date.now() < -60000) end.setDate(end.getDate() + 1); }
+    else end = new Date(Date.now() + (parseFloat(v.min || '10') || 10) * 60000);
+    return +end;
+  }
+  function musArm(g, v, inp) {
+    const mode = musMode(v);
+    if (!mode) { if (link && !link.started && link.inp === inp) link = null; return; }   // another screen took this input
+    if (link && link.started && link.inp !== inp && mode !== 'fade out') link.handover = true;   // the new screen's music takes over
+    link = { g, inp, mode, songs: songsOf(v), end: g.id === 'FS - Countdown' ? cdEnd(v) : 0, started: false, qi: 0 };
     clearTimeout(musEndT); musEndT = null;
-    if (a === 'play + fade out at zero' && g.id === 'FS - Countdown') {
-      let end; const at = String(v.at || '').match(/^(\d{1,2}):(\d{2})$/);
-      if (at) { end = new Date(); end.setHours(+at[1], +at[2], 0, 0); if (end < new Date()) end.setDate(end.getDate() + 1); }
-      else end = new Date(Date.now() + (parseFloat(v.min || '10') || 10) * 60000);
-      const left = end - Date.now() - 3000;
-      if (left > 0 && left < 24 * 3600000) { musEndT = setTimeout(() => musFadeOut(3000), left); log('✔ Music playing; it fades out at ' + end.toLocaleTimeString()); }
+    log('♪ Music linked to ' + short(g.id) + ': ' + (mode === 'fade out' ? 'fades out' : 'starts') + ' when it is on PROGRAM');
+    clearInterval(linkT); linkT = setInterval(linkTick, 1000); linkTick();
+  }
+  window.musArm = musArm;
+  async function queueFiles() {
+    await fetchVX().catch(() => {}); const m = musInput(); const items = (m && m.items) || [];
+    await musLib(); const out = [];
+    for (const n of link.songs) {
+      const p = items.find(x => sameSong(x, n)) || ((musFiles.find(f => sameSong(f.path || f.name, n)) || {}).path);
+      if (p) out.push(p); else UI.toast('Song "' + n + '" is not in the playlist or music folder', 'info');
     }
+    return out;
+  }
+  async function playAt(path) {
+    const m = await musAdd(path); if (!m) return;
+    const idx = (m.items || []).findIndex(p => p.toLowerCase() === path.toLowerCase()) + 1 || 1;
+    await rawApi('AudioOn', { Input: m.key });
+    if ((m.sel || 1) === idx) await rawApi('Restart', { Input: m.key });   // same song again: back to its start
+    else await rawApi('SelectIndex', { Input: m.key, Value: idx });
+    await rawApi('Play', { Input: m.key });
+  }
+  async function linkStart(L) {
+    if (L.mode === 'whole playlist') { await musPlay(true); return; }
+    L.queue = await queueFiles(); if (link !== L) return;
+    if (!L.queue.length) { await musPlay(true); L.queue = null; return; }
+    const m = musInput(); if (m) await rawApi('AutoPlayNextOff', { Input: m.key });
+    const first = L.queue[0];
+    const mm = await musAdd(first); if (!mm || link !== L) return;
+    await rawApi('SetVolume', { Input: mm.key, Value: 0 });
+    await playAt(first);
+    await rawApi('SetVolumeFade', { Input: mm.key, Value: musVol + ',2000' });
+    log('♪ Playing ' + L.queue.map(songName).join(', '));
+  }
+  async function linkAdvance(L) {
+    if (link !== L || !L.queue || L.done) return;
+    L.qi = (L.qi + 1) % L.queue.length; L.last = null;
+    await playAt(L.queue[L.qi]);
+  }
+  async function linkStop(L, why) {
+    L.done = true; clearTimeout(linkNext);
+    if (link === L) { link = null; clearInterval(linkT); linkT = null; }
+    await musFadeOut(3000);
+    const m = musInput(); if (m && L.queue) setTimeout(() => rawApi(musAuto ? 'AutoPlayNextOn' : 'AutoPlayNextOff', { Input: m.key }), 3300);
+    log('♪ Music fading out (' + why + ')');
+  }
+  async function linkTick() {
+    const L = link; if (!L || L.busy) return; L.busy = true;
+    try {
+      await fetchVX();
+      const v = VX.find(x => x.title === L.inp || x.short === L.inp || x.key === L.inp);
+      const on = !!v && v.num === VX.active;
+      if (L.mode === 'fade out') { if (on) { link = null; clearInterval(linkT); linkT = null; await musFadeOut(3000); log('♪ Music fading out (' + short(L.g.id) + ' on PROGRAM)'); } return; }
+      if (L.end && Date.now() >= L.end - 3000) { if (L.started) await linkStop(L, 'countdown reached zero'); else { link = null; clearInterval(linkT); linkT = null; } return; }
+      if (on && !L.started) { L.started = true; await linkStart(L); return; }
+      if (!on && L.started) { await linkStop(L, short(L.g.id) + ' left PROGRAM'); return; }
+      // chosen songs / one song: play the next one (round and round) when a song ends
+      const m = musInput();
+      if (L.started && L.queue && m) {
+        if (m.state === 'Running' && m.dur > 0) {
+          L.last = { pos: m.pos, dur: m.dur };
+          const left = m.dur - m.pos;
+          if (left <= 1300 && !L.sched) { L.sched = true; clearTimeout(linkNext); linkNext = setTimeout(() => { L.sched = false; linkAdvance(L); }, Math.max(0, left - 100)); }
+        } else if (m.state !== 'Running' && L.last && L.last.pos >= L.last.dur - (window.PANEL_ENGINE === 'obs' ? 6000 : 2500) && !L.sched) await linkAdvance(L);   // OBS reports the position a few seconds late
+      }
+    } catch (e) {} finally { L.busy = false; }
   }
   for (const name of ['show', 'fade', 'take']) {
     const orig = window[name]; if (typeof orig !== 'function') continue;
-    window[name] = async function (g) { const v = Object.assign({}, vals); const r = await orig.apply(this, arguments); try { if (g && g.f && g.f.some(f => f[0] === 'music')) musHook(g, v); } catch (e) {} return r; };
+    window[name] = async function (g) {
+      const v = Object.assign({}, vals); const r = await orig.apply(this, arguments);
+      try {
+        if (g && g.kind === 'fs') {
+          const inp = customInput(g) || fsSlot[g.id] || g.inp || g.id;
+          if (g.f && g.f.some(f => f[0] === 'music')) musArm(g, v, inp);
+          else if (link && !link.started && link.inp === inp) link = null;
+        }
+      } catch (e) {}
+      return r;
+    };
   }
   // pages: show / fade / take are function declarations, so re-bind the global names the panel calls
   try { show = window.show; fade = window.fade; take = window.take; } catch (e) {}
+
+  // the "Songs" box: a song list for "one song", tick boxes for "chosen songs" (playlist songs first, then the music folder)
+  async function songWidget(root) {
+    const inp = root.querySelector('[data-k="song"]'), sel = root.querySelector('select[data-k="music"]'); if (!inp || !sel) return;
+    const lbl = inp.previousElementSibling && inp.previousElementSibling.tagName === 'LABEL' ? inp.previousElementSibling : null;
+    const set = (el, val) => { el.value = val; el.dispatchEvent(new Event('input', { bubbles: true })); };
+    const cur0 = { music: sel.dataset.old || '', song: inp.value };
+    const mode0 = musMode(cur0); if (mode0 && sel.value !== mode0) set(sel, mode0);
+    inp.style.display = 'none';
+    let box = root.querySelector('.songbox'); if (!box) { box = document.createElement('div'); box.className = 'songbox'; inp.after(box); }
+    let names = [];
+    try { await fetchVX(); } catch (e) {}
+    const m = musInput(); names = ((m && m.items) || []).map(p => songName(p));
+    const inList = names.length;
+    for (const f of await musLib()) { const n = songName(f.name); if (!names.some(x => x.toLowerCase() === n.toLowerCase())) names.push(n); }
+    const draw = () => {
+      const mode = sel.value, picked = songsOf({ song: inp.value });
+      if (lbl) lbl.style.display = /songs?$/.test(mode) ? '' : 'none';
+      if (mode === 'one song') {
+        box.innerHTML = `<select class="songone"><option value="">(choose a song)</option>${names.map((n, i) => `<option value="${esc(n)}" ${picked[0] && picked[0].toLowerCase() === n.toLowerCase() ? 'selected' : ''}>${esc(n)}${i >= inList ? ' (music folder)' : ''}</option>`).join('')}</select>`;
+        box.querySelector('select').onchange = e => set(inp, e.target.value);
+        if (picked.length > 1) set(inp, picked[0]);
+      } else if (mode === 'chosen songs') {
+        box.innerHTML = names.length ? `<div class="songpick" style="max-height:180px;overflow:auto;border:1px solid var(--line,#333);border-radius:6px;padding:6px 8px">${names.map((n, i) => `<label style="display:flex;gap:8px;align-items:center;margin:3px 0;font-weight:400;text-transform:none;letter-spacing:0"><input type="checkbox" value="${esc(n)}" ${picked.some(p => p.toLowerCase() === n.toLowerCase()) ? 'checked' : ''} style="width:auto">${esc(n)}${i >= inList ? ' <i style="color:var(--mut)">(music folder)</i>' : ''}</label>`).join('')}</div><p class="hint" style="margin:4px 0 0">They play in this order, round and round, until the screen leaves PROGRAM.</p>` : '<p class="hint">No songs yet: add music on the 🎵 Music page.</p>';
+        box.querySelectorAll('input[type=checkbox]').forEach(c => c.onchange = () => set(inp, [...box.querySelectorAll('input:checked')].map(x => x.value).join(' | ')));
+      } else box.innerHTML = '';
+    };
+    const none = sel.querySelector('option[value=""]'); if (none) none.textContent = '(no music)';
+    sel.addEventListener('change', draw); sel.addEventListener('input', draw); draw();
+  }
+  window.songWidget = songWidget;
+  // older saves used "play" / "play + fade out at zero": the box shows them as the matching new choice
+  function markOld(root, v) { const el = root && root.querySelector('select[data-k="music"]'); if (el) el.dataset.old = (v && v.music) || ''; }
 
   async function music() {
     $('#form').innerHTML = `<div class="card"><h2>Music</h2>
@@ -1101,27 +1217,11 @@
     pv();
   }
 
-  // countdown / holding screens: optional song for the music link (suggestions from the music folder)
+  // music link boxes on the graphic's page
   const rawRender = render;
-  render = function (g) {
-    rawRender(g);
-    const el = document.querySelector('#form [data-k="song"]'); if (!el) return;
-    el.setAttribute('list', 'songList');
-    musLib().then(fs => { let dl = document.getElementById('songList'); if (!dl) { dl = document.createElement('datalist'); dl.id = 'songList'; document.body.appendChild(dl); } dl.innerHTML = (fs || []).map(f => `<option value="${esc(f.name)}">`).join(''); });
-  };
+  render = function (g) { rawRender(g); const f = document.getElementById('form'); markOld(f, vals); songWidget(f); };
   window.render = render;
 
-  // a chosen song for the music link (Countdown, After Stream, ...): play it with a fade in, else the whole playlist
-  async function musPlaySong(name) {
-    const fs = await musLib(), n = String(name).toLowerCase();
-    const f = fs.find(x => x.name.toLowerCase() === n) || fs.find(x => songName(x.name).toLowerCase() === n);
-    if (!f) { UI.toast('Song "' + name + '" is not in the music folder: playing the playlist', 'info'); return musPlay(true); }
-    const m = await musAdd(f.path); if (!m) return;
-    const idx = (m.items || []).findIndex(p => p.toLowerCase() === f.path.toLowerCase()) + 1;
-    await rawApi('AudioOn', { Input: m.key }); await rawApi('SetVolume', { Input: m.key, Value: 0 });
-    await rawApi('SelectIndex', { Input: m.key, Value: idx || 1 }); await rawApi('Play', { Input: m.key }); await rawApi('SetVolumeFade', { Input: m.key, Value: musVol + ',2000' });
-    log('✔ Playing ' + songName(f.name));
-  }
   /* ---------- start ---------- */
   loadFiles().then(() => { if (!fileOK && SERVED) { saveRD(); saveGU(); } });
   window.PANEL_EXTRAS = { get RD() { return RD; }, get GU() { return GU; }, rundown, guests, inputs };

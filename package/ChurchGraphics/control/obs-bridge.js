@@ -138,6 +138,8 @@
   window.obsReq = req; window.obsInval = sc => inval(sc);   // used by the camera multiview (monitors, its own scene)
 
   /* ---------- model: scenes as vMix inputs ---------- */
+  // camera sources: Windows DirectShow, Mac AVFoundation (old and new kinds, incl. "Capture Card Device"), NDI, DeckLink, Linux V4L2
+  const CAM_KIND = /^(dshow_input|av_capture_input(_v2)?|macos-avcapture(-fast)?|ndi_source|decklink-input|v4l2_input)$/;
   let M = null, dirty = true; const itemCache = {};
   const inval = sc => { dirty = true; if (sc) delete itemCache[sc]; else Object.keys(itemCache).forEach(k => delete itemCache[k]); };
   async function items(scene) { if (!itemCache[scene]) itemCache[scene] = (await req('GetSceneItemList', { sceneName: scene })).sceneItems || []; return itemCache[scene]; }
@@ -150,7 +152,11 @@
     const list = [];
     for (const s of scenes) {
       const its = await items(s.sceneName);
-      const main = its.filter(i => i.sourceName !== OV_SCENE && i.inputKind).sort((a, b) => a.sceneItemIndex - b.sceneItemIndex)[0] || null;
+      // the scene's picture: for a camera scene the top visible camera (what OBS shows, e.g. a camera added on top of
+      // an empty "CAM 1 [src]"), otherwise the first source as made by Set up OBS
+      const srcs = its.filter(i => i.sourceName !== OV_SCENE && i.inputKind);
+      const cam = srcs.filter(i => i.sceneItemEnabled && CAM_KIND.test(i.inputKind)).sort((a, b) => b.sceneItemIndex - a.sceneItemIndex)[0];
+      const main = cam || srcs.sort((a, b) => a.sceneItemIndex - b.sceneItemIndex)[0] || null;
       list.push({ name: s.sceneName, uuid: s.sceneUuid, main: main ? main.sourceName : null, kind: main ? main.inputKind : 'scene' });
     }
     list.forEach((x, i) => x.num = i + 1);
@@ -166,7 +172,7 @@
   function typeOf(x) {
     if (pptOf(x)) return 'PowerPoint';
     if (x.kind === 'ffmpeg_source') return (listOf(x) || x.name === 'MUSIC') ? 'VideoList' : 'Video';
-    return ({ browser_source: 'Browser', image_source: 'Image', color_source_v3: 'Colour', color_source: 'Colour', dshow_input: 'Capture', av_capture_input: 'Capture', av_capture_input_v2: 'Capture', ndi_source: 'NDI', window_capture: 'DesktopCapture', monitor_capture: 'DesktopCapture', game_capture: 'DesktopCapture', vlc_source: 'VideoList', wasapi_input_capture: 'Audio', text_gdiplus_v3: 'Title' })[x.kind] || 'Scene';
+    return ({ browser_source: 'Browser', image_source: 'Image', color_source_v3: 'Colour', color_source: 'Colour', dshow_input: 'Capture', av_capture_input: 'Capture', av_capture_input_v2: 'Capture', 'macos-avcapture': 'Capture', 'macos-avcapture-fast': 'Capture', 'decklink-input': 'Capture', v4l2_input: 'Capture', ndi_source: 'NDI', window_capture: 'DesktopCapture', monitor_capture: 'DesktopCapture', game_capture: 'DesktopCapture', vlc_source: 'VideoList', wasapi_input_capture: 'Audio', text_gdiplus_v3: 'Title' })[x.kind] || 'Scene';
   }
   const shortOf = x => pptOf(x) ? x.name : (listOf(x) || x.name === 'MUSIC') && x.kind === 'ffmpeg_source' ? x.name : x.name;
   const xe = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');

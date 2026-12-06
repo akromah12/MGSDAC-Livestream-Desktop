@@ -20,13 +20,29 @@ pub fn sync(src: &Path, dst: &Path, version: &str) -> io::Result<()> {
     fs::write(stamp, version)
 }
 
-/// copies a whole folder (everything in it) to a new place: used when the operator moves the data folder
-pub fn copy_all(src: &Path, dst: &Path) -> io::Result<()> {
+/// how many files and bytes are in a folder (for the progress bar when the data folder moves)
+pub fn tally(dir: &Path) -> (u64, u64) {
+    let (mut n, mut b) = (0, 0);
+    if let Ok(list) = fs::read_dir(dir) {
+        for e in list.flatten() {
+            let p = e.path();
+            if p.is_dir() { let (n2, b2) = tally(&p); n += n2; b += b2; }
+            else { n += 1; b += e.metadata().map(|m| m.len()).unwrap_or(0); }
+        }
+    }
+    (n, b)
+}
+
+/// copy_all, reporting each file as it starts (files done, bytes done, file) so the app can show a progress bar
+pub fn copy_all_progress(src: &Path, dst: &Path, done: &mut (u64, u64), tick: &mut dyn FnMut(u64, u64, &Path)) -> io::Result<()> {
     fs::create_dir_all(dst)?;
     for e in fs::read_dir(src)? {
         let p = e?.path();
         let to = dst.join(p.file_name().unwrap());
-        if p.is_dir() { copy_all(&p, &to)?; } else { fs::copy(&p, &to)?; }
+        if p.is_dir() { copy_all_progress(&p, &to, done, tick)?; continue; }
+        tick(done.0, done.1, &p);
+        let n = fs::copy(&p, &to)?;
+        done.0 += 1; done.1 += n;
     }
     Ok(())
 }

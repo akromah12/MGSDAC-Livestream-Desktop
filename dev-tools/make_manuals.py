@@ -38,7 +38,8 @@ C = CHURCHES[KEY]
 APP, GFX, PORT, PRE = C['app'], C['gfx'], C['port'], C['prefix']
 PRESET = C['presets'][0]
 PRESETS = ' and '.join(C['presets'])
-VERSION = 'Desktop app 1.0.9 · ' + date.today().strftime('%B %Y')
+APPV = '1.0.10'
+VERSION = f'Desktop app {APPV} · ' + date.today().strftime('%B %Y')
 
 # ---------------------------------------------------------------- the manuals
 # blocks: ('h', text) chapter · ('h2', text) · ('p', text) · ('ul', [..]) · ('ol', [..]) · ('t', [head], [[row]..]) · ('tip', text)
@@ -50,8 +51,8 @@ def common_start():
         ('p', f'**{APP}** is one desktop app for Windows and Mac. It holds the Control Panel, every graphic, the music, '
               'the hymns and the manuals. Nothing else needs to be installed for the panel itself: no scripts, no browser, no server window.'),
         ('t', ['Computer', 'Install'], [
-            ['Windows', f'Run **{C["app"].replace(" ", ".")}_1.0.9_x64-setup.exe** and follow the steps. Start it from the Start menu.'],
-            ['Mac', f'Open **{C["app"].replace(" ", ".")}_1.0.9_universal.dmg** and drag the app into **Applications**. The first time: right-click the app > **Open** > **Open** (the app is not signed by Apple).'],
+            ['Windows', f'Run **{C["app"].replace(" ", ".")}_{APPV}_x64-setup.exe** and follow the steps. Start it from the Start menu.'],
+            ['Mac', f'Open **{C["app"].replace(" ", ".")}_{APPV}_universal.dmg** and drag the app into **Applications**. The first time: right-click the app > **Open** > **Open** (the app is not signed by Apple).'],
         ]),
         ('p', 'Download the newest installer from the Releases page of the app on GitHub. To update, install the new version over the old one: '
               'your rundowns, guests, music, videos, pictures and recordings are kept.'),
@@ -170,6 +171,8 @@ APP_MANUAL = lambda: common_start() + [
         'Type a name (for example “Sabbath Service”) and press **⏺ Start recording**. The timer shows how long it has run.',
         '**⏹ Stop recording** stops it and moves the file to your folder as “<date time> - <name>”.',
     ]),
+    ('p', 'The stream and the recording are **1080p (1920×1080)**: sharp on phones, tablets and TVs, light on the internet connection, and the size every graphic is made for. '
+          'The recording is kept at a much higher quality than the stream, so it is good for uploading and highlights. Settings for each program: see “Streaming and recording” in the vMix and OBS manuals.'),
     ('h', 'In-house screens'),
     ('p', 'The **LIVE | IN-HOUSE | BOTH** switch sends graphics, hymns, Bible, cameras, presentations and layouts to the projector / TVs separately from the livestream. '
           'Add each screen on the **Screens** page (how it is connected and what it shows), then **Apply**; **Identify** shows its name on it for 5 seconds. '
@@ -237,6 +240,16 @@ VMIX_MANUAL = lambda: [
     ]),
     ('h', 'Stingers'),
     ('p', 'Stinger 1 (the sweep) and Stinger 2 (the logo Reveal) are set up in the preset. Choose which one the Stinger buttons play in the panel header.'),
+    ('h', 'Streaming and recording'),
+    ('p', 'Stream and record in **1080p** (1920×1080). The graphics, layouts and multiview are made for it, viewers on phones and TVs see a sharp picture, '
+          'and it needs far less internet than 4K (Facebook Live does not show 4K at all).'),
+    ('t', ['Setting', 'Use'], [
+        ['Video format', 'vMix > Settings > General: **1080p29.97** (or 1080p30 / 1080p25 to match your cameras).'],
+        ['Streaming', 'The cog next to **Stream**: your platform and stream key; quality **1080p, about 6000 Kbps** (H.264). YouTube accepts up to about 9000 Kbps; Facebook works best at 4000–6000 Kbps. Keep it under half of your upload speed.'],
+        ['Recording', 'The cog next to **Record**: **MP4**, 1920×1080, a high video bit rate of **15000–20000 Kbps**, and the recording folder. The Recording page then moves each finished file to your recordings folder.'],
+        ['Both at once', 'Stream and record at the same time: the recording stays at its own higher quality.'],
+    ]),
+    ('tip', 'Test the stream with a private or unlisted event before the service, and check the upload speed of the church internet (speedtest.net). If the stream stutters, lower the stream bit rate, not the recording.'),
     ('h', 'Troubleshooting'),
     ('t', ['Problem', 'What to do'], [
         ['Red dot: “vMix not reachable”', 'Open vMix. Settings > Web Controller enabled on port 8088; address box 127.0.0.1:8088.'],
@@ -286,6 +299,16 @@ OBS_MANUAL = lambda: [
         'Don’t rename the OVERLAYS scene or the “[src]” sources. Rename scenes from the panel’s Inputs page or in OBS.',
         'Running Tools > Set up OBS scenes… again resets this app’s scenes (OBS keeps a backup of the old ones).',
     ]),
+    ('h', 'Streaming and recording'),
+    ('p', 'Tools > Set up OBS scenes… sets OBS to **1080p (1920×1080), 30 fps**, made for the graphics, layouts and multiview.'),
+    ('t', ['Setting', 'Set by the app'], [
+        ['Streaming', '**6000 Kbps** video, 192 Kbps audio. Add your platform and stream key once in OBS: Settings > Stream (YouTube, Facebook or Custom). YouTube accepts up to about 9000 Kbps; Facebook works best at 4000–6000 Kbps.'],
+        ['Recording', '**MP4** at **“Indistinguishable quality, large file size”** (about 15–30 Mbps at 1080p) into the graphics folder’s recordings folder. The Recording page moves each finished file to your recordings folder with its name.'],
+        ['Encoder', 'Mac: Apple’s hardware encoder. Windows: x264 (the processor).'],
+    ]),
+    ('p', 'Computers set up with an earlier version of the app: close OBS and run **Tools > Set up OBS scenes…** again to get these settings (your stream key is kept).'),
+    ('tip', 'If a Windows PC struggles while streaming and recording (the OBS status bar shows dropped or lagged frames), open OBS Settings > Output and either choose a hardware encoder '
+            '(NVIDIA NVENC, Intel QuickSync or AMD) for recording, or set Recording Quality to “High quality, medium file size”. Lower the stream bit rate if the internet cannot keep up.'),
     ('h', 'Troubleshooting'),
     ('t', ['Problem', 'What to do'], [
         ['Red dot / “OBS refused the password”', 'Close OBS, run Tools > Set up OBS scenes…, open OBS. Or paste the password from OBS: Tools > WebSocket Server Settings > Show Connect Info.'],

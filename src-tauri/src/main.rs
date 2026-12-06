@@ -22,10 +22,26 @@ const PORT: u16 = 8095;
 fn panel_url() -> String { format!("http://127.0.0.1:{}/control/Control%20Panel.html", PORT) }
 
 /* ---------- where the graphics, rundowns, music and recordings are kept (the data folder) ----------
-   First start of a new install: the app asks where (Cancel = Documents). Installs that already have
+   First start of a new install: the app asks where (Cancel = Documents, or the home folder when iCloud syncs Documents on a Mac). Installs that already have
    Documents/<APP_NAME> keep using it. The choice is saved in the app's settings folder (data-folder.txt)
    and can be changed later with Tools > Change data folder. */
-fn default_root() -> PathBuf { dirs::document_dir().or_else(dirs::home_dir).unwrap_or_default().join(APP_NAME) }
+/// Mac: iCloud "Desktop & Documents" sync moves files in those folders to the cloud, so the app's files there have to be
+/// downloaded again before use (slow starts, late graphics in OBS / vMix). True when `p` is in a folder iCloud syncs.
+fn in_icloud(p: &Path) -> bool {
+    if !cfg!(target_os = "macos") { return false; }
+    let Some(home) = dirs::home_dir() else { return false };
+    let cloud = home.join("Library").join("Mobile Documents");
+    if p.starts_with(&cloud) { return true; }
+    let synced = |name: &str| cloud.join("com~apple~CloudDocs").join(name).symlink_metadata().is_ok();
+    (synced("Documents") && dirs::document_dir().map_or(false, |d| p.starts_with(d))) || (synced("Desktop") && dirs::desktop_dir().map_or(false, |d| p.starts_with(d)))
+}
+/// Documents/<APP_NAME>, or the home folder when iCloud syncs Documents (Mac)
+fn docs_root() -> PathBuf { dirs::document_dir().or_else(dirs::home_dir).unwrap_or_default().join(APP_NAME) }
+fn default_root() -> PathBuf {
+    let d = docs_root();
+    if in_icloud(&d) { if let Some(h) = dirs::home_dir() { return h.join(APP_NAME); } }
+    d
+}
 fn loc_file(conf: &Path) -> PathBuf { conf.join("data-folder.txt") }
 fn save_root(conf: &Path, root: &Path) { let _ = fs::create_dir_all(conf); let _ = fs::write(loc_file(conf), root.to_string_lossy().as_bytes()); }
 /// a picked folder: the data folder itself if that is what was picked, otherwise a new "<APP_NAME>" folder inside it
@@ -47,8 +63,10 @@ fn resolve_root(conf: &Path) -> PathBuf {
         }
     }
     let def = default_root();
-    let root = if def.join(".app-version").exists() { def.clone() } else {
-        let msg = format!("Where should {} keep its graphics, rundowns, music and recordings? A folder called {} is made in the one you choose. Cancel = Documents.", APP_NAME, APP_NAME);
+    let root = if docs_root().join(".app-version").exists() { docs_root() } else if def.join(".app-version").exists() { def.clone() } else {
+        let place = if def == docs_root() { "Documents".to_string() } else { format!("your home folder ({})", def.parent().unwrap_or(def.as_path()).display()) };
+        let msg = format!("Where should {} keep its graphics, rundowns, music and recordings? A folder called {} is made in the one you choose. Cancel = {}.{}", APP_NAME, APP_NAME, place,
+            if cfg!(target_os = "macos") { " Do not choose Documents, Desktop or iCloud Drive: iCloud moves files from there to the cloud." } else { "" });
         ask_folder(def.parent().unwrap_or(def.as_path()), &msg).unwrap_or(def)
     };
     save_root(conf, &root);
@@ -61,6 +79,7 @@ fn change_root(app: tauri::AppHandle, ctx: Arc<server::Ctx>) {
         let Some(new) = ask_folder(ctx.root.parent().unwrap_or(ctx.root.as_path()), &msg) else { return };
         if new == ctx.root { say(&app, "That is already the data folder."); return; }
         if new.starts_with(&ctx.root) { say(&app, "Choose a folder outside the current data folder."); return; }
+        if in_icloud(&new) { say(&app, "That folder is synced by iCloud (Documents, Desktop or iCloud Drive), which moves files to the cloud. Choose your home folder or another folder outside iCloud."); return; }
         if !new.join(".app-version").exists() {
             say(&app, &format!("Copying to {} ... this can take a few minutes. The app restarts when it is done.", new.display()));
             if let Err(e) = sync::copy_all(&ctx.root, &new) { say(&app, &format!("Could not copy to {}: {}. Nothing was changed.", new.display(), e)); return; }
@@ -84,6 +103,7 @@ fn main() {
         .setup(|app| {
             let res = app.path().resource_dir()?.join("package");
             let conf = app.path().app_local_data_dir()?;
+            let conf_w = conf.clone();
             let root = resolve_root(&conf);
             sync::sync(&res, &root, env!("CARGO_PKG_VERSION"))?;
             let ctx = Arc::new(server::Ctx::new(root.clone(), PORT, conf));
@@ -102,6 +122,19 @@ fn main() {
                 .min_inner_size(380.0, 560.0)
                 .build()?;
             let _ = win.maximize();
+            // data folder in iCloud: say once (per folder) why that is a problem and how to move it
+            if in_icloud(&root) {
+                let mark = conf_w.join("icloud-warned.txt");
+                let r = root.to_string_lossy().to_string();
+                if fs::read_to_string(&mark).map_or(true, |s| s.trim() != r) {
+                    let _ = fs::write(&mark, &r);
+                    let h = app.handle().clone();
+                    std::thread::spawn(move || {
+                        std::thread::sleep(std::time::Duration::from_secs(4));
+                        say(&h, &format!("{} keeps its files in {}, which iCloud syncs (Desktop & Documents). iCloud moves files from there to the cloud, so the app starts slowly and graphics can be late in OBS / vMix. Use Tools > Change data folder... and choose your home folder (not Documents, Desktop or iCloud Drive).", APP_NAME, r));
+                    });
+                }
+            }
 
             let setup_obs = MenuItemBuilder::with_id("setup_obs", "Set up OBS scenes...").build(app)?;
             let open_data = MenuItemBuilder::with_id("open_data", "Open graphics folder").build(app)?;

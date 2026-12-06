@@ -45,6 +45,9 @@ fn copy_dir(dir: &Path, dst_root: &Path, src_root: &Path) -> io::Result<()> {
         } else {
             let user = GFX_DIRS.iter().any(|g| USER_DIRS.iter().any(|d| rel_s.starts_with(&format!("{}/{}/", g, d))));
             if user && to.exists() { continue; }
+            // delete the old copy first: writing over a file that iCloud (Desktop & Documents sync) has moved to the
+            // cloud makes macOS download it before it can be replaced, which made app updates take minutes
+            if to.symlink_metadata().is_ok() { let _ = fs::remove_file(&to); }
             fs::copy(&p, &to)?;
         }
     }

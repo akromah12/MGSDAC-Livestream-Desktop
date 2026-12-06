@@ -81,14 +81,46 @@ fn change_root(app: tauri::AppHandle, ctx: Arc<server::Ctx>) {
         if new.starts_with(&ctx.root) { say(&app, "Choose a folder outside the current data folder."); return; }
         if in_icloud(&new) { say(&app, "That folder is synced by iCloud (Documents, Desktop or iCloud Drive), which moves files to the cloud. Choose your home folder or another folder outside iCloud."); return; }
         if !new.join(".app-version").exists() {
-            say(&app, &format!("Copying to {} ... this can take a few minutes. The app restarts when it is done.", new.display()));
-            if let Err(e) = sync::copy_all(&ctx.root, &new) { say(&app, &format!("Could not copy to {}: {}. Nothing was changed.", new.display(), e)); return; }
+            let title = format!("Copying everything to {}", new.display());
+            progress(&app, &title, 0, 0, 0, 0, "Counting files...");
+            let (files, bytes) = sync::tally(&ctx.root);
+            let mut last = std::time::Instant::now() - std::time::Duration::from_secs(1);
+            let mut tick = |n: u64, b: u64, f: &Path| {
+                if last.elapsed().as_millis() < 150 { return; }
+                last = std::time::Instant::now();
+                let name = f.strip_prefix(&ctx.root).unwrap_or(f).to_string_lossy().to_string();
+                progress(&app, &title, n, files, b, bytes, &name);
+            };
+            if let Err(e) = sync::copy_all_progress(&ctx.root, &new, &mut (0, 0), &mut tick) {
+                progress_close(&app);
+                say(&app, &format!("Could not copy to {}: {}. Nothing was changed.", new.display(), e)); return;
+            }
+            progress(&app, &title, files, files, bytes, bytes, "Done");
+            std::thread::sleep(std::time::Duration::from_millis(600));
+            progress_close(&app);
         }
         save_root(&ctx.conf, &new);
         say(&app, &format!("{} now keeps everything in {}. Restarting... vMix presets and OBS scenes are pointed at the new folder (OBS: when it is closed).", APP_NAME, new.display()));
         std::thread::sleep(std::time::Duration::from_secs(6));
         app.restart();
     });
+}
+
+/// a progress window over the panel while the data folder is copied (files, MB, the file being copied)
+fn progress(app: &tauri::AppHandle, title: &str, n: u64, total: u64, b: u64, bytes: u64, file: &str) {
+    let Some(w) = app.get_webview_window("main") else { return };
+    let mb = |x: u64| format!("{:.0} MB", x as f64 / 1048576.0);
+    let pct = if bytes > 0 { (b as f64 / bytes as f64 * 100.0).min(100.0) } else if total > 0 { n as f64 / total as f64 * 100.0 } else { 0.0 };
+    let line = if total > 0 { format!("{} of {} files · {} of {} · {:.0}%", n, total, mb(b), mb(bytes), pct) } else { String::new() };
+    let j = |s: &str| serde_json::to_string(s).unwrap();
+    let _ = w.eval(&format!(r#"(function(t,p,l,f){{let o=document.getElementById('__copy');
+if(!o){{o=document.createElement('div');o.id='__copy';o.style.cssText='position:fixed;inset:0;z-index:2147483647;background:rgba(0,0,0,.62);display:flex;align-items:center;justify-content:center;font-family:system-ui,-apple-system,Segoe UI,sans-serif';
+o.innerHTML='<div style="background:#1b1f27;color:#fff;padding:24px 28px;border-radius:12px;width:min(560px,90vw);box-shadow:0 12px 40px rgba(0,0,0,.5)"><b class="t" style="font-size:16px;overflow-wrap:anywhere"></b><div style="height:14px;background:#33373f;border-radius:7px;margin:16px 0 10px;overflow:hidden"><div class="bar" style="height:100%;width:0;background:#3ecf6e;transition:width .2s"></div></div><div class="l" style="font-size:13px;color:#cfd3da"></div><div class="f" style="font-size:12px;color:#8a909a;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div><div style="font-size:12px;color:#8a909a;margin-top:10px">Keep the app open. Files that iCloud moved to the cloud are downloaded first, so some take longer. The app restarts when it is done.</div></div>';
+document.body.appendChild(o);}}
+o.querySelector('.t').textContent=t;o.querySelector('.bar').style.width=p+'%';o.querySelector('.l').textContent=l;o.querySelector('.f').textContent=f;}})({},{:.1},{},{})"#, j(title), pct, j(&line), j(file)));
+}
+fn progress_close(app: &tauri::AppHandle) {
+    if let Some(w) = app.get_webview_window("main") { let _ = w.eval("(function(){const o=document.getElementById('__copy');if(o)o.remove();})()"); }
 }
 
 fn say(app: &tauri::AppHandle, msg: &str) {

@@ -63,7 +63,7 @@
   ol.rows .k { font-size:10px; font-weight:800; letter-spacing:.12em; padding:3px 6px; background:#4a4540; text-align:center; }
   ol.rows .s b { display:block; font-size:14px; } ol.rows .s span { font-size:12px; color:var(--mut); }
   ol.rows .a { display:flex; gap:3px; } ol.rows .a button { background:#2a2724; border:1px solid var(--line); color:var(--cream); width:28px; height:28px; cursor:pointer; font-size:12px; padding:0; }
-  ol.rows .a button:hover { border-color:var(--orange); } ol.rows .a .gob { background:var(--orange); }
+  ol.rows .a button:hover { border-color:var(--orange); } ol.rows .a .gob { background:var(--orange); } ol.rows .a .pb { background:#1d4f8a; border-color:#1d4f8a; font-weight:700; } ol.rows .a .hb { background:#8a2230; border-color:#8a2230; font-weight:700; } ol.rows .a .hb:disabled { opacity:.25; cursor:default; } ol.rows li.air .a .hb:not(:disabled) { box-shadow:0 0 0 2px #e0566a; }
   .ed { border-top:2px solid var(--orange); margin-top:14px; padding-top:6px; }
   table.gt, table.vt { width:100%; border-collapse:collapse; margin-top:10px; font-size:13px; }
   table.gt td, table.vt td, table.vt th { border-bottom:1px solid var(--line); padding:5px 4px; vertical-align:middle; }
@@ -174,7 +174,7 @@
   function rundown() {
     const L = curList();
     $('#form').innerHTML = `<div class="card"><h2>Program Rundown</h2>
-      <p class="hint">Plan the whole programme once: every speaker, hymn, announcement and screen in order. During the service just press <b>NEXT</b> (or click an item and press <b>GO</b>). Drag items, use ▲▼, or type a new number to reorder. ⧉ duplicates an item (e.g. the next speaker). Saved automatically.</p>
+      <p class="hint">Plan the whole programme once: every speaker, hymn, announcement and screen in order. During the service just press <b>NEXT</b> (or click an item and press <b>GO</b>). Drag items, use ▲▼, or type a new number to reorder. Each row works like vMix and OBS, left to right: <b>P</b> sends it to PREVIEW, <b>▶</b> takes it to PROGRAM, <b>H</b> hides its overlay (lower third, bug or ticker); press <b>P</b> again to bring it back to PREVIEW. ⧉ duplicates an item (e.g. the next speaker). Saved automatically.</p>
       <div class="bar"><select id="rdSel">${RD.lists.map((l, i) => `<option value="${i}" ${i === RD.sel ? 'selected' : ''}>${esc(l.name)} (${l.items.length})</option>`).join('')}</select>
         <button class="sb" data-r="new">+ New rundown</button><button class="sb" data-r="rename">Rename</button><button class="sb" data-r="dup">Duplicate</button><button class="sb" data-r="del">Delete</button>
         <button class="sb" data-r="export">Export file</button><button class="sb" data-r="import">Import file</button><input type="file" id="rdFile" accept=".json" hidden></div>
@@ -222,7 +222,7 @@
       return `<li draggable="true" data-id="${it.id}" class="${it.id === selId ? 'sel' : ''} ${it.id === onAir ? 'air' : ''}">
         <span class="n"><input value="${n + 1}" title="Type a number to move this item"></span><span class="k">${kindTag(g)}</span>
         <span class="s"><b>${it.dest ? `<span class="dtag ${it.dest}">${({ live: 'LIVE', inhouse: 'IN-HOUSE', both: 'BOTH' })[it.dest]}</span> ` : ''}${esc(/^LAYOUT:/.test(it.g) ? layName(it) : /^VIDEO:/.test(it.g) ? 'Video' : /^MUSIC:/.test(it.g) ? ({ 'MUSIC:play': 'Play music', 'MUSIC:fade': 'Fade out music', 'MUSIC:next': 'Next song' })[it.g] : short(it.g))}${it.note ? ' — ' + esc(it.note) : ''}</b><span>${esc(sum(it))}</span></span>
-        <span class="a"><button class="gob" data-x="go" title="GO">▶</button><button data-x="hide" title="Hide">■</button><button data-x="prev" title="Send to vMix PREVIEW">P</button><button data-x="dup" title="Duplicate">⧉</button><button data-x="up" title="Move up">▲</button><button data-x="down" title="Move down">▼</button><button data-x="del" title="Delete">✕</button></span></li>`; }).join('') || '<p class="hint">No items yet. Choose a graphic above and press + Add item.</p>';
+        <span class="a"><button class="pb" data-x="prev" title="1. Send to PREVIEW">P</button><button class="gob" data-x="go" title="2. Take to PROGRAM (GO)">▶</button><button class="hb" data-x="hide" ${['lt', 'bug', 'ndi'].includes(g.kind) ? 'title="3. Hide this overlay (take it off air); press P to bring it back to PREVIEW"' : 'disabled title="Nothing to hide: full screens, layouts, videos and music are replaced by the next item"'}>H</button><button data-x="dup" title="Duplicate">⧉</button><button data-x="up" title="Move up">▲</button><button data-x="down" title="Move down">▼</button><button data-x="del" title="Delete">✕</button></span></li>`; }).join('') || '<p class="hint">No items yet. Choose a graphic above and press + Add item.</p>';
     const air = items.find(x => x.id === onAir); if ($('#onair')) $('#onair').textContent = air ? short(air.g) + ' · ' + sum(air) : '—';
     ol.querySelectorAll('li').forEach(li => {
       const id = li.dataset.id, idx = () => items.findIndex(x => x.id === id);

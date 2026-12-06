@@ -6,6 +6,7 @@
 
 mod installers;
 mod obs_setup;
+mod ptz;
 mod server;
 mod sync;
 mod vmix_fix;

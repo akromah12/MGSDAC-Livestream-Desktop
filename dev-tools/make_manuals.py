@@ -153,6 +153,22 @@ APP_MANUAL = lambda: common_start() + [
     ('p', '**Camera Multiview** shows every camera in a grid on a screen of its own (a monitor, a TV or an NDI output), with names and tally (red on air, green preview, blue in-house). '
           'It never changes LIVE or IN-HOUSE. New cameras are added by themselves (or tick the ones you want). Choose the output, the monitor and the grid, then turn it on. '
           'In OBS it is a projector window or a full-screen projector on another monitor.'),
+    ('h', 'PTZ cameras'),
+    ('p', 'The **PTZ Cameras** page moves your PTZ (pan, tilt, zoom) cameras: pick a camera (**Cam 1, Cam 2, Cam 3 …**, as many as you have), '
+          'then **hold** an arrow to move it and let go to stop. Zoom (Wide / Tele) and focus (Near / Far, Auto) work the same way, with a speed for each. '
+          '**Presets 1–12** go to a saved position; press **Save a preset…** and then a number to store where the camera is now. It works on the iPad / phone too.'),
+    ('t', ['Control', 'Use it for'], [
+        ['vMix PTZ', 'vMix only: the camera is added in vMix as a PTZ camera. The panel uses vMix’s own PTZ commands; presets are vMix virtual inputs named “Cam - P1” … (save the vMix preset to keep them).'],
+        ['VISCA UDP / VISCA TCP', 'vMix and OBS: the app talks to the camera over the network (PTZOptics, Avonic, Lumens, Marshall, BirdDog and most NDI / SDI PTZ cameras). Type the camera’s IP address; ports 1259 (UDP) and 5678 (TCP) are filled in.'],
+        ['VISCA over IP', 'vMix and OBS: Sony cameras (UDP 52381). Set “Preset 1 =” to memory 0.'],
+        ['HTTP-CGI', 'vMix and OBS: PTZOptics-style web commands (turn off the camera’s HTTP login, or use VISCA).'],
+    ]),
+    ('ul', [
+        '**Setup** (bottom of the page): **+ Add every camera from vMix / OBS** adds one entry per camera input; or **+ Add a PTZ camera** one at a time. Choose how each is controlled and press **Test** (the camera turns right a little).',
+        '**Linked input** connects the PTZ camera to its vMix input / OBS source: its button shows red (on air) or green (preview), **Preview** and **Cut to program** switch to it, and **Follow preview** picks the camera you put in preview, so you can frame the next shot before you take it.',
+        'Keys on this page: **arrows** move (hold; two arrows = diagonal), **+ / −** zoom, **H** home, **1–9** presets, **[ ]** previous / next camera.',
+        'The camera and the computer must be on the same network. OBS has no PTZ control of its own, so in OBS always use VISCA or HTTP.',
+    ]),
     ('h', 'Layouts, videos, highlights, music, images and presentations'),
     ('t', ['Page', 'What it does'], [
         ['Layouts', 'Side by Side, Preacher + Presentation, Lyrics Band, Picture in Picture: pick what goes in each window, then Build → PREVIEW and Fade / Cut / Stinger. Can be a rundown item.'],

@@ -166,12 +166,12 @@ pub fn run_opt(ctx: &Ctx, launch: bool) -> Result<String, String> {
     if sc_file.exists() { let _ = fs::copy(&sc_file, sc_file.with_extension("json.bak")); }
     fs::write(&sc_file, serde_json::to_string_pretty(&col).unwrap()).map_err(|e| e.to_string())?;
 
-    // profile: 1080p30, MP4 recordings into the graphics recordings folder
+    // profile: 1080p30; stream 6000 kbps; recordings "Indistinguishable quality" MP4 (about 15-30 Mbps) into the graphics recordings folder
     let rec = gfx.join("recordings"); let _ = fs::create_dir_all(&rec);
     let pr_dir = cfg.join("basic").join("profiles").join(&file);
     fs::create_dir_all(&pr_dir).map_err(|e| e.to_string())?;
     let encoder = if mac { "apple_h264" } else { "x264" };
-    fs::write(pr_dir.join("basic.ini"), format!("[General]\nName={name}\n\n[Video]\nBaseCX=1920\nBaseCY=1080\nOutputCX=1920\nOutputCY=1080\nFPSType=0\nFPSCommon=30\nScaleType=bicubic\n\n[Audio]\nSampleRate=48000\nChannelSetup=Stereo\n\n[Output]\nMode=Simple\nFilenameFormatting=%CCYY-%MM-%DD %hh-%mm-%ss\n\n[SimpleOutput]\nFilePath={}\nRecFormat2=mp4\nRecQuality=Small\nRecEncoder={encoder}\nVBitrate=6000\nABitrate=192\n", rec.to_string_lossy()))
+    fs::write(pr_dir.join("basic.ini"), format!("[General]\nName={name}\n\n[Video]\nBaseCX=1920\nBaseCY=1080\nOutputCX=1920\nOutputCY=1080\nFPSType=0\nFPSCommon=30\nScaleType=bicubic\n\n[Audio]\nSampleRate=48000\nChannelSetup=Stereo\n\n[Output]\nMode=Simple\nFilenameFormatting=%CCYY-%MM-%DD %hh-%mm-%ss\n\n[SimpleOutput]\nFilePath={}\nRecFormat2=mp4\nRecQuality=HQ\nRecEncoder={encoder}\nVBitrate=6000\nABitrate=192\n", rec.to_string_lossy()))
         .map_err(|e| e.to_string())?;
 
     // OBS WebSocket: on, port 4455, keep an existing password or make one

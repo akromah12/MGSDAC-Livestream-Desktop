@@ -89,6 +89,18 @@
 
   /* vMix PTZ presets = PTZ virtual inputs. Saving makes one (PTZCreateVirtualInput) and names it "<camera> - P<n>";
      saving again over it updates its position (PTZUpdateVirtualInput). Recall moves the camera there. */
+  // clearing: vMix PTZ removes the preset's virtual input; VISCA sends the camera's "reset preset" (8x 01 04 3F 00 pp FF)
+  async function clearPreset(c, n) {
+    if (c.via === 'vmix') {
+      c.vpre = c.vpre || {};
+      const st = await readState().catch(() => null), have = st && c.vpre[n] && st.ins.find(i => i.key === c.vpre[n]);
+      delete c.vpre[n]; save();
+      if (have) await api('RemoveInput', { Input: have.key });
+      return true;
+    }
+    if (c.via === 'http') { UI.toast('HTTP cameras cannot clear a preset from here: clear it in the camera\'s web page, or save over it.', 'info'); return false; }
+    return visca(c, '01043f00' + hx(n - 1 + (c.base === 0 ? 0 : 1)) + 'ff');
+  }
   async function vmixPreset(c, n, set) {
     c.vpre = c.vpre || {};
     const st = await readState().catch(() => null);
@@ -180,6 +192,7 @@
   #ptzPage .pre { display:grid; grid-template-columns:repeat(4,64px); gap:6px; }
   #ptzPage .pre button { height:52px; font-size:18px; font-weight:800; border:1px solid var(--line); background:rgba(255,255,255,.06); color:inherit; cursor:pointer; }
   #ptzPage .pre.saving button { border-color:#ff4d4d; color:#ff8a8a; }
+  #ptzPage .pre.clearing button { border-color:#999; color:#bbb; border-style:dashed; }
   #ptzPage .spd { display:flex; gap:8px; align-items:center; font-size:12px; margin:6px 0; } #ptzPage .spd input { width:140px; }
   #ptzPage .ptzrow { border:1px solid var(--line); padding:10px; margin:8px 0; display:grid; grid-template-columns:1.2fr 1.6fr 1.4fr .9fr .7fr .7fr auto; gap:8px; align-items:end; }
   #ptzPage .ptzrow label { font-size:10px; } #ptzPage .ptzrow .x { display:flex; gap:4px; }
@@ -195,7 +208,7 @@
     page();
   };
 
-  let saving = false;
+  let mode = '';   // '' = press a number to recall, 'save' = to store, 'clear' = to clear
   function page() {
     $('#form').innerHTML = `<div class="card" id="ptzPage"><h2>PTZ Cameras</h2>
       <p class="hint" data-noswap>Pick a camera, then <b>hold</b> an arrow to move it and let go to stop. Works with ${OBSM ? 'OBS: the app sends the commands to the cameras over the network (VISCA or HTTP)' : 'vMix PTZ inputs, or straight to the camera over the network (VISCA or HTTP), which also works with OBS'}. Keys: arrows move, <b>+ / −</b> zoom, <b>H</b> home, <b>1–9</b> presets, <b>[ ]</b> previous / next camera.</p>
@@ -249,9 +262,9 @@
         <b>FOCUS</b><button data-h="focus:near">Near</button><button data-h="focus:far">Far</button>
         ${hp ? '' : `<button id="ptzAF">Auto</button>${vx ? '<button id="ptzMF">Manual</button>' : '<button id="ptzOP" title="Focus once, then hold it">One push</button>'}`}</div>
       <div><div class="zf" style="grid-template-columns:auto auto;margin-bottom:6px"><b>PRESETS</b></div>
-        <div class="pre ${saving ? 'saving' : ''}" id="ptzPre">${Array.from({ length: NPRE }, (_, i) => `<button data-p="${i + 1}" title="${saving ? 'Save the camera\'s position as preset ' + (i + 1) : 'Go to preset ' + (i + 1)}">${i + 1}</button>`).join('')}</div>
-        <div class="bar" style="margin-top:8px"><button class="sb ${saving ? 'stop' : ''}" id="ptzSave">${saving ? 'Cancel saving' : '💾 Save a preset…'}</button></div>
-        <p class="hint" style="font-size:11px;margin-top:4px">${saving ? '<b style="color:#ff8a8a">Press the number to store the camera\'s position now.</b>' : vx ? 'vMix PTZ presets are vMix virtual inputs named "' + esc(c.name) + ' - P1" … (save the vMix preset to keep them).' : 'Presets are stored in the camera itself.'}</p></div>
+        <div class="pre ${mode === 'save' ? 'saving' : mode === 'clear' ? 'clearing' : ''}" id="ptzPre">${Array.from({ length: NPRE }, (_, i) => `<button data-p="${i + 1}" title="${mode === 'save' ? 'Save the camera\'s position as preset ' + (i + 1) : mode === 'clear' ? 'Clear preset ' + (i + 1) : 'Go to preset ' + (i + 1)}">${i + 1}</button>`).join('')}</div>
+        <div class="bar" style="margin-top:8px"><button class="sb ${mode === 'save' ? 'stop' : ''}" id="ptzSave">${mode === 'save' ? 'Cancel saving' : '💾 Save a preset…'}</button><button class="sb ${mode === 'clear' ? 'stop' : ''}" id="ptzClr">${mode === 'clear' ? 'Cancel clearing' : '🗑 Clear a preset…'}</button></div>
+        <p class="hint" style="font-size:11px;margin-top:4px">${mode === 'save' ? '<b style="color:#ff8a8a">Press the number to store the camera\'s position now.</b>' : mode === 'clear' ? '<b style="color:#ddd">Press the number of the preset to clear.</b>' : vx ? 'vMix PTZ presets are vMix virtual inputs named "' + esc(c.name) + ' - P1" … (save the vMix preset to keep them).' : 'Presets are stored in the camera itself.'}</p></div>
       <div><b style="font-size:11px;letter-spacing:.12em;color:var(--mut)">${esc(c.name.toUpperCase())}</b>
         <div class="bar" style="flex-direction:column;align-items:stretch;gap:6px;margin-top:6px">
           <button class="sb" id="ptzPv" ${c.input ? '' : 'disabled title="Link its input in Setup first"'}>Preview</button>
@@ -266,7 +279,8 @@
     if ($('#ptzAF')) $('#ptzAF').onclick = once('auto');
     if ($('#ptzMF')) $('#ptzMF').onclick = once('manual');
     if ($('#ptzOP')) $('#ptzOP').onclick = once('push');
-    $('#ptzSave').onclick = () => { saving = !saving; drawCtl(); };
+    $('#ptzSave').onclick = () => { mode = mode === 'save' ? '' : 'save'; drawCtl(); };
+    $('#ptzClr').onclick = () => { mode = mode === 'clear' ? '' : 'clear'; drawCtl(); };
     box.querySelectorAll('[data-p]').forEach(b => b.onclick = () => preset(+b.dataset.p));
     $('#ptzPv').onclick = () => { const c2 = cam(); if (c2 && c2.input) { api('PreviewInput', { Input: (inputOf(c2) || {}).key || c2.input }); setTimeout(poll, 300); } };
     $('#ptzCut').onclick = () => { const c2 = cam(); if (c2 && c2.input) { api('CutDirect', { Input: (inputOf(c2) || {}).key || c2.input }); setTimeout(poll, 300); } };
@@ -274,7 +288,13 @@
   }
   async function preset(n) {
     const c = cam(); if (!c) return;
-    if (saving) { saving = false; await run(c, () => CMD.preset(c, n, true)); log('✔ ' + c.name + ': preset ' + n + ' saved'); UI.toast(c.name + ': preset ' + n + ' saved', 'success'); drawCtl(); }
+    if (mode === 'clear') {
+      mode = ''; drawCtl();
+      if (!(await UI.confirm('Clear preset ' + n + ' of ' + c.name + '?', 'Clear'))) return;
+      if ((await run(c, () => clearPreset(c, n))) !== false) { log('✔ ' + c.name + ': preset ' + n + ' cleared'); UI.toast(c.name + ': preset ' + n + ' cleared', 'success'); }
+      return;
+    }
+    if (mode === 'save') { mode = ''; await run(c, () => CMD.preset(c, n, true)); log('✔ ' + c.name + ': preset ' + n + ' saved'); UI.toast(c.name + ': preset ' + n + ' saved', 'success'); drawCtl(); }
     else { await run(c, () => CMD.preset(c, n, false)); log('✔ ' + c.name + ': preset ' + n); }
   }
 

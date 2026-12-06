@@ -155,17 +155,47 @@ function log(t) { $('#log').textContent = t; }
    When those inputs are not in vMix (e.g. the Full preset), each graphic uses its own input as before.
    A name typed in "vMix input name" always wins. */
 const SLOT_LT = 'LT - Lower Third', SLOT_FS = ['FS - A', 'FS - B'], SLOT_FR = 'FRAME - Layout';
-let VMIX = { titles: new Set(), active: '', preview: '' };
+let VMIX = { ovs: {}, titles: new Set(), active: '', preview: '' };
 function parseVmix(text) {
   const x = new DOMParser().parseFromString(text, 'text/xml'), ins = [...x.querySelectorAll('inputs > input')];
   const title = n => { const i = ins.find(e => e.getAttribute('number') === n); return i ? i.getAttribute('title') : ''; };
-  VMIX = { titles: new Set(ins.map(i => i.getAttribute('title'))), active: title((x.querySelector('active') || {}).textContent), preview: title((x.querySelector('preview') || {}).textContent) };
+  const ovs = {}; x.querySelectorAll('overlays > overlay').forEach(o => { const t = title(o.textContent.trim()); if (t) ovs[o.getAttribute('number')] = t; });
+  VMIX = { ovs, titles: new Set(ins.map(i => i.getAttribute('title'))), active: title((x.querySelector('active') || {}).textContent), preview: title((x.querySelector('preview') || {}).textContent) };
 }
 async function vmixState() { try { const r = await fetch('http://' + $('#host').value.trim() + '/api/', { cache: 'no-store' }); if (r.ok) parseVmix(await r.text()); } catch (e) {} return VMIX; }
 const customInput = g => store.get('inp:' + g.id, null);
+/* Overlay picker: each overlay graphic can be moved to Overlay 1-8 (vMix overlay channels; the OBS bridge does the same 1-8).
+   ch0 = the built-in number; a chosen number is saved as ch:<graphic>. */
+const OVK = ['lt', 'bug', 'ndi'], OVMAX = 8, ovName = g => g.id.replace(/^(LT|FRAME) - /, '').replace(/^BIBLESHOW - /, 'BibleShow ').replace(/^LOGO - /, 'Logo ');
+G.forEach(g => { if (!OVK.includes(g.kind)) return; g.ch0 = g.ch; const c = +store.get('ch:' + g.id, 0); if (c >= 1 && c <= OVMAX) g.ch = c; });
+const OVSHOWN = {};   // overlay number -> graphic last shown there from this panel
+function ovUsers(n, not) { return G.filter(x => OVK.includes(x.kind) && x.ch === n && x !== not); }
+function ovLabel(n, g) {
+  const u = ovUsers(n, g).map(ovName), live = VMIX.ovs[n];
+  let t = 'Overlay ' + n + ' — ' + (u.length ? (u.length > 3 ? u.slice(0, 3).join(', ') + ' +' + (u.length - 3) + ' more' : u.join(', ')) + (n === g.ch ? ' (and this)' : '') : n === g.ch ? 'only this graphic' : 'free');
+  if (n === g.ch0) t += ' · default for this';
+  if (live) t += ' · ● ON AIR: ' + (OVSHOWN[n] ? ovName(byId(OVSHOWN[n]) || { id: OVSHOWN[n] }) : live);
+  return t;
+}
+function ovFill(g) {
+  const sel = $('#ovSel'); if (!sel) return;
+  sel.innerHTML = Array.from({ length: OVMAX }, (_, i) => `<option value="${i + 1}" ${i + 1 === g.ch ? 'selected' : ''}>${esc(ovLabel(i + 1, g))}</option>`).join('');
+  const u = ovUsers(g.ch, g).map(ovName), live = VMIX.ovs[g.ch];
+  $('#ovInfo').innerHTML = (u.length ? `Shares Overlay ${g.ch} with ${esc(u.join(', '))}: they replace each other. ` : `Overlay ${g.ch} is only used by this graphic, so it can stay up with the others. `)
+    + (live ? `<b>On air now:</b> ${esc(OVSHOWN[g.ch] ? ovName(byId(OVSHOWN[g.ch]) || { id: OVSHOWN[g.ch] }) : live)}. ` : `Nothing on Overlay ${g.ch} right now. `) + 'Higher numbers show on top.';
+}
+async function ovPick(g, n) {
+  if (n === g.ch) return;
+  const u = ovUsers(n, g).map(ovName);
+  if (u.length && !await UI.confirm(`Overlay ${n} is used by ${u.join(', ')}. They will replace each other on screen. Use it anyway?`, 'Use Overlay ' + n)) { ovFill(g); return; }
+  if (VMIX.ovs[g.ch] && OVSHOWN[g.ch] === g.id) { try { await hide(g); } catch (e) {} }
+  g.ch = n; store.set('ch:' + g.id, n === g.ch0 ? null : n);
+  render(g); UI.toast(ovName(g) + ' now uses Overlay ' + n);
+}
 const fsSlot = {};
 async function target(g) {
   const c = customInput(g); if (c) return c;
+  if (g.ch0 && g.ch !== g.ch0 && g.kind !== 'ndi') return g.id;   // moved to its own overlay: its own input, so it can stay up beside the others
   const T = VMIX.titles;
   if (g.kind === 'lt' && g.ch === 1 && T.has(SLOT_LT)) return SLOT_LT;
   if (g.kind === 'layout' && T.has(SLOT_FR)) return SLOT_FR;
@@ -183,7 +213,7 @@ async function target(g) {
 // graphics marked auto:true get their own vMix browser input created the first time they are shown (e.g. the ticker)
 async function vmixKeys() { try { const t = await fetch('http://' + $('#host').value.trim() + '/api/', { cache: 'no-store' }).then(r => r.text()); return [...new DOMParser().parseFromString(t, 'text/xml').querySelectorAll('inputs > input')].map(e => e.getAttribute('key')); } catch (e) { return null; } }
 async function ensureAuto(g, inp) {
-  if (!g.auto) return;
+  if (!g.auto && !(g.ch0 && g.ch !== g.ch0 && g.kind !== 'ndi')) return;
   await vmixState(); if (!VMIX.titles.size || VMIX.titles.has(inp)) return;
   const before = new Set(await vmixKeys() || []);
   await api('AddInput', { Value: 'Browser|' + urlFor(g) });
@@ -196,7 +226,7 @@ async function ensureAuto(g, inp) {
   await ensureAuto(g, inp);
   await api('BrowserNavigate', { Input: inp, Value: urlFor(g) });
   await wait(450);
-  if (g.kind === 'lt' || g.kind === 'bug') await api('OverlayInput' + g.ch + 'In', { Input: inp });
+  if (g.kind === 'lt' || g.kind === 'bug') { await api('OverlayInput' + g.ch + 'In', { Input: inp }); OVSHOWN[g.ch] = g.id; }
   else if (g.kind === 'fs') await api('PreviewInput', { Input: inp });
   log('✔ ' + inp + (g.kind === 'fs' ? ' updated and sent to PREVIEW' : ' updated and shown'));
 }
@@ -204,7 +234,7 @@ async function hide(g) {
   const inp = await target(g);
   await api('BrowserNavigate', { Input: inp, Value: urlFor(g, { out: 1 }) });
   await wait(900);
-  await api('OverlayInput' + g.ch + 'Out', { Input: inp });
+  await api('OverlayInput' + g.ch + 'Out', { Input: inp }); if (OVSHOWN[g.ch] === g.id) delete OVSHOWN[g.ch];
   log('✔ ' + inp + ' hidden');
 }
 async function update(g) { const inp = await target(g); await api('BrowserNavigate', { Input: inp, Value: urlFor(g) }); log('✔ ' + inp + ' updated (animation replays)'); return inp; }
@@ -222,6 +252,7 @@ function render(g) {
   else btns = `<button class="b go" data-a="update">Update in vMix</button>`;
   const ps = store.get('pre:' + g.id, []);
   $('#form').innerHTML = `<div class="card"><h2>${g.id.replace(/^\w+ - /, '')}</h2><p class="hint">${g.hint || ''}</p>
+    ${OVK.includes(g.kind) ? `<label>Overlay number</label><div style="display:flex;gap:6px"><select id="ovSel" style="flex:1"></select>${g.ch !== g.ch0 ? `<button class="b" id="ovReset" type="button">Reset to ${g.ch0}</button>` : ''}</div><p class="hint" id="ovInfo" style="margin:4px 0 0"></p>` : ''}
     <label>vMix input name (blank = automatic)</label><input type="text" id="inp" value="${esc(customInput(g) || '')}" placeholder="automatic: shared slot, or ${esc(g.inp || g.id)}">
     ${fields}
     <div class="btns">${btns}<button class="b" data-a="copy">Copy URL</button></div>
@@ -229,6 +260,7 @@ function render(g) {
     <div class="presets">${ps.map((p, i) => `<button data-p="${i}">${p.n}<i data-del="${i}">✕</i></button>`).join('')}</div></div>`;
   $('#form').querySelectorAll('[data-k]').forEach(el => el.addEventListener('input', () => { vals[el.dataset.k] = el.value; store.set('vals:' + g.id, vals); preview(); }));
   $('#inp').addEventListener('change', e => store.set('inp:' + g.id, e.target.value.trim() || null));
+  if ($('#ovSel')) { ovFill(g); vmixState().then(() => { if (cur === g) ovFill(g); }); $('#ovSel').onchange = e => ovPick(g, +e.target.value); if ($('#ovReset')) $('#ovReset').onclick = () => ovPick(g, g.ch0); }
   $('#form').querySelectorAll('[data-a]').forEach(b => b.onclick = () => ({
     show: () => show(g), hide: () => hide(g), update: () => update(g), take: () => take(g), fade: () => fade(g),
     ndiOn: () => api('OverlayInput' + g.ch + 'In', { Input: inputName(g) }).then(() => log('✔ BibleShow on Overlay ' + g.ch)),

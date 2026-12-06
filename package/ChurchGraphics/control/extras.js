@@ -939,7 +939,7 @@
       if (!busy.includes(r)) return r;
       const slot = freeSlot(s, busy); await ensureBrowser(slot, urlFor(g)); return slot;
     }
-    if (g.kind === 'lt' && g.ch === 1) { await ensureBrowser(IH.lt, urlFor(g)); return IH.lt; }
+    if (g.kind === 'lt' && (g.ch0 || g.ch) === 1) { await ensureBrowser(IH.lt, urlFor(g)); return IH.lt; }
     return rawTarget(g);
   };
   window.target = target;

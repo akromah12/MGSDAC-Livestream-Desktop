@@ -2,7 +2,7 @@
    The panel keeps speaking vMix's Web API; in OBS mode this file answers those calls through OBS WebSocket (built
    into OBS 28+, port 4455; the panel server hands over the password from OBS's settings on this PC). Nothing else
    in the panel changes, so the Program Rundown, layouts, videos, music, presentations, highlights and recording work
-   the same in both apps. How the vMix ideas map onto the OBS setup made by obs\Set up OBS.cmd:
+   the same in both apps. How the vMix ideas map onto the OBS setup made by Tools > Set up OBS scenes:
      vMix input          = an OBS scene (its picture is the source "<name> [src]" inside it); key = scene UUID
      Preview / Program   = OBS studio mode (Fade / Cut / Stinger transitions)
      Overlay channels    = the scene "OVERLAYS", nested on top of every scene; a channel shows that input's source there
@@ -470,14 +470,14 @@
     if (r.error) { offered = false; UI.alert(r.error, 'warning'); } else UI.toast('OBS is set up. The panel connects when OBS has opened.');
   }
   async function onConnect() {
-    // this package's OBS scenes (made by obs\Set up OBS.cmd): switch OBS to them, so ANZGAC and MGSDA can share one OBS
+    // this package's OBS scenes (made by Tools > Set up OBS scenes): switch OBS to them, so ANZGAC and MGSDA can share one OBS
     const cl = (await tryReq('GetSceneCollectionList')) || {}; collection = cl.currentSceneCollectionName || '';
     if (wantCollection && collection !== wantCollection && (cl.sceneCollections || []).includes(wantCollection)) {
       if (window.UI) UI.toast('Switching OBS to the "' + wantCollection + '" scenes…', 'info');
       const pl = (await tryReq('GetProfileList')) || {}; if ((pl.profiles || []).includes(wantCollection) && pl.currentProfileName !== wantCollection) await tryReq('SetCurrentProfile', { profileName: wantCollection });
       await tryReq('SetCurrentSceneCollection', { sceneCollectionName: wantCollection }); collection = wantCollection; inval(); await wait(1500);
     } else if (wantCollection && collection !== wantCollection && window.UI) {
-      if (canSetup) offerSetup(); else UI.toast('OBS has no "' + wantCollection + '" scenes yet: run obs\\Set up OBS.cmd (with OBS closed).', 'warning');
+      if (canSetup) offerSetup(); else UI.toast('OBS has no "' + wantCollection + '" scenes yet: close OBS and use Tools > Set up OBS scenes… in the app.', 'warning');
     }
     await tryReq('SetStudioModeEnabled', { studioModeEnabled: true });
     try { await refreshLyrics(); } catch (e) {}

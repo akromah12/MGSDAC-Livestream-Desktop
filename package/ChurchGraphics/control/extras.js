@@ -26,7 +26,7 @@
     store.set(name, data);
     clearTimeout(saveT[name]);
     saveT[name] = setTimeout(async () => {
-      if (!SERVED) { status('Saved in this browser only (open the panel with Start Control Panel to save to file)'); return; }
+      if (!SERVED) { status('Saved in this browser only (open the panel in the desktop app to save to file)'); return; }
       try {
         const r = await fetch('/__data/' + name, { method: 'POST', headers: { 'X-Panel': '1', 'Content-Type': 'application/json' }, body: JSON.stringify(data, null, 1) });
         status(r.ok ? '✔ Saved to file ' + new Date().toLocaleTimeString() : '✖ Could not save to file (' + r.status + '), kept in this browser');
@@ -290,7 +290,7 @@
       tr.querySelectorAll('[data-f]').forEach(el => el.oninput = () => { x[el.dataset.f] = el.value; saveGU(); if (el.dataset.f === 'photo') tr.querySelector('img').src = imgURL(x.photo); });
       tr.querySelector('[data-up]').onchange = async e => {
         const f = e.target.files[0]; if (!f) return;
-        if (!SERVED) { UI.alert('Open the panel with Start Control Panel to upload photos.', 'warning'); return; }
+        if (!SERVED) { UI.alert('Open the panel in the desktop app to upload photos.', 'warning'); return; }
         const name = (x.name || 'guest').replace(/[^\w\- ]/g, '').trim().replace(/\s+/g, '-').toLowerCase() + '-' + Date.now().toString(36) + (f.name.match(/\.\w+$/) || ['.jpg'])[0].toLowerCase();
         const r = await fetch('/__upload?f=' + encodeURIComponent(name), { method: 'POST', headers: { 'X-Panel': '1' }, body: f });
         if (r.ok) { x.photo = await r.text(); saveGU(); drawGuests(); log('✔ Photo saved as images\\' + x.photo.replace('/', '\\')); } else UI.alert('Upload failed (' + r.status + '). Use a PNG or JPG under 15 MB.', 'error');
@@ -326,7 +326,7 @@
   }
   async function drawVX() {
     const t = $('#vt'); if (!t) return;
-    try { await fetchVX(); } catch (e) { t.innerHTML = '<tr><td class="hint">Could not read vMix. Check the green dot at the top right and that the panel was opened with Start Control Panel.</td></tr>'; return; }
+    try { await fetchVX(); } catch (e) { t.innerHTML = '<tr><td class="hint">Could not read vMix. Check the green dot at the top right and that the panel was opened in the desktop app.</td></tr>'; return; }
     $('#vxP').textContent = VXpreset ? 'Preset: ' + VXpreset : '';
     t.innerHTML = '<tr><th>#</th><th>Name in vMix</th><th>Type</th><th></th></tr>' + VX.map(v => `<tr draggable="true" data-k="${v.key}">
       <td><input class="vn" value="${v.num}" style="width:52px;text-align:center" title="Type a new position and press Enter"></td>
@@ -421,7 +421,7 @@
       <div id="pres"><p class="hint">Reading vMix…</p></div>
       <h3 style="margin:22px 0 6px;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)">Files in the presentations folder</h3><div id="presLib" class="hint">…</div></div>`;
     $('#ifr').src = 'about:blank'; $('#url').textContent = '';
-    $('#presAdd').onclick = () => { if (!SERVED) { UI.alert('Open the panel with Start Control Panel to add presentations.', 'warning'); return; } $('#presFile').click(); };
+    $('#presAdd').onclick = () => { if (!SERVED) { UI.alert('Open the panel in the desktop app to add presentations.', 'warning'); return; } $('#presFile').click(); };
     $('#presFile').onchange = async e => {
       const f = e.target.files[0]; e.target.value = ''; if (!f) return;
       $('#presMsg').textContent = 'Copying ' + f.name + '…';
@@ -441,7 +441,7 @@
   }
   async function presLib() {
     const box = document.getElementById('presLib'); if (!box) return;
-    if (!SERVED) { box.textContent = 'Open the panel with Start Control Panel to see the presentations folder.'; return; }
+    if (!SERVED) { box.textContent = 'Open the panel in the desktop app to see the presentations folder.'; return; }
     try { presFiles = await fetch('/__pres', { cache: 'no-store' }).then(r => r.json()); } catch (e) { presFiles = []; }
     const loaded = new Set(presList().map(v => presName(v).toLowerCase()));
     box.innerHTML = presFiles.length ? presFiles.map((p, i) => `<div style="display:flex;gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line)"><span style="flex:1">${esc(p.name)} <i style="color:var(--mut)">${p.mb} MB</i></span>${loaded.has(p.name.toLowerCase()) ? '<span style="font-size:11px;color:var(--mut)">in vMix</span>' : `<button class="sb" data-pl="${i}">Add to vMix</button>`}</div>`).join('') : 'No files yet. Use "+ Add PowerPoint file".';
@@ -767,7 +767,7 @@
       <div class="bar"><button class="sb" data-m="loadall">Load all songs</button><button class="sb stop" data-m="clear">Clear playlist</button></div>
       <h3 class="msec">Songs in the music folder</h3><div id="musLib" class="hint">…</div></div>`;
     $('#ifr').src = 'about:blank'; $('#url').textContent = '';
-    $('#musAdd').onclick = () => { if (!SERVED) { UI.alert('Open the panel with Start Control Panel to add music.', 'warning'); return; } $('#musFile').click(); };
+    $('#musAdd').onclick = () => { if (!SERVED) { UI.alert('Open the panel in the desktop app to add music.', 'warning'); return; } $('#musFile').click(); };
     $('#musFile').onchange = async e => {
       const files = [...e.target.files]; e.target.value = ''; if (!files.length) return;
       for (const f of files) {
@@ -800,7 +800,7 @@
   }
   async function musLibDraw() {
     const box = document.getElementById('musLib'); if (!box) return;
-    if (!SERVED) { box.textContent = 'Open the panel with Start Control Panel to see the music folder.'; return; }
+    if (!SERVED) { box.textContent = 'Open the panel in the desktop app to see the music folder.'; return; }
     await musLib(); const m = musInput(), inList = new Set(((m && m.items) || []).map(p => p.toLowerCase()));
     box.innerHTML = musFiles.length ? musFiles.map((f, i) => `<div class="mrow"><span>${esc(songName(f.name))} <i>${f.mb} MB</i></span>${inList.has(f.path.toLowerCase()) ? '<em>in playlist</em>' : `<button class="sb" data-ml="add" data-i="${i}">+ Playlist</button>`}<button class="sb go" data-ml="play" data-i="${i}">▶ Play now</button></div>`).join('') : 'No songs yet. Use "+ Add music files".';
     box.querySelectorAll('[data-ml]').forEach(b => b.onclick = async () => {
@@ -1021,7 +1021,7 @@
   const fmt = s => { s = Math.max(0, +s || 0); const m = Math.floor(s / 60); return m + ':' + (s - m * 60).toFixed(1).padStart(4, '0'); };
   const getJSON = u => fetch(u, { cache: 'no-store' }).then(r => r.json()).catch(() => null);
   const postJSON = (u, o) => fetch(u, { method: 'POST', headers: { 'X-Panel': '1', 'Content-Type': 'application/json' }, body: JSON.stringify(o) }).then(r => r.json()).catch(() => null);
-  const needServed = what => { if (SERVED) return true; UI.alert('Open the panel with Start Control Panel to use ' + what + '.', 'warning'); return false; };
+  const needServed = what => { if (SERVED) return true; UI.alert('Open the panel in the desktop app to use ' + what + '.', 'warning'); return false; };
 
   // iPad / phone: open this panel on another device on the same Wi-Fi, protected by a PIN (set here, on the PC)
   async function remotePage() {
@@ -1029,11 +1029,11 @@
     if (window.PANEL_REMOTE) { $('#form').innerHTML = `<div class="card"><h2>iPad / phone</h2><p class="hint">You are using the panel from another device. The PIN and the address can only be changed on the PC.</p></div>`; return; }
     if (!needServed('iPad access')) return;
     const r = await getJSON('/__remote');
-    if (!r) { $('#form').innerHTML = `<div class="card"><h2>iPad / phone</h2><p class="hint">Close the Control Panel server window and open <b>Start Control Panel</b> again, then come back here.</p></div>`; return; }
+    if (!r) { $('#form').innerHTML = `<div class="card"><h2>iPad / phone</h2><p class="hint">The app's panel server did not answer: use <b>Tools &gt; Reload panel</b> in the app, then come back here.</p></div>`; return; }
     const urls = (r.addrs || []).map(a => ({ url: 'http://' + a.ip + ':' + r.port + '/', name: a.name }));
     $('#form').innerHTML = `<div class="card"><h2>iPad / phone</h2>
       <p class="hint">Run the panel from an iPad, tablet or phone on the <b>same Wi-Fi</b> as this PC. vMix or OBS, the graphics and the files all stay on this PC; the device is only the remote. Other devices must enter the PIN below.</p>
-      ${r.lan ? '' : `<div class="note"><b>Network access is off.</b> In the <code>control</code> folder double-click <b>Allow iPad access (run once).cmd</b> and click <b>Yes</b>. Then close the Control Panel server window and open <b>Start Control Panel</b> again.</div>`}
+      ${r.lan ? '' : `<div class="note"><b>Network access is off.</b> Quit the app and open it again; if your firewall asks, allow the app on private networks.</div>`}
       <label>PIN for other devices (4 to 8 digits)</label>
       <div class="bar"><input type="text" id="rmPin" inputmode="numeric" maxlength="8" value="${esc(r.pin || '')}" placeholder="e.g. 4826" style="max-width:160px;font-size:20px;letter-spacing:4px">
         <button class="sb" id="rmSave">Save PIN</button>${r.pin ? '<button class="sb" id="rmOff">Turn off other devices</button>' : ''}</div>
@@ -1092,7 +1092,7 @@
   }
   async function recList() {
     const box = document.getElementById('recList'); if (!box) return;
-    if (!SERVED) { box.textContent = 'Open the panel with Start Control Panel to see recordings.'; return; }
+    if (!SERVED) { box.textContent = 'Open the panel in the desktop app to see recordings.'; return; }
     const l = await getJSON('/__videos?in=recordings') || [];
     box.innerHTML = l.length ? l.slice(0, 30).map((f, i) => `<div class="mrow"><span>${esc(f.name)} <i>${f.mb} MB · ${f.date}</i></span></div>`).join('') : 'No recordings in this folder yet.';
   }
@@ -1127,7 +1127,7 @@
   async function vidLib() {
     for (const [id, which] of [['vidLib', 'videos'], ['vidHl', 'highlights']]) {
       const box = document.getElementById(id); if (!box) return;
-      if (!SERVED) { box.textContent = 'Open the panel with Start Control Panel to see the files.'; continue; }
+      if (!SERVED) { box.textContent = 'Open the panel in the desktop app to see the files.'; continue; }
       const l = await getJSON('/__videos?in=' + which) || [];
       const inV = new Set(vidList().map(v => (v.title || '').toLowerCase()));
       box.innerHTML = l.length ? l.map((f, i) => `<div class="mrow"><span>${esc(f.name)} <i>${f.mb} MB</i></span>${inV.has(f.name.toLowerCase()) ? '<em>in vMix</em>' : `<button class="sb go" data-vl="${i}">Add to vMix</button>`}<button class="sb" data-vr="${i}">+ Rundown</button></div>`).join('') : 'None yet.';

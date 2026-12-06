@@ -4,6 +4,7 @@
 // panel saves rundowns, uploads and recordings there), starts the panel's local server and opens the panel window.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod installers;
 mod obs_setup;
 mod server;
 mod sync;
@@ -137,7 +138,9 @@ fn main() {
             let conf = app.path().app_local_data_dir()?;
             let conf_w = conf.clone();
             let root = resolve_root(&conf);
-            sync::sync(&res, &root, env!("CARGO_PKG_VERSION"))?;
+            // version + the commit GitHub built it from: a rebuild of the same version still refreshes the data folder
+            let build = format!("{}+{}", env!("CARGO_PKG_VERSION"), option_env!("GITHUB_SHA").map(|s| &s[..s.len().min(7)]).unwrap_or("local"));
+            sync::sync(&res, &root, &build)?;
             let ctx = Arc::new(server::Ctx::new(root.clone(), PORT, conf));
             let started = server::start(ctx.clone());
             // vMix presets and OBS scenes point at this data folder, with every input named (LT - ..., FS - ..., NDI ...)
@@ -169,13 +172,15 @@ fn main() {
             }
 
             let setup_obs = MenuItemBuilder::with_id("setup_obs", "Set up OBS scenes...").build(app)?;
+            let inst_bs = MenuItemBuilder::with_id("inst_bs", "Install BibleShow themes").build(app)?;
+            let inst_ld = MenuItemBuilder::with_id("inst_ld", "Install LyricDisplay templates").build(app)?;
             let open_data = MenuItemBuilder::with_id("open_data", "Open graphics folder").build(app)?;
             let move_data = MenuItemBuilder::with_id("move_data", "Change data folder...").build(app)?;
             let open_manuals = MenuItemBuilder::with_id("open_manuals", "Open manuals").build(app)?;
             let reload = MenuItemBuilder::with_id("reload", "Reload panel").accelerator("CmdOrCtrl+R").build(app)?;
             let remote = MenuItemBuilder::with_id("remote", "Control another computer...").build(app)?;
             let home = MenuItemBuilder::with_id("home", "Back to this computer").build(app)?;
-            let tools = SubmenuBuilder::new(app, "Tools").items(&[&remote, &home]).separator().items(&[&setup_obs, &open_data, &move_data, &open_manuals, &reload]).build()?;
+            let tools = SubmenuBuilder::new(app, "Tools").items(&[&remote, &home]).separator().items(&[&setup_obs, &inst_bs, &inst_ld]).separator().items(&[&open_data, &move_data, &open_manuals, &reload]).build()?;
             let edit = SubmenuBuilder::new(app, "Edit").undo().redo().separator().cut().copy().paste().select_all().build()?;
             let mut menu = MenuBuilder::new(app);
             if cfg!(target_os = "macos") {
@@ -191,6 +196,8 @@ fn main() {
                 let ctx = app.state::<Arc<server::Ctx>>().inner().clone();
                 match e.id().as_ref() {
                     "setup_obs" => { let m = match obs_setup::run(&ctx) { Ok(m) => m, Err(e) => e }; say(app, &m); }
+                    "inst_bs" => { let m = match installers::bibleshow(&ctx.root) { Ok(m) => m, Err(e) => e }; say(app, &m); }
+                    "inst_ld" => { let m = match installers::lyricdisplay(&ctx.root) { Ok(m) => m, Err(e) => e }; say(app, &m); }
                     "open_data" => server::open_folder(&ctx.root),
                     "move_data" => change_root(app.clone(), ctx),
                     "open_manuals" => server::open_folder(&ctx.root.join("manuals")),

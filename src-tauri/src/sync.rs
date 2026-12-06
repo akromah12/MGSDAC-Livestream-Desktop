@@ -17,7 +17,24 @@ pub fn sync(src: &Path, dst: &Path, version: &str) -> io::Result<()> {
     let same = fs::read_to_string(&stamp).map(|v| v.trim() == version).unwrap_or(false);
     if same && GFX_DIRS.iter().any(|g| dst.join(g).join("control").join("Control Panel.html").exists()) { return Ok(()); }
     copy_dir(src, dst, src)?;
+    prune(src, dst);
     fs::write(stamp, version)
+}
+
+/// folders that only hold the app's own files: files the app no longer ships are removed (old manuals, old scripts)
+const APP_DIRS: &[&str] = &["manuals", "tools"];
+fn prune(src: &Path, dst: &Path) {
+    for d in APP_DIRS {
+        let (s, t) = (src.join(d), dst.join(d));
+        if !t.is_dir() { continue; }
+        if !s.is_dir() { let _ = fs::remove_dir_all(&t); continue; }
+        if let Ok(list) = fs::read_dir(&t) {
+            for e in list.flatten() {
+                let p = e.path();
+                if !s.join(e.file_name()).exists() { if p.is_dir() { let _ = fs::remove_dir_all(&p); } else { let _ = fs::remove_file(&p); } }
+            }
+        }
+    }
 }
 
 /// how many files and bytes are in a folder (for the progress bar when the data folder moves)

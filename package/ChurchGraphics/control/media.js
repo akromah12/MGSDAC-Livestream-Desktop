@@ -109,7 +109,7 @@
     document.querySelectorAll('nav button').forEach(b => b.classList.remove('on')); $('#navIMG').classList.add('on');
     document.querySelector('main').classList.add('wide'); cur = null;
     $('#ifr').src = 'about:blank'; $('#url').textContent = '';
-    if (!SERVED) { $('#form').innerHTML = '<div class="card"><h2>Images</h2><p class="hint">Open the panel with Start Control Panel (or the desktop app) to add pictures.</p></div>'; return; }
+    if (!SERVED) { $('#form').innerHTML = '<div class="card"><h2>Images</h2><p class="hint">Open the panel in the desktop app to add pictures.</p></div>'; return; }
     const logoAll = store.get('logoAll', '');
     const tile = (x, kind) => `<div class="cg-tile ${kind === 'logos' && x.rel === logoAll ? 'on' : ''}"><img src="${escH(x.url)}" loading="lazy" alt="">
       <div class="nm">${escH(kind === 'backgrounds' ? bgLabel(x.rel).replace('★ ', '') : x.name)} <i>${x.mb} MB</i></div><div class="ac">

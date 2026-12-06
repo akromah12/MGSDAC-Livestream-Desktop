@@ -374,6 +374,11 @@ fn route(req: &Req, r: &mut BufReader<TcpStream>, o: &mut Out, ctx: &Ctx) -> std
             let msg = crate::obs_setup::run(ctx);
             match msg { Ok(m) => o.json(&json!({ "ok": true, "message": m })), Err(e) => o.json(&json!({ "error": e })) }
         }
+        // PTZ cameras: one command at a time, sent from this computer (see ptz.rs)
+        "/__ptz" if post => {
+            let b = match body_string(r, req, 2048) { Some(b) => b, None => return o.status(413) };
+            match crate::ptz::send(&b) { Ok(()) => o.json(&json!({ "ok": true })), Err(e) => o.json(&json!({ "error": e })) }
+        }
         "/__images" => images(req, r, o, ctx),
         "/__imgdel" if post => {
             let (dir, _, _) = match img_dir(ctx, &req.q("in")) { Some(x) => x, None => return o.status(400) };

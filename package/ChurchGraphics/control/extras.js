@@ -153,7 +153,7 @@
     if (act === 'prev') { if (g.kind === 'ndi') await api('PreviewInput', { Input: inputName(g) }); else { const inp = await target(g); if (g.kind === 'fs' && g.f.some(f => f[0] === 'music')) musArm(g, Object.assign({}, it.v), inp); await api('BrowserNavigate', { Input: inp, Value: urlFor(g) }); await wait(400); await api('PreviewInput', { Input: inp }); } log('✔ ' + short(g.id) + ' in PREVIEW'); return; }
     if (g.kind === 'lt' || g.kind === 'bug') await show(g);
     else if (g.kind === 'fs') await (act === 'sting' ? take(g) : fade(g));
-    else if (g.kind === 'ndi') { if (g.id === 'BIBLESHOW - Lower Third') await api('OverlayInput' + g.ch + 'In', { Input: inputName(g) }); else await api(act === 'sting' ? 'Stinger1' : 'Fade', { Input: inputName(g), Duration: 1000 }); }
+    else if (g.kind === 'ndi') { if (g.id === 'BIBLESHOW - Lower Third' || g.nm === 'lt') await api('OverlayInput' + g.ch + 'In', { Input: inputName(g) }); else await api(act === 'sting' ? 'Stinger1' : 'Fade', { Input: inputName(g), Duration: 1000 }); }
     else await update(g);
     onAir = it.id; drawRows();
   }
@@ -162,7 +162,7 @@
     const prev = curList().items.find(x => x.id === onAir);
     if (prev && prev.id !== it.id) {
       const pg = byId(prev.g), ng = byId(it.g);
-      const ov = g => g && (g.kind === 'lt' || g.kind === 'bug' || g.id === 'BIBLESHOW - Lower Third');
+      const ov = g => g && (g.kind === 'lt' || g.kind === 'bug' || g.id === 'BIBLESHOW - Lower Third' || g.nm === 'lt');
       if (ov(pg) && !pg.keep && !(ov(ng) && (await target(pg)) === (await target(ng)) && pg.ch === ng.ch)) { await runAction(prev, 'hide'); await wait(650); }
     }
     selId = it.id; await runAction(it, act || 'go'); edit();
@@ -894,7 +894,7 @@
   // BOTH: in-house gets its own copy of a live graphic (same page and text), so a live input is never shown in-house
   // and a later LIVE-only change can never alter the in-house picture. Text updates are mirrored to the copy.
   const lastNav = {}, ihMirror = {};
-  const SHARED = /^(FS - Hymn Lyrics|LT - Hymn Lyrics|LOGO - Bug|LT - Ticker|BIBLESHOW - NDI|LAYOUT|FRAME - Layout|MUSIC)$/;
+  const SHARED = /^(FS - Hymn Lyrics|LT - Hymn Lyrics|LOGO - Bug|LT - Ticker|BIBLESHOW - NDI|LYRICS - NDI Lower Third|LYRICS - NDI Full Screen|LAYOUT|FRAME - Layout|MUSIC)$/;
   async function ihCopy(input, isLT) {
     const url = lastNav[input]; if (!url || SHARED.test(input)) return input;
     let slot; if (isLT) slot = IH.lt; else { const s = await ihState(); slot = s && s.ih === IH.slots[0] ? IH.slots[1] : IH.slots[0]; }

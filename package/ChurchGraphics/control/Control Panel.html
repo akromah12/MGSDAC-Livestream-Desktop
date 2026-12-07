@@ -95,6 +95,8 @@ const G = [
  {g:'Full Screens', id:'FS - Image', kind:'fs', hint:'Any picture full screen: a poster, flyer or photo. Press Choose&hellip; to pick a picture from this computer (or use the &#128444; Images page). Fit: contain shows the whole picture on the background, cover fills the screen.', f:[['img','Picture (images folder)'],['fit','Fit',['contain','cover']],['caption','Caption (optional)'],['bg','Background','bg']]},
  {g:'Hymns (LyricDisplay)', id:'LT - Hymn Lyrics', kind:'lt', ch:3, inp:'LT - Hymn Lyrics', hint:'Follows LyricDisplay automatically (number, title, verse, English + Twi). Just pick the hymn and lines in LyricDisplay.', f:[['book','Book line (blank = automatic)'],['kind','Hymn / Song label (blank = automatic)']]},
  {g:'Hymns (LyricDisplay)', id:'FS - Hymn Lyrics', kind:'fs', inp:'FS - Hymn Lyrics', hint:'Full-screen hymn on the music background. Follows LyricDisplay automatically.', f:[['book','Book line (blank = automatic)'],['kind','Hymn / Song label (blank = automatic)'],['left','Footer left'],['right','Footer right']]},
+ {g:'Hymns (LyricDisplay)', id:'LYRICS - NDI Lower Third', kind:'ndi', nm:'lt', src:'LyricDisplay', ch:3, hint:'Hymn lyrics as a lower third over NDI, for when LyricDisplay runs on another PC (the normal LT - Hymn Lyrics needs it on this PC). In LyricDisplay: <b>Output 1</b> → template <b>MGSDA NDI - Lower Third</b> (dark band at the bottom, the rest see-through) and NDI on for Output 1. vMix / OBS input <b>LYRICS - NDI Lower Third</b> (source “PC name (LyricDisplay Output 1)”).', f:[]},
+ {g:'Hymns (LyricDisplay)', id:'LYRICS - NDI Full Screen', kind:'ndi', nm:'fs', src:'LyricDisplay', hint:'Full-screen hymn lyrics over NDI, with the church background, for when LyricDisplay runs on another PC. In LyricDisplay: <b>Output 2</b> → template <b>MGSDA NDI - Full Screen</b> and NDI on for Output 2. vMix / OBS input <b>LYRICS - NDI Full Screen</b> (source “PC name (LyricDisplay Output 2)”).', f:[]},
  {g:'Logo', id:'LOGO - Bug', kind:'bug', ch:4, keep:true, hint:'Corner logo with a 3D spin every N seconds. Put on Overlay 4 for the whole stream.', f:[['tag','Tag under logo (blank = none)'],['spin','Spin every (seconds, 0 = off)'],['pos','Position (tr, tl, br, bl)'],['opacity','Opacity (0.3 – 1)']]},
  {g:'Logo', id:'LOGO - Reveal', kind:'fs', hint:'Animated logo build. Transparent by default; choose a background for a full-screen opener.', f:[['org','Name'],['event','Event line'],['tagline','Theme line'],['loop','Replay every (seconds, blank = once)'],['bg','Background (optional)','bg']]},
  {g:'Logo', id:'LOGO - Spin Loop', kind:'fs', hint:'Holding screen with the logo turning in 3D.', f:[['line1','Line 1'],['line2','Line 2'],['bg','Background','bg']]},
@@ -248,7 +250,7 @@ function render(g) {
   let btns = '';
   if (g.kind === 'lt' || g.kind === 'bug') btns = `<button class="b go" data-a="show">SHOW (Overlay ${g.ch})</button><button class="b stop" data-a="hide">HIDE</button><button class="b" data-a="update">Update text only</button>`;
   else if (g.kind === 'fs') btns = `<button class="b nv" data-a="show">Update → PREVIEW</button><button class="b go" data-a="fade">Fade to PROGRAM</button><button class="b go" data-a="take">Stinger to PROGRAM</button>`;
-  else if (g.kind === 'ndi') btns = `<button class="b go" data-a="ndiOn">LOWER THIRD ON (Overlay ${g.ch})</button><button class="b stop" data-a="ndiOff">OFF</button><button class="b nv" data-a="ndiPrev">Full screen → PREVIEW</button><button class="b go" data-a="ndiFade">Fade to PROGRAM</button><button class="b go" data-a="ndiTake">Stinger to PROGRAM</button>`;
+  else if (g.kind === 'ndi') btns = (g.nm !== 'fs' ? `<button class="b go" data-a="ndiOn">LOWER THIRD ON (Overlay ${g.ch})</button><button class="b stop" data-a="ndiOff">OFF</button>` : '') + (g.nm !== 'lt' ? `<button class="b nv" data-a="ndiPrev">Full screen → PREVIEW</button><button class="b go" data-a="ndiFade">Fade to PROGRAM</button><button class="b go" data-a="ndiTake">Stinger to PROGRAM</button>` : '');
   else btns = `<button class="b go" data-a="update">Update in vMix</button>`;
   const ps = store.get('pre:' + g.id, []);
   $('#form').innerHTML = `<div class="card"><h2>${g.id.replace(/^\w+ - /, '')}</h2><p class="hint">${g.hint || ''}</p>
@@ -263,11 +265,11 @@ function render(g) {
   if ($('#ovSel')) { ovFill(g); vmixState().then(() => { if (cur === g) ovFill(g); }); $('#ovSel').onchange = e => ovPick(g, +e.target.value); if ($('#ovReset')) $('#ovReset').onclick = () => ovPick(g, g.ch0); }
   $('#form').querySelectorAll('[data-a]').forEach(b => b.onclick = () => ({
     show: () => show(g), hide: () => hide(g), update: () => update(g), take: () => take(g), fade: () => fade(g),
-    ndiOn: () => api('OverlayInput' + g.ch + 'In', { Input: inputName(g) }).then(() => log('✔ BibleShow on Overlay ' + g.ch)),
-    ndiOff: () => api('OverlayInput' + g.ch + 'Out', { Input: inputName(g) }).then(() => log('✔ BibleShow off')),
-    ndiPrev: () => api('PreviewInput', { Input: inputName(g) }).then(() => log('✔ BibleShow in PREVIEW')),
-    ndiFade: () => api('Fade', { Input: inputName(g), Duration: 1000 }).then(() => log('✔ faded to BibleShow')),
-    ndiTake: () => api('Stinger1', { Input: inputName(g) }).then(() => log('✔ stinger to BibleShow')),
+    ndiOn: () => api('OverlayInput' + g.ch + 'In', { Input: inputName(g) }).then(() => log('✔ ' + (g.src || 'BibleShow') + ' on Overlay ' + g.ch)),
+    ndiOff: () => api('OverlayInput' + g.ch + 'Out', { Input: inputName(g) }).then(() => log('✔ ' + (g.src || 'BibleShow') + ' off')),
+    ndiPrev: () => api('PreviewInput', { Input: inputName(g) }).then(() => log('✔ ' + (g.src || 'BibleShow') + ' in PREVIEW')),
+    ndiFade: () => api('Fade', { Input: inputName(g), Duration: 1000 }).then(() => log('✔ faded to ' + (g.src || 'BibleShow'))),
+    ndiTake: () => api('Stinger1', { Input: inputName(g) }).then(() => log('✔ stinger to ' + (g.src || 'BibleShow'))),
     copy: () => { navigator.clipboard.writeText(urlFor(g)); log('✔ URL copied'); },
     save: async () => { const n = await UI.prompt('Name this preset', Object.values(vals).find(v => v) || 'Preset'); if (!n) return; ps.push({ n, v: { ...vals } }); store.set('pre:' + g.id, ps); render(g); UI.toast('Preset saved'); },
     clear: () => { store.set('vals:' + g.id, {}); render(g); },
@@ -305,7 +307,7 @@ async function showDefaults(g) {
 }
 let pvT;
 function preview() { clearTimeout(pvT); pvT = setTimeout(() => {
-  if (cur && cur.kind === 'ndi') { $('#ifr').src = 'about:blank'; $('#url').textContent = 'BibleShow is previewed in BibleShow itself and in vMix (input "' + inputName(cur) + '").'; return; }
+  if (cur && cur.kind === 'ndi') { $('#ifr').src = 'about:blank'; $('#url').textContent = (cur.src || 'BibleShow') + ' is previewed in ' + (cur.src || 'BibleShow') + ' itself and in vMix (input "' + inputName(cur) + '").'; return; }
   $('#ifr').src = urlFor(cur, null, PV); $('#url').textContent = urlFor(cur); }, 250); }
 function scale() { const w = $('#frame').clientWidth; $('#ifr').style.transform = `scale(${w / 1920})`; }
 addEventListener('resize', scale);
@@ -365,7 +367,7 @@ function setup() {
       if (!k) { fail.push(it.name); out('✕ ' + it.name + ': not added'); continue; }
       await api('SetInputName', { Input: k, Value: it.name }); await wait(300); made++; out('✔ ' + it.name);
     }
-    const msg = `Added ${made}, already there ${skip}` + (fail.length ? `, not added: ${fail.join(', ')}` + (fail.some(n => /NDI/.test(n)) ? ' (NDI: add it in vMix with Add Input → NDI and name it BIBLESHOW - NDI)' : '') : '');
+    const msg = `Added ${made}, already there ${skip}` + (fail.length ? `, not added: ${fail.join(', ')}` + (fail.some(n => /NDI/.test(n)) ? ' (NDI: add it in vMix with Add Input → NDI and give it the name above, e.g. BIBLESHOW - NDI or LYRICS - NDI Lower Third)' : '') : '');
     out(msg); log('✔ Setup: ' + msg); if (!obs && made) UI.toast('Done. Now vMix → Save Preset to keep them.');
   }
   $('#runAll').onclick = () => run(() => true);

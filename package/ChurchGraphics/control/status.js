@@ -140,8 +140,8 @@
     placeWarn();
     wb.innerHTML = w.map(([k, t, x]) => `<div class="w ${k}">⚠ ${esc(t)}${x ? '<button data-x="' + x + '" title="Hide this warning">✕</button>' : ''}</div>`).join('');
     el.innerHTML = (S.master ? `<span class="mm ${S.master.muted ? 'muted' : ''}" title="Master audio${S.master.muted ? ' (MUTED)' : ''}"><i style="width:${((dB(S.master.level) + 60) / 60 * 100).toFixed(0)}%"></i></span>` : '')
-      + `<span class="pill ${S.live ? 'live' : ''}">${S.live ? '● LIVE ' + hms(S.liveSecs) : 'OFF AIR'}</span>`
-      + (S.rec ? `<span class="pill rec">● REC ${hms(S.recSecs)}</span>` : '');
+      + `<span class="pill ${S.live ? 'live' : ''}">${S.live ? (window.ic ? ic('radio') : '●') + ' LIVE ' + hms(S.liveSecs) : 'OFF AIR'}</span>`
+      + (S.rec ? `<span class="pill rec">${window.ic ? ic('circle-dot') : '●'} REC ${hms(S.recSecs)}</span>` : '');
     wb.querySelectorAll('[data-x=stop]').forEach(b => b.onclick = () => { dismissed = Date.now(); hSig = ''; drawHeader(); });
   }
 
@@ -196,6 +196,9 @@
     box.querySelectorAll('.ar').forEach(r => { const i = S.ins[+r.dataset.n]; if (!i) return; const d = dB(i.level), m = r.querySelector('.met');
       m.style.setProperty('--w', m.clientWidth + 'px'); r.querySelector('.met i').style.width = ((d + 60) / 60 * 100).toFixed(1) + '%'; r.querySelector('.db').textContent = d <= -60 ? '–∞' : d.toFixed(0); });
   }
+
+  // for the Ready check
+  window.STATUS = { get S() { return S; }, get A() { return A; }, QUIET, dB, read };
 
   /* ---------- start ---------- */
   (async () => {

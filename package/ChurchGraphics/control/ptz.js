@@ -265,12 +265,13 @@
   function drawCtl() {
     const box = document.getElementById('ptzCtl'); if (!box) return;
     const c = cam(); if (!c) { box.innerHTML = ''; return; }
-    const pad = [['ul', '↖'], ['u', '↑'], ['ur', '↗'], ['l', '←'], ['home', 'HOME'], ['r', '→'], ['dl', '↙'], ['d', '↓'], ['dr', '↘']];
+    const I = n => window.ic ? ic(n, 'big') : '';
+    const pad = [['ul', 'arrow-up-left'], ['u', 'arrow-up'], ['ur', 'arrow-up-right'], ['l', 'arrow-left'], ['home', 'house'], ['r', 'arrow-right'], ['dl', 'arrow-down-left'], ['d', 'arrow-down'], ['dr', 'arrow-down-right']];
     const vx = c.via === 'vmix', hp = c.via === 'http';
     box.innerHTML = `<div class="ptzctl">
-      <div><div class="pad">${pad.map(([k, t]) => k === 'home' ? '<button class="home" id="ptzHome" title="Home (H)">HOME</button>' : `<button data-h="move:${k}">${t}</button>`).join('')}</div>
+      <div><div class="pad">${pad.map(([k, t]) => k === 'home' ? '<button class="home" id="ptzHome" title="Home (H)">' + I(t) + '</button>' : `<button data-h="move:${k}">${I(t)}</button>`).join('')}</div>
         <div class="spd">Speed <input type="range" min="1" max="10" id="ptzSp" value="${P.speed}"><b id="ptzSpV">${P.speed}</b></div></div>
-      <div class="zf"><b>ZOOM</b><button data-h="zoom:out" title="Zoom out (−)">− Wide</button><button data-h="zoom:in" title="Zoom in (+)">+ Tele</button>
+      <div class="zf"><b>ZOOM</b><button data-h="zoom:out" title="Zoom out (−)">${window.ic ? ic('zoom-out') : '−'} Wide</button><button data-h="zoom:in" title="Zoom in (+)">${window.ic ? ic('zoom-in') : '+'} Tele</button>
         <div class="spd" style="grid-column:1 / span 2">Speed <input type="range" min="1" max="10" id="ptzZs" value="${P.zspeed}" style="width:80px"><b id="ptzZsV">${P.zspeed}</b></div>
         <b>FOCUS</b><button data-h="focus:near">Near</button><button data-h="focus:far">Far</button>
         ${hp ? '' : `<button id="ptzAF">Auto</button>${vx ? '<button id="ptzMF">Manual</button>' : '<button id="ptzOP" title="Focus once, then hold it">One push</button>'}`}</div>
@@ -424,7 +425,14 @@
     const list = PANEL_EXTRAS.addItem({ g: 'PTZ:' + c.id, v, note: pname(c, v.preset) });
     UI.toast(c.name + ' (preset ' + v.preset + ') added to ' + list);
   }
-  window.PTZ = { name: itemName, sum: itemSum, run: runItem, edit: editItem };
+  // for the Ready check: the camera list, a harmless command (stop) to see whether the app can reach a camera, and the Test nudge
+  async function ping(c) {
+    if (c.via === 'vmix') { const st = await readState().catch(() => null); return st && st.ins.some(i => i.key === c.input || i.title === c.input || i.title === c.name) ? 'ok' : 'missing'; }
+    if (!c.ip) return 'noip';
+    return (await run(c, () => CMD.stop(c))) === false ? 'fail' : (c.via === 'http' || c.via === 'visca-tcp') ? 'ok' : 'sent';
+  }
+  const nudge = c => { run(c, () => CMD.move(c, 'r', 4)); setTimeout(() => run(c, () => CMD.stop(c)), 500); setTimeout(() => run(c, () => CMD.stop(c)), 650); };
+  window.PTZ = { name: itemName, sum: itemSum, run: runItem, edit: editItem, cams: () => P.cams, ping, nudge };
 
   /* ---------- tally + follow preview ---------- */
   let pollT = null, lastPvw = '';

@@ -120,8 +120,8 @@
         const btn = row.querySelector('[data-ok]'); btn.disabled = true; btn.textContent = 'Uploading…';
         let path;
         try {
-          const r = await fetch('/__stingers?f=' + encodeURIComponent(f.name), { method: 'POST', headers: { 'X-Panel': '1' }, body: f });
-          if (!r.ok) throw new Error(r.status === 400 ? 'use a video file (.mov, .webm, .mp4) under 1 GB' : 'upload failed (' + r.status + ')');
+          const r = await UI.upload('/__stingers?f=' + encodeURIComponent(f.name), f, 'stinger');
+          if (!r.ok) throw new Error(r.error);
           path = (await r.text()).trim();
         } catch (e) { btn.disabled = false; btn.textContent = 'Use this video'; UI.alert(f.name + ': ' + e.message, 'error'); return; }
         btn.textContent = 'Setting up…';

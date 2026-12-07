@@ -50,8 +50,8 @@
   window.normImage = normImage;
   async function upload(file, to) {
     file = await normImage(file);
-    const r = await fetch('/__images?to=' + to + '&f=' + encodeURIComponent(file.name), { method: 'POST', headers: { 'X-Panel': '1' }, body: file });
-    if (!r.ok) throw new Error(r.status === 400 ? 'Use a PNG, JPG, WEBP, GIF or BMP picture under 40 MB.' : 'Upload failed (' + r.status + ')');
+    const r = await UI.upload('/__images?to=' + to + '&f=' + encodeURIComponent(file.name), file, 'image');
+    if (!r.ok) throw new Error(r.error);
     return r.json();
   }
   function pickFiles(multiple) {

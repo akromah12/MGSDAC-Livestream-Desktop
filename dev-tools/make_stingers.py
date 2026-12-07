@@ -1,7 +1,9 @@
-"""Stingers 3-8 for the Control Panel: blurred church background + logo, transparent outside the animation.
-All 1920x1080, 30 fps, 1.2 s, fully covered at the cut point (600 ms). QuickTime PNG with alpha (vMix and OBS).
-usage: python3 make_stingers.py CONFIG.json OUT_DIR [style ...]
-CONFIG: {"logo": path, "logo_h": px, "bg": {style: background path}, "prefix": "Stinger"}"""
+"""Stinger pack (kept in the repo, not in the app): blurred church background + logo/name, transparent outside
+the animation. All 1920x1080, 30 fps, 1.2 s, fully covered at the cut point (600 ms). QuickTime PNG with alpha,
+so vMix and OBS both play it with transparency.
+usage: python3 make_stingers.py CONFIG.json OUT_DIR [name ...]
+CONFIG: {"logo": path (logo with the church name under it), "logo_h": px,
+         "jobs": [[name, style, background path], ...]}   style: one of STYLES below"""
 import sys, os, json, subprocess, numpy as np
 from PIL import Image, ImageFilter
 
@@ -156,9 +158,12 @@ def blur_rise(B, glow, t):                        # frosted panel rises from the
 STYLES = {'Blur Sweep': blur_sweep, 'Frosted Iris': frosted_iris, 'Glass Bars': glass_bars,
           'Light Leak': light_leak, 'Logo Zoom': logo_zoom, 'Blur Rise': blur_rise}
 
-def render(style, slot):
-    B, glow = background(CFG['bg'][style])
-    out = os.path.join(OUT, f'Stinger {slot} - {style} (30fps, cut at 600ms).mov')
+def render(name, style, bg):
+    B, glow = background(bg)
+    if os.environ.get('PREVIEW'):                                  # one still at the cut, for checking
+        rgb, a = STYLES[style](B, glow, CUT)
+        Image.fromarray((np.dstack([np.clip(rgb, 0, 1), np.clip(a, 0, 1)]) * 255 + .5).astype(np.uint8)).save(os.path.join(OUT, name + '.png')); return
+    out = os.path.join(OUT, f'Stinger - {name} (30fps, cut at 600ms).mov')
     ff = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
                            '-c:v', 'png', '-pred', 'mixed', '-compression_level', '9', '-pix_fmt', 'rgba', out], stdin=subprocess.PIPE)
     for i in range(N):
@@ -168,5 +173,5 @@ def render(style, slot):
         ff.stdin.write((np.dstack([np.clip(rgb, 0, 1), np.clip(a, 0, 1)]) * 255 + .5).astype(np.uint8).tobytes())
     ff.stdin.close(); ff.wait(); print('made', os.path.basename(out), flush=True)
 
-ORDER = ['Blur Sweep', 'Frosted Iris', 'Glass Bars', 'Light Leak', 'Logo Zoom', 'Blur Rise']
-for s in sys.argv[3:] or ORDER: render(s, ORDER.index(s) + 3)
+for name, style, bg in CFG['jobs']:
+    if not sys.argv[3:] or name in sys.argv[3:]: render(name, style, bg)

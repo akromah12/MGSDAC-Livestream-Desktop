@@ -20,7 +20,9 @@ CHURCHES = {
                  ('ANZ-PrayerNight', 'Prayer Night'), ('ANZ-LyricsDark', 'Lyrics Dark'), ('ANZ-CleanCharcoal', 'Clean Charcoal')],
         ld_out=[('ANZGAC Projection - Beyond Sight', 'Projector / TV: full screen, green and gold Beyond Sight background with logos, big centred lyrics, Twi in gold.'),
                 ('ANZGAC Projection - Forest', 'Projector / TV: full screen, calm forest-green background with logos, big centred lyrics, Twi in gold.'),
-                ('ANZGAC TV - Music Background', 'TV / overflow screen: music-staff background with logo, lyrics in the dark band at the bottom.')],
+                ('ANZGAC TV - Music Background', 'TV / overflow screen: music-staff background with logo, lyrics in the dark band at the bottom.'),
+                ('ANZGAC NDI - Lower Third', 'Output 1 over NDI to vMix / OBS (input LYRICS - NDI Lower Third): lyrics in a dark band at the bottom, the rest see-through.'),
+                ('ANZGAC NDI - Full Screen', 'Output 2 over NDI to vMix / OBS (input LYRICS - NDI Full Screen): full screen with the church background, big centred lyrics.')],
         ld_stage='ANZGAC Stage Display', bug='the ANZGAC bug or the Camp Meeting bug'),
     'MGSDAC': dict(
         app='MGSDAC Livestream', short='MGSDA', church='Melbourne-Ghana SDA', event='Melbourne-Ghana Seventh-day Adventist Fellowship',
@@ -30,7 +32,9 @@ CHURCHES = {
                  ('SDA-PrayerNavy', 'Prayer Navy'), ('SDA-LyricsDark', 'Lyrics Dark'), ('SDA-CleanCharcoal', 'Clean Charcoal')],
         ld_out=[('MGSDA Projection - Warm', 'Projector / TV: full screen, warm background with logo, big centred lyrics, Twi in gold.'),
                 ('MGSDA Projection - Navy', 'Projector / TV: full screen, navy background with logo, big centred lyrics, Twi in gold.'),
-                ('MGSDA TV - Music Background', 'TV / overflow screen: music-staff background with logo, lyrics in the dark band at the bottom.')],
+                ('MGSDA TV - Music Background', 'TV / overflow screen: music-staff background with logo, lyrics in the dark band at the bottom.'),
+                ('MGSDA NDI - Lower Third', 'Output 1 over NDI to vMix / OBS (input LYRICS - NDI Lower Third): lyrics in a dark band at the bottom, the rest see-through.'),
+                ('MGSDA NDI - Full Screen', 'Output 2 over NDI to vMix / OBS (input LYRICS - NDI Full Screen): full screen with the church background, big centred lyrics.')],
         ld_stage='MGSDA Stage Display', bug='the church logo bug'),
 }
 KEY = 'MGSDAC' if 'MGSDAC' in os.path.basename(REPO) else 'ANZGAC'
@@ -186,14 +190,13 @@ APP_MANUAL = lambda: common_start() + [
     ('p', 'The **Audio** page shows every input with sound, with a live meter, **Mute / Unmute** and **Watch**. Tick Watch on the microphones you want warnings for. '
           'vMix does not say how long it has been streaming, so the LIVE time counts from when the panel first saw the stream.'),
     ('h', 'Stingers'),
-    ('p', 'There are 8 stingers, and the church vMix preset and **Set up OBS** already have all 8 set up: nothing to do in vMix\'s Overlay window or OBS\'s transitions. '
+    ('p', 'There are 2 stingers, Stinger 1 (the sweep) and Stinger 2 (the logo Reveal), and the church vMix preset and **Set up OBS** already have both set up: nothing to do in vMix\'s Overlay window or OBS\'s transitions. '
           'Choose which one every **Stinger** button plays at the top of the panel, or with **Use** on the **Stingers** page.'),
     ('ul', [
-        '**1-4 are fixed:** Sweep, Reveal, Blur Sweep, Frosted Iris',
-        '**5-8 can be replaced:** Glass Bars, Light Leak, Logo Zoom, Blur Rise. Press **Replace…**, choose a video with a see-through background (.mov or .webm), check the **cut point** (when it covers the whole screen) and the **length**, then **Use this video**. **Default** puts the original back',
+        '**Both can be replaced:** press **Replace…**, choose a video with a see-through background (.mov or .webm), check the **cut point** (when it covers the whole screen) and the **length**, then **Use this video**. **Default** puts the original back',
+        '**More stingers:** ready-made stingers with the church name are in the **stinger-pack** folder of the app\'s GitHub repo (they are not in the app, to keep it small). Download one, then **Replace…** with it. Their cut point is 600 ms and they last 1.2 s',
         'vMix: replacing saves the open preset, changes the stinger and opens the preset again (a few seconds, the output flickers): do it before the service. OBS changes straight away',
         '**Play** on the Stingers page plays that stinger from PREVIEW to PROGRAM',
-        'If OBS was set up with an older version of the app, close OBS and press **Set up OBS** again to get all 8',
     ]),
     ('h', 'Ready check'),
     ('p', 'Before the service press **Ready check** (top bar, or first in the menu). It checks what it can and lists what to fix: '
@@ -283,6 +286,7 @@ VMIX_MANUAL = lambda: [
         ['LT - Ticker', 'Ticker (Overlay 5)'],
         ['LT - Hymn Lyrics / FS - Hymn Lyrics', 'Hymns from LyricDisplay (Overlay 3 / full screen)'],
         ['BIBLESHOW - NDI', 'BibleShow’s output'],
+        ['LYRICS - NDI Lower Third / Full Screen', 'LyricDisplay over NDI from another PC: Output 1 (lower third, Overlay 3) and Output 2 (full screen)'],
         ['LAYOUT, MUSIC, CAM MULTIVIEW', 'Made by the panel when first needed (layouts, background music, camera multiview). Save the preset to keep them.'],
     ]),
     ('p', 'The **vMix Inputs** page renames and reorders inputs (type a number, use the arrows or drag). Press **Save vMix preset** afterwards.'),
@@ -371,6 +375,7 @@ OBS_MANUAL = lambda: [
         ['Graphics are blank in OBS', 'Run Tools > Set up OBS scenes… again (with OBS closed): it points the scenes at the data folder.'],
         ['Hymn lyrics empty in OBS', 'Is the app open? Tools > Reload panel refreshes the lyrics scenes.'],
         ['BibleShow scene black', 'BibleShow open with NDI on? DistroAV installed? Double-click BIBLESHOW - NDI [src] and pick the source.'],
+        ['LYRICS - NDI scene black', 'LyricDisplay open with NDI on for that output? DistroAV installed? Double-click LYRICS - NDI Lower Third [src] (or Full Screen) and pick “PC name (LyricDisplay Output 1)” (or Output 2).'],
         ['Camera black in the multiview', 'Make sure the camera scene shows a working camera source on top; turn the multiview off and on.'],
     ]),
 ]
@@ -424,6 +429,7 @@ LD_MANUAL = lambda: [
         ['LT - Hymn Lyrics', 'Panel graphic: hymn lyrics as a lower third over the camera (Overlay 3).'],
         ['FS - Hymn Lyrics', 'Panel graphic: full-screen hymn card with number, title, verse, English and Twi.'],
         ['Lyrics Band layout', 'Camera with a lyrics band (Layouts page).'],
+        ['LYRICS - NDI Lower Third / Full Screen', 'LyricDisplay on another PC, sent over NDI: Output 1 as a lower third, Output 2 full screen with its background.'],
     ]),
     ('h', 'Set up (once per computer)'),
     ('ol', [
@@ -454,8 +460,18 @@ LD_MANUAL = lambda: [
         '**vMix:** LT - Hymn Lyrics and FS - Hymn Lyrics connect to LyricDisplay on the same PC (127.0.0.1:4000). Nothing to set up.',
         '**OBS:** the lyrics graphics load through the app, so keep the app open while lyrics are used. If OBS was opened before the app, the panel refreshes the lyrics scenes when it connects.',
     ]),
+    ('h', 'LyricDisplay on another PC (NDI)'),
+    ('p', 'The normal hymn graphics need LyricDisplay on the same PC as vMix / OBS. If it runs on another PC, send its picture over NDI instead (the normal graphics stay as they are). '
+          'The vMix preset and **Set up OBS** already have both NDI inputs: **LYRICS - NDI Lower Third** and **LYRICS - NDI Full Screen**.'),
+    ('ol', [
+        'On the lyrics PC: install LyricDisplay and its **NDI Companion** (LyricDisplay offers it in its NDI settings), then install the templates as above.',
+        f'**Output 1** → template **{C["ld_out"][3][0]}**, and turn NDI on for Output 1. **Output 2** → template **{C["ld_out"][4][0]}**, and turn NDI on for Output 2.',
+        'Both PCs on the same network. In vMix / OBS the inputs look for “JOSH-PC (LyricDisplay Output 1)” and “(LyricDisplay Output 2)”: if the lyrics PC has another name, pick the right source once (vMix: right-click the input > Input Settings; OBS: double-click the [src] source; OBS needs the DistroAV plugin) and save the preset.',
+        'In the panel (Graphics, Hymns): **LYRICS - NDI Lower Third** → LOWER THIRD ON (Overlay 3) over the camera. **LYRICS - NDI Full Screen** → Full screen → PREVIEW, then Fade or Stinger to PROGRAM. Both can be rundown items.',
+    ]),
     ('h', 'Troubleshooting'),
     ('t', ['Problem', 'What to do'], [
+        ['NDI lyrics input black', 'LyricDisplay open with NDI on for that output, and the NDI Companion running? Same network? Pick the source again in vMix / OBS.'],
         ['Hymn graphics are empty', 'LyricDisplay open, a hymn loaded and a line selected? It must run on the same computer as vMix / OBS.'],
         ['Empty only in OBS', 'Is the app open? Tools > Reload panel.'],
         ['Twi line missing', 'Load the hymn from the English + Twi folder.'],

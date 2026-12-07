@@ -84,7 +84,7 @@
     return origUrl(g, extra, base, v0);
   };
 
-  /* Stinger 1-8 (which one the Stinger buttons play, your own stingers): stingers.js */
+  /* Stinger 1 and 2 (which one the Stinger buttons play, your own stingers): stingers.js */
 
   /* ---------- styles ---------- */
   document.head.insertAdjacentHTML('beforeend', `<style id="cgMediaCss">

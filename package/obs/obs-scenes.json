@@ -10,19 +10,14 @@
     "point": 600
   },
   "stingers": [
-    { "slot": 1, "name": "Sweep", "file": "stinger\\Stinger - Adventist Sweep (50fps, cut at 600ms).mov", "point": 600, "len": 1200, "fixed": true },
-    { "slot": 2, "name": "Reveal", "file": "stinger\\Stinger 2 - Adventist Reveal (30fps, cut at 600ms).mov", "point": 600, "len": 4200, "fixed": true },
-    { "slot": 3, "name": "Blur Sweep", "file": "stinger\\Stinger 3 - Blur Sweep (30fps, cut at 600ms).mov", "point": 600, "len": 1200, "fixed": true },
-    { "slot": 4, "name": "Frosted Iris", "file": "stinger\\Stinger 4 - Frosted Iris (30fps, cut at 600ms).mov", "point": 600, "len": 1200, "fixed": true },
-    { "slot": 5, "name": "Glass Bars", "file": "stinger\\Stinger 5 - Glass Bars (30fps, cut at 600ms).mov", "point": 600, "len": 1200, "fixed": false },
-    { "slot": 6, "name": "Light Leak", "file": "stinger\\Stinger 6 - Light Leak (30fps, cut at 600ms).mov", "point": 600, "len": 1200, "fixed": false },
-    { "slot": 7, "name": "Logo Zoom", "file": "stinger\\Stinger 7 - Logo Zoom (30fps, cut at 600ms).mov", "point": 600, "len": 1200, "fixed": false },
-    { "slot": 8, "name": "Blur Rise", "file": "stinger\\Stinger 8 - Blur Rise (30fps, cut at 600ms).mov", "point": 600, "len": 1200, "fixed": false }
+    { "slot": 1, "name": "Sweep", "file": "stinger\\Stinger - Adventist Sweep (50fps, cut at 600ms).mov", "point": 600, "len": 1200, "fixed": false },
+    { "slot": 2, "name": "Reveal", "file": "stinger\\Stinger 2 - Adventist Reveal (30fps, cut at 600ms).mov", "point": 600, "len": 4200, "fixed": false }
   ],
   "overlays": [
     "LT - Hymn Lyrics",
     "LT - Lower Third",
     "BIBLESHOW - NDI",
+    "LYRICS - NDI Lower Third",
     "LT - Ticker",
     "LOGO - Bug"
   ],
@@ -120,6 +115,16 @@
       "name": "BIBLESHOW - NDI",
       "type": "ndi",
       "source": "JOSH-PC (BibleShowNDI)"
+    },
+    {
+      "name": "LYRICS - NDI Lower Third",
+      "type": "ndi",
+      "source": "JOSH-PC (LyricDisplay Output 1)"
+    },
+    {
+      "name": "LYRICS - NDI Full Screen",
+      "type": "ndi",
+      "source": "JOSH-PC (LyricDisplay Output 2)"
     },
     {
       "name": "LT - Ticker",

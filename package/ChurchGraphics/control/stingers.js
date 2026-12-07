@@ -1,8 +1,9 @@
-/* Stinger 1-8 for the Control Panel.
-   - Header: which stinger every Stinger button in the panel plays (Stinger 1 ... 8).
-   - Stingers page: the 8 stingers. 1-4 are the church's own and stay as they are. 5-8 come with a stinger too, and
-     each can be replaced with your own video (and put back to the default).
-   - The defaults are in inputs.json ("stingers"); the vMix preset and "Set up OBS" already have all 8 set up.
+/* Stingers for the Control Panel (Stinger 1 and 2).
+   - Header: which stinger every Stinger button in the panel plays.
+   - Stingers page: the stingers in inputs.json ("stingers"). Each one that is not "fixed" can be replaced with your
+     own video (and put back to the default). More ready-made stingers with the church name are kept in the
+     stinger-pack folder of the GitHub repo (not in the app, to keep it small): download one and press Replace….
+   - The vMix preset and "Set up OBS" already have the stingers set up.
    - Replacing a stinger: the video is copied into stinger/custom, then
        vMix: the panel saves the open preset, points that Stinger slot at the new video (cut point and length too)
              and opens the preset again (vMix has no command to change a stinger directly). A few seconds: do it
@@ -20,12 +21,13 @@
 
   let DEF = [];              // [{slot, name, file, point, len, fixed}]
   let MINE = {};             // your own stingers: { "5": {name, file, point, len} }
+  const slots = () => DEF.length ? DEF.map(d => d.slot) : [1, 2];
   const slotInfo = n => MINE[n] || DEF.find(d => d.slot === n) || { slot: n, name: 'Stinger ' + n, point: 600, len: 1200 };
   const label = n => n + ' · ' + slotInfo(n).name + (MINE[n] ? ' ★' : '');
 
   async function load() {
     try { const spec = await fetch('inputs.json', { cache: 'no-store' }).then(r => r.json()); DEF = spec.stingers || []; } catch (e) {}
-    if (!DEF.length) DEF = [{ slot: 1, name: 'Sweep', fixed: true, point: 600, len: 1200 }, { slot: 2, name: 'Reveal', fixed: true, point: 600, len: 4200 }];
+    if (!DEF.length) DEF = [{ slot: 1, name: 'Sweep', point: 600, len: 1200 }, { slot: 2, name: 'Reveal', point: 600, len: 4200 }];
     if (SERVED) MINE = await fetch('/__data/stingers', { cache: 'no-store' }).then(r => r.ok ? r.json() : {}).catch(() => ({})) || {};
     else MINE = store.get('stingersMine', {});
     drawSel();
@@ -36,7 +38,7 @@
   }
 
   /* ---------- every Stinger button plays the chosen one ---------- */
-  const chosen = () => Math.min(8, Math.max(1, +store.get('stinger', 1) || 1));
+  const chosen = () => { const n = +store.get('stinger', 1) || 1; return slots().includes(n) ? n : 1; };
   const origApi = api;
   api = function (fn, p) { if (fn === 'Stinger1') fn = 'Stinger' + chosen(); return origApi(fn, p); };
   window.api = api;
@@ -49,7 +51,7 @@
       s = $('#stingSel');
       s.onchange = () => { store.set('stinger', +s.value); toast('Stinger buttons now play Stinger ' + label(+s.value)); if ($('#stPage')) page(); };
     }
-    s.innerHTML = [1, 2, 3, 4, 5, 6, 7, 8].map(n => `<option value="${n}">Stinger ${escH(label(n))}</option>`).join('');
+    s.innerHTML = slots().map(n => `<option value="${n}">Stinger ${escH(label(n))}</option>`).join('');
     s.value = String(chosen());
   }
 
@@ -72,12 +74,11 @@
     document.querySelectorAll('nav button').forEach(b => b.classList.remove('on')); const nb = $('#navST'); if (nb) nb.classList.add('on');
     const eng = OBSM() ? 'OBS' : 'vMix';
     $('#form').innerHTML = `<div class="card" id="stPage"><h2>Stingers</h2>
-      <p class="hint">Eight stingers, all set up in ${eng} already. Pick the one every <b>Stinger</b> button plays with <b>Use</b> (or at the top). Stingers 1-4 are fixed. Stingers 5-8 can be <b>replaced with your own</b> video (a .mov or .webm with a see-through background), and put back with <b>Default</b>.</p>
       <div id="stList"></div></div>`;
     $('#ifr').src = 'about:blank'; $('#url').textContent = '';
     const on = chosen();
-    $('#stList').innerHTML = [1, 2, 3, 4, 5, 6, 7, 8].map(n => {
-      const s = slotInfo(n), d = DEF.find(x => x.slot === n) || {}, fixed = n <= 4, mine = !!MINE[n];
+    $('#stList').innerHTML = slots().map(n => {
+      const s = slotInfo(n), d = DEF.find(x => x.slot === n) || {}, fixed = !!d.fixed, mine = !!MINE[n];
       return `<div class="st${n === on ? ' on' : ''}" data-n="${n}"><div class="n">${n}</div>
         <div><b>${escH(s.name)}</b>${fixed ? '<span class="tag">FIXED</span>' : mine ? '<span class="tag mine">YOUR OWN</span>' : '<span class="tag">REPLACEABLE</span>'}
           <small>Cut at ${+s.point || 600} ms · ${((+s.len || 1200) / 1000).toFixed(1)} s${mine ? ' · default: ' + escH(d.name || '') : ''}</small></div>

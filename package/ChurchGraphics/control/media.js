@@ -26,7 +26,30 @@
     if (!dl) { dl = document.createElement('datalist'); dl.id = 'cg-imgs'; document.body.appendChild(dl); }
     dl.innerHTML = lib.images.concat(lib.logos).map(x => `<option value="${escH(x.rel)}">`).join('');
   }
+
+  /* any picture the browser can open (HEIC, JFIF, AVIF, TIFF, SVG ...) becomes a PNG / JPG before it is uploaded:
+     the app and vMix / OBS take PNG, JPG, WEBP, GIF and BMP */
+  const IMG_OK = /\.(png|jpe?g|webp|gif|bmp)$/i, IMG_MIME = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/gif': 'gif', 'image/bmp': 'bmp' };
+  async function normImage(file) {
+    if (IMG_OK.test(file.name)) return file;
+    const base = file.name.replace(/\.[^.]*$/, '') || 'picture';
+    if (IMG_MIME[file.type]) return new File([file], base + '.' + IMG_MIME[file.type], { type: file.type });   // e.g. .jfif = a JPG
+    const url = URL.createObjectURL(file);
+    try {
+      const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+      let w = img.naturalWidth || 1920, h = img.naturalHeight || 1080; const k = Math.min(1, 3840 / Math.max(w, h)); w = Math.round(w * k); h = Math.round(h * k);
+      const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(img, 0, 0, w, h);
+      const photo = /\.(heic|heif|avif|jfif|jpe|tiff?)$/i.test(file.name) || /heic|heif|avif|tiff/i.test(file.type);
+      const type = photo ? 'image/jpeg' : 'image/png';
+      const blob = await new Promise(res => c.toBlob(res, type, 0.92));
+      if (!blob) throw 0;
+      return new File([blob], base + (photo ? '.jpg' : '.png'), { type });
+    } catch (e) { throw new Error(file.name + ': this device cannot open that picture. Save it as PNG or JPG first.'); }
+    finally { URL.revokeObjectURL(url); }
+  }
+  window.normImage = normImage;
   async function upload(file, to) {
+    file = await normImage(file);
     const r = await fetch('/__images?to=' + to + '&f=' + encodeURIComponent(file.name), { method: 'POST', headers: { 'X-Panel': '1' }, body: file });
     if (!r.ok) throw new Error(r.status === 400 ? 'Use a PNG, JPG, WEBP, GIF or BMP picture under 40 MB.' : 'Upload failed (' + r.status + ')');
     return r.json();

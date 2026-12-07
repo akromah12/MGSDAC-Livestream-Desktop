@@ -245,7 +245,10 @@
   async function transition(name, ms) {
     const r = await tryReq('GetSceneTransitionList') || {};
     const have = (r.transitions || []).map(t => t.transitionName);
-    const t = have.includes(name) ? name : have.includes('Fade') ? 'Fade' : r.currentSceneTransitionName;
+    // OBS set up by an older app has "Stinger" (= Stinger 1); a missing stinger plays a Fade and says so
+    const alt = name === 'Stinger 1' && have.includes('Stinger') ? 'Stinger' : null;
+    const t = have.includes(name) ? name : alt || (have.includes('Fade') ? 'Fade' : r.currentSceneTransitionName);
+    if (/^Stinger/.test(name) && t !== name && t !== alt && window.UI) UI.toast('OBS has no "' + name + '" transition: played a Fade. Press "Set up OBS" again, or add it in OBS (Scene Transitions → +).', 'warning');
     if (t && t !== r.currentSceneTransitionName) await tryReq('SetCurrentSceneTransition', { transitionName: t });
     if (ms && t !== 'Cut' && !/^Stinger/.test(t)) await tryReq('SetCurrentSceneTransitionDuration', { transitionDuration: Math.max(50, Math.min(20000, +ms)) });
   }
@@ -348,9 +351,9 @@
       case 'PreviewInput': if (!x) throw new Error('no such input'); await tryReq('SetStudioModeEnabled', { studioModeEnabled: true }); await req('SetCurrentPreviewScene', { sceneName: x.name }); dirty = true; return;
       case 'Fade': case 'Merge': case 'Wipe': case 'Zoom': case 'Slide': case 'Fly': case 'CrossZoom': case 'FlyRotate': case 'Cube': case 'CubeZoom': case 'VerticalWipe': case 'VerticalSlide': return take(x, 'Fade', p.Duration);
       case 'Cut': case 'CutDirect': case 'ActiveInput': return take(x, 'Cut');
-      case 'Stinger1': case 'Stinger3': case 'Stinger4': return take(x, 'Stinger');
-      case 'Stinger2': return take(x, 'Stinger 2');   // the Reveal stinger (falls back to Fade if OBS has no 'Stinger 2' yet)
-      case 'Transition1': case 'Transition2': case 'Transition3': case 'Transition4': { const pv = find(m, m.preview); return take(pv, fn === 'Transition1' ? 'Fade' : 'Stinger'); }
+      case 'Stinger1': case 'Stinger2': case 'Stinger3': case 'Stinger4': case 'Stinger5': case 'Stinger6': case 'Stinger7': case 'Stinger8':
+        return take(x || find(m, m.preview), 'Stinger ' + fn.slice(7));   // OBS transitions "Stinger 1" ... "Stinger 8" (no input: preview → program)
+      case 'Transition1': case 'Transition2': case 'Transition3': case 'Transition4': { const pv = find(m, m.preview); return take(pv, fn === 'Transition1' ? 'Fade' : 'Stinger 1'); }
       case 'BrowserNavigate': if (!x) throw new Error('no such input'); await req('SetInputSettings', { inputName: x.main, inputSettings: { url: toObsUrl(p.Value), is_local_file: false } }); return;
       case 'BrowserReload': if (x) await tryReq('PressInputPropertiesButton', { inputName: x.main, propertyName: 'refreshnocache' }); return;
       case 'SetInputName': {

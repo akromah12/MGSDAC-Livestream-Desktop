@@ -890,7 +890,7 @@
     return ihMode === 'route' || window.PANEL_ENGINE === 'obs' ? store.get('ihRoute', '') : '';
   }
   // every switching / overlay command the panel sends goes through here and follows LIVE / IN-HOUSE / BOTH
-  const SWITCH = /^(CutDirect|Cut|Fade|Stinger[1-4]|PreviewInput|ActiveInput)$/, OVL = /^OverlayInput([1-8])(In|Out)$/;
+  const SWITCH = /^(CutDirect|Cut|Fade|Stinger[1-8]|PreviewInput|ActiveInput)$/, OVL = /^OverlayInput([1-8])(In|Out)$/;
   // BOTH: in-house gets its own copy of a live graphic (same page and text), so a live input is never shown in-house
   // and a later LIVE-only change can never alter the in-house picture. Text updates are mirrored to the copy.
   const lastNav = {}, ihMirror = {};

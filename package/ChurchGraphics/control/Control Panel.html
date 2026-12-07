@@ -346,7 +346,9 @@ function setup() {
       else if (s.type === 'colour' && s.name !== 'LAYOUT') L.push({ name: s.name, v: 'Colour|' + s.color });
       else if (s.type === 'ndi') L.push({ name: s.name, gfx: true, v: 'NDI|' + s.source });
     }
-    for (const k of ['stinger', 'stinger2']) { const f = spec[k] && spec[k].file; if (f) L.push({ name: f.split(/[\\/]/).pop().replace(/\s*\(.*$/, '').replace(/\.\w+$/, ''), st: true, v: 'Video|' + fsPath(f) }); }
+    // the stinger videos (Stinger 1-8; the church preset also sets them up as vMix's Stinger 1-8)
+    const sts = spec.stingers || ['stinger', 'stinger2'].filter(k => spec[k]).map(k => spec[k]);
+    for (const st of sts) { const f = st.file; if (f) L.push({ name: f.split(/[\\/]/).pop().replace(/\s*\(.*$/, '').replace(/\.\w+$/, ''), st: true, v: 'Video|' + fsPath(f) }); }
     // OBS plays the stingers as transitions (made by "Set up OBS"), not as scenes
     return obs ? L.filter(it => !it.st) : L;
   }
@@ -400,5 +402,6 @@ if (!SERVED) document.body.insertAdjacentHTML('afterbegin', '<div style="backgro
 <script src="backup.js"></script>
 <script src="readycheck.js"></script>
 <script src="media.js"></script>
+<script src="stingers.js"></script>
 <script src="mobile.js"></script>
 </body></html>

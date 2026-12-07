@@ -1,10 +1,9 @@
-/* Pictures, logos, backgrounds, file / folder pickers and Stinger 1 / 2 for the Control Panel.
+/* Pictures, logos, backgrounds and file / folder pickers for the Control Panel.
    - 🖼 Images page: add pictures, backgrounds and logos from any folder (they are copied into the package),
      show a picture full screen (FS - Image), use a logo on every graphic, delete.
    - Every picture field (logo, icon, photo, QR, picture) gets a "Choose..." button: pick a file, it is uploaded
      and its name filled in. Background lists include your own backgrounds and have "+ Add background...".
    - Recording page: "Browse..." buttons open the computer's folder window (on this computer only).
-   - Header: Stinger 1 / Stinger 2. Every Stinger button in the panel plays the one chosen.
    Same file in the MGSDA and ANZGAC packages and in both desktop apps. */
 (function () {
   const SERVED = /^https?:$/.test(location.protocol);
@@ -85,9 +84,7 @@
     return origUrl(g, extra, base, v0);
   };
 
-  /* ---------- Stinger 1 / Stinger 2 ---------- */
-  const origApi = api;
-  api = function (fn, p) { if (fn === 'Stinger1' && +store.get('stinger', 1) === 2) fn = 'Stinger2'; return origApi(fn, p); };
+  /* Stinger 1-8 (which one the Stinger buttons play, your own stingers): stingers.js */
 
   /* ---------- styles ---------- */
   document.head.insertAdjacentHTML('beforeend', `<style id="cgMediaCss">
@@ -166,12 +163,6 @@
     const nav = $('#nav'); if (!nav) return;
     const b = document.createElement('button'); b.id = 'navIMG'; b.textContent = '🖼 Images'; b.onclick = async () => { await refresh(); imagesPage(); };
     const after = $('#navMUS') || $('#navVID'); if (after) after.after(b); else nav.prepend(b);
-    // Stinger 1 / 2 in the header
-    const conn = document.querySelector('header .conn');
-    if (conn) {
-      conn.insertAdjacentHTML('beforebegin', '<select id="stingSel" title="Which stinger every Stinger button plays"><option value="1">Stinger 1</option><option value="2">Stinger 2 · Reveal</option></select>');
-      const s = $('#stingSel'); s.value = String(store.get('stinger', 1)); s.onchange = () => { store.set('stinger', +s.value); toast('Stinger buttons now play ' + s.options[s.selectedIndex].text); };
-    }
     new MutationObserver(addBrowse).observe($('#form'), { childList: true, subtree: true });
     refresh();
   }

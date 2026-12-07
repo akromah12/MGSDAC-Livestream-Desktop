@@ -351,6 +351,21 @@ fn route(req: &Req, r: &mut BufReader<TcpStream>, o: &mut Out, ctx: &Ctx) -> std
             o.send(200, "application/json; charset=utf-8", &[("Cache-Control", "no-store".into()), ("Access-Control-Allow-Origin", "*".into())], s.as_bytes())
         }
         "/__videos" => videos(req, r, o, ctx),
+        // your own stingers (Stinger 5-8): uploaded into stinger/custom
+        "/__stingers" => media_folder(req, r, o, &ctx.gfx.join("stinger").join("custom"), VID_EXT, 1024 * 1048576, "()&',"),
+        // put a stinger into a vMix preset slot (the panel saves the preset in vMix first and opens it again after)
+        "/__stingerslot" if post => {
+            let body = match body_string(r, req, 65536) { Some(b) => b, None => return o.status(413) };
+            let v: Value = serde_json::from_str(&body).unwrap_or(json!({}));
+            let g = |k: &str| v[k].as_str().unwrap_or("").to_string();
+            let n = |k: &str, d: u64| v[k].as_u64().unwrap_or(d) as u32;
+            let mut file = PathBuf::from(g("file"));
+            if file.is_relative() { file = ctx.gfx.join(g("file").replace('\\', "/")); }
+            match crate::vmix_fix::set_stinger_slot(Path::new(&g("preset")), n("slot", 0), &file, n("cut", 600), n("len", 1200), &g("title")) {
+                Ok(()) => o.json(&json!({ "ok": true, "file": path_str(&file) })),
+                Err(e) => o.json(&json!({ "error": e })),
+            }
+        }
         "/__file" => stream_file(req, o, ctx),
         "/__reccfg" => rec_cfg(req, r, o, ctx),
         "/__recmove" if post => rec_move(req, r, o, ctx),

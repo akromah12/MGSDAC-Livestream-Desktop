@@ -293,8 +293,9 @@
       const i = +tr.dataset.i, x = GU[i];
       tr.querySelectorAll('[data-f]').forEach(el => el.oninput = () => { x[el.dataset.f] = el.value; saveGU(); if (el.dataset.f === 'photo') tr.querySelector('img').src = imgURL(x.photo); });
       tr.querySelector('[data-up]').onchange = async e => {
-        const f = e.target.files[0]; if (!f) return;
+        let f = e.target.files[0]; if (!f) return;
         if (!SERVED) { UI.alert('Open the panel in the desktop app to upload photos.', 'warning'); return; }
+        if (window.normImage) { try { f = await window.normImage(f); } catch (err) { UI.alert(err.message, 'warning'); return; } }
         const name = (x.name || 'guest').replace(/[^\w\- ]/g, '').trim().replace(/\s+/g, '-').toLowerCase() + '-' + Date.now().toString(36) + (f.name.match(/\.\w+$/) || ['.jpg'])[0].toLowerCase();
         const r = await fetch('/__upload?f=' + encodeURIComponent(name), { method: 'POST', headers: { 'X-Panel': '1' }, body: f });
         if (r.ok) { x.photo = await r.text(); saveGU(); drawGuests(); log('✔ Photo saved as images\\' + x.photo.replace('/', '\\')); } else UI.alert('Upload failed (' + r.status + '). Use a PNG or JPG under 15 MB.', 'error');

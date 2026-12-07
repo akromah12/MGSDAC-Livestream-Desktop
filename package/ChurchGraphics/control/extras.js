@@ -297,8 +297,8 @@
         if (!SERVED) { UI.alert('Open the panel in the desktop app to upload photos.', 'warning'); return; }
         if (window.normImage) { try { f = await window.normImage(f); } catch (err) { UI.alert(err.message, 'warning'); return; } }
         const name = (x.name || 'guest').replace(/[^\w\- ]/g, '').trim().replace(/\s+/g, '-').toLowerCase() + '-' + Date.now().toString(36) + (f.name.match(/\.\w+$/) || ['.jpg'])[0].toLowerCase();
-        const r = await fetch('/__upload?f=' + encodeURIComponent(name), { method: 'POST', headers: { 'X-Panel': '1' }, body: f });
-        if (r.ok) { x.photo = await r.text(); saveGU(); drawGuests(); log('✔ Photo saved as images\\' + x.photo.replace('/', '\\')); } else UI.alert('Upload failed (' + r.status + '). Use a PNG or JPG under 15 MB.', 'error');
+        const r = await UI.upload('/__upload?f=' + encodeURIComponent(name), f, 'photo');
+        if (r.ok) { x.photo = await r.text(); saveGU(); drawGuests(); log('✔ Photo saved as images\\' + x.photo.replace('/', '\\')); } else UI.alert(r.error, 'error');
       };
       tr.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { const it = guestItem(x, b.dataset.g); const g = byId(it.g); cur = g; vals = it.v; preview(); show(g); });
       tr.querySelector('[data-hide]').onclick = () => api('OverlayInput1Out');
@@ -430,8 +430,8 @@
     $('#presFile').onchange = async e => {
       const f = e.target.files[0]; e.target.value = ''; if (!f) return;
       $('#presMsg').textContent = 'Copying ' + f.name + '…';
-      const r = await fetch('/__pres?f=' + encodeURIComponent(f.name), { method: 'POST', headers: { 'X-Panel': '1' }, body: f });
-      if (!r.ok) { $('#presMsg').textContent = ''; UI.alert('Could not copy that file (' + r.status + '). Use a .pptx under 300 MB.', 'error'); return; }
+      const r = await UI.upload('/__pres?f=' + encodeURIComponent(f.name), f, 'pres');
+      if (!r.ok) { $('#presMsg').textContent = ''; UI.alert(f.name + ': ' + r.error, 'error'); return; }
       await presLoad(await r.text(), f.name);
     };
     presSig = ''; await pollPres(); presLib();
@@ -777,8 +777,8 @@
       const files = [...e.target.files]; e.target.value = ''; if (!files.length) return;
       for (const f of files) {
         $('#musMsg').textContent = 'Copying ' + f.name + '…';
-        const r = await fetch('/__music?f=' + encodeURIComponent(f.name), { method: 'POST', headers: { 'X-Panel': '1' }, body: f });
-        if (!r.ok) { UI.alert('Could not copy ' + f.name + ' (' + r.status + '). Use mp3, wav, m4a, aac, wma, flac or ogg under 200 MB.', 'error'); continue; }
+        const r = await UI.upload('/__music?f=' + encodeURIComponent(f.name), f, 'music');
+        if (!r.ok) { UI.alert(f.name + ': ' + r.error, 'error'); continue; }
         await musAdd(await r.text());
       }
       $('#musMsg').textContent = ''; musSig = ''; drawMus(); musLibDraw(); UI.toast(files.length + ' song' + (files.length > 1 ? 's' : '') + ' added');
@@ -1124,7 +1124,7 @@
     $('#vidAdd').onclick = () => needServed('video upload') && $('#vidFile').click();
     $('#vidFile').onchange = async e => {
       const files = [...e.target.files]; e.target.value = '';
-      for (const f of files) { $('#vidMsg').textContent = 'Copying ' + f.name + ' (' + (f.size / 1048576).toFixed(0) + ' MB)…'; const r = await fetch('/__videos?f=' + encodeURIComponent(f.name), { method: 'POST', headers: { 'X-Panel': '1' }, body: f }).then(r => r.ok ? r.json() : null).catch(() => null); if (r && r.path) await vidLoad(r.path); else UI.alert('Could not copy ' + f.name, 'error'); }
+      for (const f of files) { $('#vidMsg').textContent = 'Copying ' + f.name + ' (' + (f.size / 1048576).toFixed(0) + ' MB)…'; const r = await UI.upload('/__videos?f=' + encodeURIComponent(f.name), f, 'video').then(async x => x.ok ? x.json() : { err: x.error }); if (r && r.path) await vidLoad(r.path); else UI.alert(f.name + ': ' + ((r && r.err) || 'could not copy it'), 'error'); }
       $('#vidMsg').textContent = ''; vidSig = ''; pollVid(); vidLib();
     };
     vidSig = ''; await pollVid(); vidLib(); clearInterval(vidTimer); vidTimer = setInterval(pollVid, 1000);
@@ -1201,8 +1201,8 @@
     $('#hlFile').onchange = async e => {
       const f = e.target.files[0]; e.target.value = ''; if (!f) return;
       $('#hlMsg').textContent = 'Copying ' + f.name + ' (' + (f.size / 1048576).toFixed(0) + ' MB)…';
-      const r = await fetch('/__videos?to=highlights&f=' + encodeURIComponent(f.name), { method: 'POST', headers: { 'X-Panel': '1' }, body: f }).then(r => r.ok ? r.json() : null).catch(() => null);
-      if (!r || !r.path) { $('#hlMsg').textContent = ''; UI.alert('Could not copy ' + f.name, 'error'); return; }
+      const r = await UI.upload('/__videos?to=highlights&f=' + encodeURIComponent(f.name), f, 'video').then(async x => x.ok ? x.json() : { err: x.error });
+      if (!r || !r.path) { $('#hlMsg').textContent = ''; UI.alert(f.name + ': ' + ((r && r.err) || 'could not copy it'), 'error'); return; }
       const x = st(); x.file = r.path; laySave('hl', x); await vidLoad(r.path); UI.toast(f.name + ' added'); highlightsPage();
     };
     $('#hlSel').onchange = e => { const x = st(); x.file = e.target.value; laySave('hl', x); };

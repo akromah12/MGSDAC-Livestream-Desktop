@@ -19,6 +19,15 @@
     'visca-tcp': { name: 'VISCA TCP (PTZOptics, most others)', port: 5678 },
     http: { name: 'HTTP-CGI (PTZOptics-style web commands)', port: 80 },
   };
+  // camera brands: picking one fills in how it is controlled (the Control / Port / Preset boxes can still be changed)
+  const BRANDS = {
+    fomako: { name: 'FoMaKo', via: 'visca-raw', base: 1, tip: 'FoMaKo: VISCA UDP 1259 (same as the FoMaKo joystick\'s VISCA over IP). Also works: VISCA TCP 5678, or Sony VISCA over IP 52381.' },
+    ptzoptics: { name: 'PTZOptics', via: 'visca-raw', base: 1, tip: 'PTZOptics: VISCA UDP 1259 (or TCP 5678, or HTTP).' },
+    sony: { name: 'Sony', via: 'visca-udp', base: 0, tip: 'Sony: VISCA over IP 52381, preset 1 = memory 0. Turn on VISCA over IP in the camera.' },
+    vmix: { name: 'Set up in vMix (vMix PTZ)', via: 'vmix', base: 1, tip: 'The camera is controlled through vMix (Input Settings → PTZ). Presets are kept in vMix, so a hardware joystick does not see them.' },
+    other: { name: 'Other brand', via: 'visca-raw', base: 1, tip: 'Most PTZ cameras: VISCA UDP 1259 or VISCA TCP 5678. Check the camera\'s network settings page.' },
+  };
+  const newCam = (name, input) => ({ id: newId(), name, input: input || '', brand: 'fomako', via: 'visca-raw', ip: '', port: '', addr: 1, base: 1, vpre: {}, pnames: {} });
   const DIRS = { ul: ['UpLeft', '01', '01', 'leftup'], u: ['Up', '03', '01', 'up'], ur: ['UpRight', '02', '01', 'rightup'],
     l: ['Left', '01', '03', 'left'], r: ['Right', '02', '03', 'right'],
     dl: ['DownLeft', '01', '02', 'leftdown'], d: ['Down', '03', '02', 'down'], dr: ['DownRight', '02', '02', 'rightdown'] };
@@ -189,12 +198,14 @@
   #ptzPage .zf { display:grid; grid-template-columns:repeat(2,64px); gap:6px; }
   #ptzPage .zf b { grid-column:1 / span 2; font-size:11px; letter-spacing:.12em; color:var(--mut); margin-top:4px; }
   #ptzPage .zf button { height:52px; font-size:16px; font-weight:700; }
-  #ptzPage .pre { display:grid; grid-template-columns:repeat(4,64px); gap:6px; }
-  #ptzPage .pre button { height:52px; font-size:18px; font-weight:800; border:1px solid var(--line); background:rgba(255,255,255,.06); color:inherit; cursor:pointer; }
+  #ptzPage .pre { display:grid; grid-template-columns:repeat(4,84px); gap:6px; }
+  #ptzPage .pre button { height:56px; font-size:18px; font-weight:800; border:1px solid var(--line); background:rgba(255,255,255,.06); color:inherit; cursor:pointer; line-height:1.1; padding:2px 4px; overflow:hidden; }
+  #ptzPage .pre button small { display:block; font-size:10px; font-weight:600; color:var(--mut); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #ptzPage .pre.naming button { border-color:#6aa8ff; }
   #ptzPage .pre.saving button { border-color:#ff4d4d; color:#ff8a8a; }
   #ptzPage .pre.clearing button { border-color:#999; color:#bbb; border-style:dashed; }
   #ptzPage .spd { display:flex; gap:8px; align-items:center; font-size:12px; margin:6px 0; } #ptzPage .spd input { width:140px; }
-  #ptzPage .ptzrow { border:1px solid var(--line); padding:10px; margin:8px 0; display:grid; grid-template-columns:1.2fr 1.6fr 1.4fr .9fr .7fr .7fr auto; gap:8px; align-items:end; }
+  #ptzPage .ptzrow { border:1px solid var(--line); padding:10px; margin:8px 0; display:grid; grid-template-columns:1.1fr 1fr 1.4fr 1.4fr .9fr .6fr .7fr auto; gap:8px; align-items:end; }
   #ptzPage .ptzrow label { font-size:10px; } #ptzPage .ptzrow .x { display:flex; gap:4px; }
   @media (max-width:900px) { #ptzPage .ptzrow { grid-template-columns:1fr 1fr; } }
   </style>`);
@@ -208,20 +219,22 @@
     page();
   };
 
-  let mode = '';   // '' = press a number to recall, 'save' = to store, 'clear' = to clear
+  let mode = '';   // '' = press a number to recall, 'save' = to store, 'clear' = to clear, 'name' = to name
+  // preset names are kept in the app (per camera), so they work for every kind of camera
+  const pname = (c, n) => ((c && c.pnames) || {})[n] || '';
   function page() {
     $('#form').innerHTML = `<div class="card" id="ptzPage"><h2>PTZ Cameras</h2>
       <p class="hint" data-noswap>Pick a camera, then <b>hold</b> an arrow to move it and let go to stop. Works with ${OBSM ? 'OBS: the app sends the commands to the cameras over the network (VISCA or HTTP)' : 'vMix PTZ inputs, or straight to the camera over the network (VISCA or HTTP), which also works with OBS'}. Keys: arrows move, <b>+ / −</b> zoom, <b>H</b> home, <b>1–9</b> presets, <b>[ ]</b> previous / next camera.</p>
       <div class="ptzsel" id="ptzSel"></div>
       <div id="ptzCtl"></div>
       <h3 class="msec">Setup</h3>
-      <p class="hint" data-noswap style="font-size:12px">Add each PTZ camera once. <b>Linked input</b> is the camera's ${ENG} input, for the tally colours, Follow preview and the Preview / Cut buttons. ${OBSM ? '' : '<b>vMix PTZ</b> needs the camera added in vMix as a PTZ camera (Add Input → Camera / NDI with PTZ, or a PTZ IP camera input). '}For VISCA / HTTP type the camera's IP address (from its menu or web page); the camera and this computer must be on the same network. Most PTZOptics, Avonic, Lumens, Marshall, BirdDog and Chinese NDI/SDI PTZ cameras speak <b>VISCA UDP</b> or <b>VISCA TCP</b>; Sony uses <b>VISCA over IP</b>.</p>
+      <p class="hint" data-noswap style="font-size:12px">Add each PTZ camera once. <b>Linked input</b> is the camera's ${ENG} input, for the tally colours, Follow preview and the Preview / Cut buttons. ${OBSM ? '' : '<b>vMix PTZ</b> needs the camera added in vMix as a PTZ camera (Add Input → Camera / NDI with PTZ, or a PTZ IP camera input). '}For VISCA / HTTP type the camera's IP address (from its menu or web page); the camera and this computer must be on the same network. Most PTZOptics, Avonic, Lumens, Marshall, BirdDog and Chinese NDI/SDI PTZ cameras speak <b>VISCA UDP</b> or <b>VISCA TCP</b>; Sony uses <b>VISCA over IP</b>.<br><b>Using a hardware PTZ joystick too?</b> Use <b>VISCA UDP</b> (or VISCA over IP) here, not TCP (many cameras take only one TCP connection), and enter the cameras in the same order as on the joystick. Presets are stored in the camera, so presets saved on either one work on both; if a number goes to the wrong place, change "Preset 1 =".</p>
       <div id="ptzList"></div>
       <div class="bar"><button class="sb go" id="ptzAdd">+ Add a PTZ camera</button><button class="sb" id="ptzAll">+ Add every camera from ${ENG}</button><span class="hint" style="font-size:11px;margin:0">As many cameras as you have: Cam 1, Cam 2, Cam 3 …</span></div></div>`;
     $('#ifr').src = 'about:blank'; $('#url').textContent = '';
     $('#ptzAdd').onclick = () => {
       const n = P.cams.length + 1, ci = camInputs()[n - 1];
-      P.cams.push({ id: newId(), name: 'Cam ' + n, input: ci ? ci.key : '', via: OBSM ? 'visca-raw' : 'vmix', ip: '', port: '', addr: 1, base: 1, vpre: {} });
+      P.cams.push(newCam('Cam ' + n, ci ? ci.key : ''));
       P.sel = P.cams.length - 1; save(); listSig = ''; draw();
     };
     // one PTZ entry for each camera input not in the list yet, named and linked like the input
@@ -229,7 +242,7 @@
       try { ST = await readState(); } catch (e) { UI.alert('Could not read ' + ENG + '. Check the dot at the top right.', 'error'); return; }
       const add = camInputs().filter(i => !P.cams.some(c => c.input === i.key || c.input === i.title));
       if (!add.length) { UI.toast('Every camera in ' + ENG + ' is already in the list.', 'info'); return; }
-      add.forEach(i => P.cams.push({ id: newId(), name: i.title, input: i.key, via: OBSM ? 'visca-raw' : 'vmix', ip: '', port: '', addr: 1, base: 1, vpre: {} }));
+      add.forEach(i => P.cams.push(newCam(i.title, i.key)));
       save(); listSig = ''; selSig = ''; draw();
       UI.toast('Added ' + add.length + ' camera' + (add.length === 1 ? '' : 's') + '. Set how each one is controlled in Setup.', 'success');
     };
@@ -262,9 +275,9 @@
         <b>FOCUS</b><button data-h="focus:near">Near</button><button data-h="focus:far">Far</button>
         ${hp ? '' : `<button id="ptzAF">Auto</button>${vx ? '<button id="ptzMF">Manual</button>' : '<button id="ptzOP" title="Focus once, then hold it">One push</button>'}`}</div>
       <div><div class="zf" style="grid-template-columns:auto auto;margin-bottom:6px"><b>PRESETS</b></div>
-        <div class="pre ${mode === 'save' ? 'saving' : mode === 'clear' ? 'clearing' : ''}" id="ptzPre">${Array.from({ length: NPRE }, (_, i) => `<button data-p="${i + 1}" title="${mode === 'save' ? 'Save the camera\'s position as preset ' + (i + 1) : mode === 'clear' ? 'Clear preset ' + (i + 1) : 'Go to preset ' + (i + 1)}">${i + 1}</button>`).join('')}</div>
-        <div class="bar" style="margin-top:8px"><button class="sb ${mode === 'save' ? 'stop' : ''}" id="ptzSave">${mode === 'save' ? 'Cancel saving' : '💾 Save a preset…'}</button><button class="sb ${mode === 'clear' ? 'stop' : ''}" id="ptzClr">${mode === 'clear' ? 'Cancel clearing' : '🗑 Clear a preset…'}</button></div>
-        <p class="hint" style="font-size:11px;margin-top:4px">${mode === 'save' ? '<b style="color:#ff8a8a">Press the number to store the camera\'s position now.</b>' : mode === 'clear' ? '<b style="color:#ddd">Press the number of the preset to clear.</b>' : vx ? 'vMix PTZ presets are vMix virtual inputs named "' + esc(c.name) + ' - P1" … (save the vMix preset to keep them).' : 'Presets are stored in the camera itself.'}</p></div>
+        <div class="pre ${mode === 'save' ? 'saving' : mode === 'clear' ? 'clearing' : mode === 'name' ? 'naming' : ''}" id="ptzPre">${Array.from({ length: NPRE }, (_, i) => `<button data-p="${i + 1}" title="${mode === 'save' ? 'Save the camera\'s position as preset ' + (i + 1) : mode === 'clear' ? 'Clear preset ' + (i + 1) : mode === 'name' ? 'Name preset ' + (i + 1) : 'Go to preset ' + (i + 1) + (pname(c, i + 1) ? ': ' + esc(pname(c, i + 1)) : '')}">${i + 1}<small>${esc(pname(c, i + 1)) || '&nbsp;'}</small></button>`).join('')}</div>
+        <div class="bar" style="margin-top:8px"><button class="sb ${mode === 'save' ? 'stop' : ''}" id="ptzSave">${mode === 'save' ? 'Cancel saving' : '💾 Save a preset…'}</button><button class="sb ${mode === 'clear' ? 'stop' : ''}" id="ptzClr">${mode === 'clear' ? 'Cancel clearing' : '🗑 Clear a preset…'}</button><button class="sb ${mode === 'name' ? 'stop' : ''}" id="ptzName">${mode === 'name' ? 'Cancel naming' : '✎ Name…'}</button><button class="sb" id="ptzRd" title="Add a rundown item: this camera goes to a preset, then to air">+ Add to rundown</button></div>
+        <p class="hint" style="font-size:11px;margin-top:4px">${mode === 'save' ? '<b style="color:#ff8a8a">Press the number to store the camera\'s position now.</b>' : mode === 'clear' ? '<b style="color:#ddd">Press the number of the preset to clear.</b>' : mode === 'name' ? '<b style="color:#6aa8ff">Press the number of the preset to name (e.g. Pulpit, Choir, Wide).</b>' : vx ? 'vMix PTZ presets are vMix virtual inputs named "' + esc(c.name) + ' - P1" … (save the vMix preset to keep them).' : 'Presets are stored in the camera itself.'}</p></div>
       <div><b style="font-size:11px;letter-spacing:.12em;color:var(--mut)">${esc(c.name.toUpperCase())}</b>
         <div class="bar" style="flex-direction:column;align-items:stretch;gap:6px;margin-top:6px">
           <button class="sb" id="ptzPv" ${c.input ? '' : 'disabled title="Link its input in Setup first"'}>Preview</button>
@@ -281,21 +294,29 @@
     if ($('#ptzOP')) $('#ptzOP').onclick = once('push');
     $('#ptzSave').onclick = () => { mode = mode === 'save' ? '' : 'save'; drawCtl(); };
     $('#ptzClr').onclick = () => { mode = mode === 'clear' ? '' : 'clear'; drawCtl(); };
+    $('#ptzName').onclick = () => { mode = mode === 'name' ? '' : 'name'; drawCtl(); };
+    $('#ptzRd').onclick = () => addToRundown(cam());
     box.querySelectorAll('[data-p]').forEach(b => b.onclick = () => preset(+b.dataset.p));
     $('#ptzPv').onclick = () => { const c2 = cam(); if (c2 && c2.input) { api('PreviewInput', { Input: (inputOf(c2) || {}).key || c2.input }); setTimeout(poll, 300); } };
     $('#ptzCut').onclick = () => { const c2 = cam(); if (c2 && c2.input) { api('CutDirect', { Input: (inputOf(c2) || {}).key || c2.input }); setTimeout(poll, 300); } };
     $('#ptzFol').onchange = e => { P.follow = e.target.checked; save(); };
   }
+  async function nameIt(c, n) {
+    const v = await UI.prompt('Name for preset ' + n + ' of ' + c.name + ' (e.g. Pulpit, Choir, Wide)', pname(c, n));
+    if (v === null) return;
+    c.pnames = c.pnames || {}; c.pnames[n] = v.slice(0, 24); save(); drawCtl();
+  }
   async function preset(n) {
     const c = cam(); if (!c) return;
+    if (mode === 'name') { mode = ''; drawCtl(); return nameIt(c, n); }
     if (mode === 'clear') {
       mode = ''; drawCtl();
       if (!(await UI.confirm('Clear preset ' + n + ' of ' + c.name + '?', 'Clear'))) return;
-      if ((await run(c, () => clearPreset(c, n))) !== false) { log('✔ ' + c.name + ': preset ' + n + ' cleared'); UI.toast(c.name + ': preset ' + n + ' cleared', 'success'); }
+      if ((await run(c, () => clearPreset(c, n))) !== false) { if (c.pnames) { delete c.pnames[n]; save(); drawCtl(); } log('✔ ' + c.name + ': preset ' + n + ' cleared'); UI.toast(c.name + ': preset ' + n + ' cleared', 'success'); }
       return;
     }
-    if (mode === 'save') { mode = ''; await run(c, () => CMD.preset(c, n, true)); log('✔ ' + c.name + ': preset ' + n + ' saved'); UI.toast(c.name + ': preset ' + n + ' saved', 'success'); drawCtl(); }
-    else { await run(c, () => CMD.preset(c, n, false)); log('✔ ' + c.name + ': preset ' + n); }
+    if (mode === 'save') { mode = ''; await run(c, () => CMD.preset(c, n, true)); log('✔ ' + c.name + ': preset ' + n + ' saved'); drawCtl(); if (!pname(c, n)) await nameIt(c, n); else UI.toast(c.name + ': preset ' + n + ' (' + pname(c, n) + ') saved', 'success'); }
+    else { await run(c, () => CMD.preset(c, n, false)); log('✔ ' + c.name + ': preset ' + n + (pname(c, n) ? ' · ' + pname(c, n) : '')); }
   }
 
   let listSig = '';
@@ -309,6 +330,7 @@
       const known = !c.input || ci.some(x => x.key === c.input || x.title === c.input);
       return `<div class="ptzrow" data-i="${i}">
         <div><label>Name</label><input data-f="name" value="${esc(c.name)}"></div>
+        <div><label>Camera brand</label><select data-f="brand">${Object.entries(BRANDS).filter(([k]) => !(OBSM && k === 'vmix')).map(([k, b]) => `<option value="${k}" ${k === (c.brand || (c.via === 'vmix' ? 'vmix' : 'other')) ? 'selected' : ''}>${b.name}</option>`).join('')}</select></div>
         <div><label>Linked ${ENG} input</label><select data-f="input"><option value="">(none)</option>${opts}${known ? '' : `<option value="${esc(c.input)}" selected>${esc(c.input)} (not in ${ENG} now)</option>`}</select></div>
         <div><label>Control</label><select data-f="via">${viaOpts.map(([k, v]) => `<option value="${k}" ${k === c.via ? 'selected' : ''}>${v.name}</option>`).join('')}</select></div>
         <div ${c.via === 'vmix' ? 'style="visibility:hidden"' : ''}><label>Camera IP</label><input data-f="ip" value="${esc(c.ip)}" placeholder="192.168.1.50"></div>
@@ -322,7 +344,8 @@
         const k = f.dataset.f; let v = f.value.trim();
         if (k === 'base') v = +v; if (k === 'port') v = v.replace(/\D/g, '');
         if (k === 'via') { c.port = ''; }
-        c[k] = v; save(); selSig = ''; if (k === 'via') listSig = ''; draw();
+        if (k === 'brand') { const b = BRANDS[v]; c.via = b.via; c.base = b.base; c.port = ''; listSig = ''; UI.toast(b.tip, 'info'); }
+        c[k] = v; save(); selSig = ''; if (k === 'via' || k === 'brand') listSig = ''; draw();
       });
       row.querySelector('[data-x=test]').onclick = async () => {
         const ok = await run(c, () => CMD.move(c, 'r', 4)); setTimeout(() => run(c, () => CMD.stop(c)), 500); setTimeout(() => run(c, () => CMD.stop(c)), 650);
@@ -335,6 +358,73 @@
       };
     });
   }
+
+  /* ---------- Program Rundown items: "Cam 2 → preset 3 (Pulpit), then Fade" ----------
+     item = { g: 'PTZ:<camera id>', v: { preset, then: 'fade' | 'cut' | 'sting' | 'none', wait: seconds } }
+     P  moves the camera to the preset and puts its input in PREVIEW (frame the next shot before it goes live).
+     ▶  moves it (if P was not pressed just before, it waits for the camera to get there), then takes it to air.
+        Already on air: the camera just moves, nothing is switched. */
+  const THEN = { fade: 'Fade', cut: 'Cut', sting: 'Stinger', none: 'only move the camera' };
+  const camById = id => P.cams.find(c => c.id === id) || null;
+  const moved = {};   // item id -> when P moved its camera
+  function itemName(it) { const c = camById(it.g.slice(4)); return 'PTZ · ' + (c ? c.name : '(camera removed)'); }
+  function itemSum(it) {
+    const c = camById(it.g.slice(4)), n = +it.v.preset || 0, t = it.v.then || 'fade';
+    return (n ? 'preset ' + n + (pname(c, n) ? ' (' + pname(c, n) + ')' : '') : 'no preset') + (t === 'none' ? ', camera only' : ', then ' + THEN[t]);
+  }
+  async function runItem(it, act) {
+    const c = camById(it.g.slice(4));
+    if (!c) { UI.alert('The PTZ camera of this rundown item was removed. Pick another camera for it.', 'error'); return false; }
+    const n = +it.v.preset || 0, t = it.v.then || 'fade', w = Math.max(0, Math.min(10, it.v.wait === '' || it.v.wait == null ? 2 : +it.v.wait));
+    let st = null; try { st = ST = await readState(); } catch (e) {}
+    const inp = inputOf(c), key = inp ? inp.key : c.input, live = !!(inp && st && st.pgm && st.pgm.key === inp.key);
+    if (n) await run(c, () => CMD.preset(c, n, false));
+    if (act === 'prev') {
+      moved[it.id] = Date.now();
+      if (key && !live) await api('PreviewInput', { Input: key });
+      log('✔ ' + c.name + (n ? ' → preset ' + n + (pname(c, n) ? ' (' + pname(c, n) + ')' : '') : '') + (live ? ' (on air: moved live)' : key ? ' in PREVIEW' : ''));
+      return true;
+    }
+    if (t === 'none' || !key || live) { log('✔ ' + c.name + (n ? ' → preset ' + n : '') + (live ? ' (already on air)' : '')); return true; }
+    // give the camera time to get there, unless P moved it a moment ago
+    const since = moved[it.id] ? (Date.now() - moved[it.id]) / 1000 : 1e9;
+    if (n) { const left = since > 60 ? w : Math.max(0, w - since); if (left > 0) await wait(left * 1000); }
+    delete moved[it.id];
+    await api(t === 'cut' ? 'CutDirect' : t === 'sting' ? 'Stinger1' : 'Fade', t === 'fade' ? { Input: key, Duration: 800 } : { Input: key });
+    log('✔ ' + c.name + ' on PROGRAM (' + THEN[t] + ')');
+    return true;
+  }
+  function editItem(ed, it, saved) {
+    const cams = P.cams, c = camById(it.g.slice(4));
+    const presetOpts = cc => Array.from({ length: NPRE }, (_, i) => `<option value="${i + 1}">${i + 1}${pname(cc, i + 1) ? ' · ' + esc(pname(cc, i + 1)) : ''}</option>`).join('');
+    ed.innerHTML = `<label>PTZ camera</label><select id="pzC">${cams.map(x => `<option value="${x.id}" ${c && x.id === c.id ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}${c ? '' : '<option selected value="">(removed: pick one)</option>'}</select>
+      <label>Go to preset</label><select id="pzP"><option value="0">(no preset: don't move)</option>${presetOpts(c)}</select>
+      <label>Then</label><select id="pzT">${Object.entries(THEN).map(([k, v]) => `<option value="${k}">${k === 'none' ? v : 'take it to air: ' + v}</option>`).join('')}</select>
+      <label>Seconds for the camera to get there (when ▶ is pressed without P)</label><input type="text" id="pzW" value="${esc(it.v.wait ?? 2)}">
+      <label>Note</label><input type="text" id="pzN" value="${esc(it.note || '')}">
+      <p class="hint" style="margin-top:10px"><b>P</b> moves the camera and puts it in PREVIEW, so you can check the shot; <b>▶</b> then takes it to air at once. ▶ alone moves it, waits, then takes it. If the camera is already on air it just moves.</p>`;
+    $('#pzP').value = String(+it.v.preset || 0); $('#pzT').value = it.v.then || 'fade';
+    $('#pzC').onchange = e => { it.g = 'PTZ:' + e.target.value; saved(); editItem(ed, it, saved); };
+    $('#pzP').onchange = e => { it.v.preset = +e.target.value; saved(); };
+    $('#pzT').onchange = e => { it.v.then = e.target.value; saved(); };
+    $('#pzW').oninput = e => { it.v.wait = e.target.value.replace(/[^\d.]/g, ''); saved(); };
+    $('#pzN').oninput = e => { it.note = e.target.value; saved(); };
+  }
+  async function addToRundown(c) {
+    if (!c) return;
+    if (!window.PANEL_EXTRAS || !PANEL_EXTRAS.addItem) { UI.alert('The rundown is not available.', 'error'); return; }
+    const S = window.Swal; let v = { preset: 1, then: 'fade', wait: 2 };
+    if (S) {
+      const r = await S.fire({ title: 'Add ' + c.name + ' to the rundown', customClass: { popup: 'anz' }, showCancelButton: true, confirmButtonText: 'Add', reverseButtons: true,
+        html: `<div style="text-align:left"><label>Go to preset</label><select id="swP" class="swal2-select" style="display:block;width:100%;margin:4px 0 10px">${Array.from({ length: NPRE }, (_, i) => `<option value="${i + 1}">${i + 1}${pname(c, i + 1) ? ' · ' + esc(pname(c, i + 1)) : ''}</option>`).join('')}</select>
+          <label>Then</label><select id="swT" class="swal2-select" style="display:block;width:100%;margin:4px 0">${Object.entries(THEN).map(([k, t]) => `<option value="${k}">${k === 'none' ? t : 'take it to air: ' + t}</option>`).join('')}</select></div>`,
+        preConfirm: () => ({ preset: +document.getElementById('swP').value, then: document.getElementById('swT').value, wait: 2 }) });
+      if (!r.isConfirmed) return; v = r.value;
+    }
+    const list = PANEL_EXTRAS.addItem({ g: 'PTZ:' + c.id, v, note: pname(c, v.preset) });
+    UI.toast(c.name + ' (preset ' + v.preset + ') added to ' + list);
+  }
+  window.PTZ = { name: itemName, sum: itemSum, run: runItem, edit: editItem };
 
   /* ---------- tally + follow preview ---------- */
   let pollT = null, lastPvw = '';

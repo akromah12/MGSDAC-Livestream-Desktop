@@ -156,7 +156,10 @@ APP_MANUAL = lambda: common_start() + [
     ('h', 'PTZ cameras'),
     ('p', 'The **PTZ Cameras** page moves your PTZ (pan, tilt, zoom) cameras: pick a camera (**Cam 1, Cam 2, Cam 3 …**, as many as you have), '
           'then **hold** an arrow to move it and let go to stop. Zoom (Wide / Tele) and focus (Near / Far, Auto) work the same way, with a speed for each. '
-          '**Presets 1–12** go to a saved position; press **Save a preset…** and then a number to store where the camera is now. It works on the iPad / phone too.'),
+          '**Presets 1–12** go to a saved position; press **Save a preset…** and then a number to store where the camera is now, and give it a name (Pulpit, Choir, Wide). '
+          '**✎ Name…** renames a preset, **🗑 Clear a preset…** removes one. It works on the iPad / phone too.'),
+    ('p', '**Camera brand** (Setup) fills in the control for you: **FoMaKo** (VISCA UDP 1259), PTZOptics, Sony (VISCA over IP 52381, preset 1 = memory 0), '
+          'Set up in vMix (vMix PTZ), or Other brand. You can still change the control, port and preset numbering by hand.'),
     ('t', ['Control', 'Use it for'], [
         ['vMix PTZ', 'vMix only: the camera is added in vMix as a PTZ camera. The panel uses vMix’s own PTZ commands; presets are vMix virtual inputs named “Cam - P1” … (save the vMix preset to keep them).'],
         ['VISCA UDP / VISCA TCP', 'vMix and OBS: the app talks to the camera over the network (PTZOptics, Avonic, Lumens, Marshall, BirdDog and most NDI / SDI PTZ cameras). Type the camera’s IP address; ports 1259 (UDP) and 5678 (TCP) are filled in.'],
@@ -168,7 +171,23 @@ APP_MANUAL = lambda: common_start() + [
         '**Linked input** connects the PTZ camera to its vMix input / OBS source: its button shows red (on air) or green (preview), **Preview** and **Cut to program** switch to it, and **Follow preview** picks the camera you put in preview, so you can frame the next shot before you take it.',
         'Keys on this page: **arrows** move (hold; two arrows = diagonal), **+ / −** zoom, **H** home, **1–9** presets, **[ ]** previous / next camera.',
         'The camera and the computer must be on the same network. OBS has no PTZ control of its own, so in OBS always use VISCA or HTTP.',
+        '**With a hardware PTZ joystick** (e.g. a FoMaKo joystick): use **VISCA UDP** (or VISCA over IP) in the panel, not TCP: many cameras take only one TCP connection. Presets are stored in the camera, so a preset saved on the joystick works on the panel and the other way round (if a number goes to the wrong place, change “Preset 1 =”). Enter the cameras in the same order and with the same IP addresses as on the joystick, so CAM 1 is the same camera on both. Choosing a camera on one does not choose it on the other.',
+        '**In the rundown:** **+ Add to rundown** (PTZ page) makes an item such as “Cam 2 → preset 3 (Pulpit), then Fade”. **P** moves the camera and puts it in PREVIEW, so you can check the shot; **▶** then takes it to air at once. ▶ alone moves the camera, waits for it to get there (2 s, can be changed), then takes it. If the camera is already on air it only moves.',
     ]),
+    ('h', 'Audio and stream health'),
+    ('p', 'The top bar always shows **● LIVE** with the time and **● REC** with the recording time (OFF AIR when not streaming), and the master level (vMix). '
+          'Warnings appear just under it, on the right, while you are live or recording:'),
+    ('ul', [
+        'the **stream stopped** (it was live and is not any more; ✕ hides the warning)',
+        'a **watched mic is muted**, or has had **no sound** for 30 s (the time can be changed)',
+        'the **master audio is muted** (vMix)',
+        '**OBS is reconnecting** the stream, or **dropping frames** (OBS only: vMix does not share these with other programs)',
+    ]),
+    ('p', 'The **🔊 Audio** page shows every input with sound, with a live meter, **Mute / Unmute** and **Watch**. Tick Watch on the microphones you want warnings for. '
+          'vMix does not say how long it has been streaming, so the LIVE time counts from when the panel first saw the stream.'),
+    ('h', 'Backup & restore'),
+    ('p', '**💾 Backup & restore** saves the panel’s settings in one file: rundowns, guests, screens, camera multiview, PTZ cameras and preset names, the audio watch list, and the panel’s own settings (graphic texts, overlay numbers, input names, layouts, music, recording name). '
+          '**Restore** on another computer, or after a reinstall, puts them back and reloads the panel. Passwords, the iPad PIN, and the videos, pictures and music themselves are not in the file.'),
     ('h', 'Layouts, videos, highlights, music, images and presentations'),
     ('t', ['Page', 'What it does'], [
         ['Layouts', 'Side by Side, Preacher + Presentation, Lyrics Band, Picture in Picture: pick what goes in each window, then Build → PREVIEW and Fade / Cut / Stinger. Can be a rundown item.'],

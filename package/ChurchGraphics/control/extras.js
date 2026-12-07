@@ -5,7 +5,7 @@
   const $ = s => document.querySelector(s);
   const uid = () => Math.random().toString(36).slice(2, 9);
   const short = id => id.replace(/^\w+ - /, '');
-  const kindTag = g => ({ lt: 'LT', fs: 'FULL', bug: 'BUG', ndi: 'BIBLE', layout: 'LAYOUT', lay: 'LAYOUT', mus: 'MUSIC', vid: 'VIDEO' })[g.kind] || g.kind.toUpperCase();
+  const kindTag = g => ({ lt: 'LT', fs: 'FULL', bug: 'BUG', ndi: 'BIBLE', layout: 'LAYOUT', lay: 'LAYOUT', mus: 'MUSIC', vid: 'VIDEO', ptz: 'PTZ' })[g.kind] || g.kind.toUpperCase();
   const SKIP = ['bg', 'logo', 'photo', 'style', 'chip', 'pos', 'size', 'spin', 'opacity', 'shine', 'loop', 'v', 'icon', 'qr'];
   const main = document.querySelector('main');
 
@@ -124,6 +124,7 @@
   let onAir = null, selId = null;
   function sum(it) {
     if (/^LAYOUT:/.test(it.g)) return laySum(it);
+    if (/^PTZ:/.test(it.g)) return window.PTZ ? PTZ.sum(it) : it.g;
     if (/^VIDEO:/.test(it.g)) return 'play ' + it.g.slice(6).split('\\').pop() + ' (goes on air and plays)';
     if (/^MUSIC:/.test(it.g)) return ({ 'MUSIC:play': 'play the playlist (fades in)', 'MUSIC:fade': 'fade out over 3 s and stop', 'MUSIC:next': 'skip to the next song' })[it.g] || '';
     const g = byId(it.g); if (!g) return it.g;
@@ -135,6 +136,8 @@
     return runAction0(it, act);
   }
   async function runAction0(it, act) {
+    // PTZ camera item (made on the PTZ Cameras page): move to a preset, then preview / take it (ptz.js)
+    if (/^PTZ:/.test(it.g)) { if (act === 'hide' || !window.PTZ) return; const ok = await PTZ.run(it, act); if (ok && act !== 'prev') { onAir = it.id; drawRows(); } return; }
     if (/^VIDEO:/.test(it.g)) { if (act === 'hide') return; const v = await vidLoad(it.g.slice(6)); if (!v) { UI.alert('Video not found: ' + it.g.slice(6), 'error'); return; } if (act === 'prev') { await api('PreviewInput', { Input: v.key }); return; } await api(act === 'sting' ? 'Stinger1' : 'Fade', { Input: v.key, Duration: 800 }); onAir = it.id; drawRows(); return; }
     if (/^MUSIC:/.test(it.g)) { if (act === 'hide' || act === 'prev') return; if (it.g === 'MUSIC:play') await musPlay(true); else if (it.g === 'MUSIC:fade') await musFadeOut(3000); else await musNext(); onAir = it.id; drawRows(); return; }
     if (/^LAYOUT:/.test(it.g)) {
@@ -218,12 +221,12 @@
   function move(from, to) { const items = curList().items; to = Math.max(0, Math.min(items.length - 1, to)); if (from === to || from < 0) return; const [x] = items.splice(from, 1); items.splice(to, 0, x); saveRD(); drawRows(); }
   function drawRows() {
     const ol = $('#rows'); if (!ol) return; const items = curList().items;
-    ol.innerHTML = items.map((it, n) => { const g = byId(it.g) || { kind: /^LAYOUT:/.test(it.g) ? 'lay' : /^MUSIC:/.test(it.g) ? 'mus' : /^VIDEO:/.test(it.g) ? 'vid' : '?', id: it.g };
+    ol.innerHTML = items.map((it, n) => { const g = byId(it.g) || { kind: /^LAYOUT:/.test(it.g) ? 'lay' : /^MUSIC:/.test(it.g) ? 'mus' : /^VIDEO:/.test(it.g) ? 'vid' : /^PTZ:/.test(it.g) ? 'ptz' : '?', id: it.g };
       return `<li draggable="true" data-id="${it.id}" class="${it.id === selId ? 'sel' : ''} ${it.id === onAir ? 'air' : ''}">
         <span class="n"><input value="${n + 1}" title="Type a number to move this item"></span><span class="k">${kindTag(g)}</span>
-        <span class="s"><b>${it.dest ? `<span class="dtag ${it.dest}">${({ live: 'LIVE', inhouse: 'IN-HOUSE', both: 'BOTH' })[it.dest]}</span> ` : ''}${esc(/^LAYOUT:/.test(it.g) ? layName(it) : /^VIDEO:/.test(it.g) ? 'Video' : /^MUSIC:/.test(it.g) ? ({ 'MUSIC:play': 'Play music', 'MUSIC:fade': 'Fade out music', 'MUSIC:next': 'Next song' })[it.g] : short(it.g))}${it.note ? ' — ' + esc(it.note) : ''}</b><span>${esc(sum(it))}</span></span>
+        <span class="s"><b>${it.dest ? `<span class="dtag ${it.dest}">${({ live: 'LIVE', inhouse: 'IN-HOUSE', both: 'BOTH' })[it.dest]}</span> ` : ''}${esc(/^LAYOUT:/.test(it.g) ? layName(it) : /^PTZ:/.test(it.g) ? (window.PTZ ? PTZ.name(it) : 'PTZ camera') : /^VIDEO:/.test(it.g) ? 'Video' : /^MUSIC:/.test(it.g) ? ({ 'MUSIC:play': 'Play music', 'MUSIC:fade': 'Fade out music', 'MUSIC:next': 'Next song' })[it.g] : short(it.g))}${it.note ? ' — ' + esc(it.note) : ''}</b><span>${esc(sum(it))}</span></span>
         <span class="a"><button class="pb" data-x="prev" title="1. Send to PREVIEW">P</button><button class="gob" data-x="go" title="2. Take to PROGRAM (GO)">▶</button><button class="hb" data-x="hide" ${['lt', 'bug', 'ndi'].includes(g.kind) ? 'title="3. Hide this overlay (take it off air); press P to bring it back to PREVIEW"' : 'disabled title="Nothing to hide: full screens, layouts, videos and music are replaced by the next item"'}>H</button><button data-x="dup" title="Duplicate">⧉</button><button data-x="up" title="Move up">▲</button><button data-x="down" title="Move down">▼</button><button data-x="del" title="Delete">✕</button></span></li>`; }).join('') || '<p class="hint">No items yet. Choose a graphic above and press + Add item.</p>';
-    const air = items.find(x => x.id === onAir); if ($('#onair')) $('#onair').textContent = air ? short(air.g) + ' · ' + sum(air) : '—';
+    const air = items.find(x => x.id === onAir); if ($('#onair')) $('#onair').textContent = air ? (/^PTZ:/.test(air.g) && window.PTZ ? PTZ.name(air) : short(air.g)) + ' · ' + sum(air) : '—';
     ol.querySelectorAll('li').forEach(li => {
       const id = li.dataset.id, idx = () => items.findIndex(x => x.id === id);
       li.onclick = e => { if (e.target.closest('button,input')) return; selId = id; drawRows(); edit(); };
@@ -246,6 +249,7 @@
   function edit() {
     const ed = $('#ed'); if (!ed) return; const it = curList().items.find(x => x.id === selId);
     if (!it) { ed.innerHTML = '<p class="hint">Click an item to edit its text here.</p>'; return; }
+    if (/^PTZ:/.test(it.g)) { $('#ifr').src = 'about:blank'; if (window.PTZ) PTZ.edit(ed, it, () => { saveRD(); drawRows(); }); else ed.innerHTML = ''; return; }
     if (/^(MUSIC|VIDEO):/.test(it.g)) { ed.innerHTML = `<label>Note</label><input type="text" id="edN" value="${esc(it.note || '')}"><p class="hint" style="margin-top:10px">Music step: ${esc(sum(it))}. Manage the songs on the 🎵 Music page.</p>`; $('#edN').oninput = e => { it.note = e.target.value; saveRD(); drawRows(); }; $('#ifr').src = 'about:blank'; return; }
     if (/^LAYOUT:/.test(it.g)) {
       ed.innerHTML = `<label>Send to</label><select id="edD"><option value="">(follow the switch at the top)</option><option value="live">LIVE only</option><option value="inhouse">IN-HOUSE screens only</option><option value="both">LIVE and IN-HOUSE</option></select><label>Note</label><input type="text" id="edN" value="${esc(it.note || '')}"><p class="hint" style="margin-top:10px"><b>${esc(layName(it))}</b>: ${esc(laySum(it))}. To change the cameras or slides, set them on the 🖼 Layouts page and press the button below.</p><div class="btns"><button class="b" id="edLay">Use the current Layouts page settings</button></div>`;
@@ -1224,5 +1228,7 @@
 
   /* ---------- start ---------- */
   loadFiles().then(() => { if (!fileOK && SERVED) { saveRD(); saveGU(); } });
-  window.PANEL_EXTRAS = { get RD() { return RD; }, get GU() { return GU; }, rundown, guests, inputs };
+  window.PANEL_EXTRAS = { get RD() { return RD; }, get GU() { return GU; }, rundown, guests, inputs,
+    // used by other pages (PTZ) to add a rundown item to the rundown that is open
+    addItem(it) { it.id = uid(); curList().items.push(it); saveRD(); return curList().name; } };
 })();

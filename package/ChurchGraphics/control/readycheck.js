@@ -1,7 +1,7 @@
 /* Ready check: one button before the service that checks what can be checked and lists what is wrong.
    Green = fine, amber = look at it, red = fix it, blue = check it yourself (the program does not share it).
      - vMix / OBS reachable, and the graphics inputs there (vMix)
-     - cameras in vMix / OBS; PTZ cameras set up and answering (UDP cameras cannot answer: press Test and watch them move
+     - cameras in vMix / OBS; stingers 1-8; PTZ cameras set up and answering (UDP cameras cannot answer: press Test and watch them move
        on the camera multiview)
      - audio: watched mics unmuted and with sound, master not muted (vMix)
      - stream destination (OBS; vMix does not share it), recording folder
@@ -76,6 +76,19 @@
     const cams = ins.filter(i => CAM_TYPES.test(i.type) && !/^CAM MULTIVIEW/.test(i.title));
     if (cams.length) add('ok', cams.length + ' camera' + (cams.length === 1 ? '' : 's') + ' in ' + ENG, cams.map(c => c.title).join(', '));
     else add('bad', 'No cameras in ' + ENG, 'Add the cameras in ' + ENG + ' (capture card, NDI or similar).');
+
+    // 3b. stingers 1-8
+    if (OBSM && window.obsReq) {
+      const tl = await window.obsReq('GetSceneTransitionList').catch(() => null), have = tl ? (tl.transitions || []).map(t => t.transitionName) : [];
+      const miss = [1, 2, 3, 4, 5, 6, 7, 8].filter(n => !have.includes('Stinger ' + n) && !(n === 1 && have.includes('Stinger')));
+      if (!tl) add('warn', 'Stingers: could not ask OBS');
+      else if (!miss.length) add('ok', 'Stingers 1-8 are in OBS');
+      else add(miss.length === 8 ? 'bad' : 'warn', 'OBS has no Stinger ' + miss.join(', '), 'Those Stinger buttons play a Fade. Close OBS and press "Set up OBS" in the app (it adds all 8).');
+    } else {
+      const st = ins.filter(i => /^Stinger( \d)? - /.test(i.title)).length;
+      if (st >= 8) add('ok', 'Stingers 1-8 are in vMix');
+      else add(st ? 'warn' : 'bad', st + ' of 8 stingers in vMix', 'Open the church preset in vMix (it has all 8 set up), or the missing Stinger buttons do nothing.');
+    }
 
     // 4. PTZ cameras
     const pc = window.PTZ ? PTZ.cams() : [];

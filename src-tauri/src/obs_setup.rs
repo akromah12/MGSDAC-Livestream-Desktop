@@ -147,13 +147,17 @@ pub fn run_opt(ctx: &Ctx, launch: bool) -> Result<String, String> {
     }
     let mut order: Vec<Value> = scenes.iter().map(|s| json!({ "name": s["name"] })).collect();
     order.push(json!({ "name": "OVERLAYS" }));
-    // Stinger (the sweep) and Stinger 2 (the logo Reveal)
+    // Stinger 1-8 (the panel's Stinger buttons play "Stinger N"); older specs only have stinger / stinger2
     let mut trans = Vec::new();
-    for (tname, key) in [("Stinger", "stinger"), ("Stinger 2", "stinger2")] {
-        if let Some(st) = spec[key].as_object() {
-            trans.push(json!({ "name": tname, "id": "obs_stinger_transition", "versioned_id": "obs_stinger_transition", "uuid": uuid(),
-                "settings": { "path": abs(st["file"].as_str().unwrap_or("")), "transition_point": st["point"].as_u64().unwrap_or(600), "tp_type": 0, "audio_monitoring": 0, "audio_fade_style": 0 } }));
-        }
+    let mut list: Vec<(String, Value)> = Vec::new();
+    if let Some(a) = spec["stingers"].as_array() {
+        for st in a { if let Some(n) = st["slot"].as_u64() { list.push((format!("Stinger {}", n), st.clone())); } }
+    } else {
+        for (tname, key) in [("Stinger 1", "stinger"), ("Stinger 2", "stinger2")] { if spec[key].is_object() { list.push((tname.to_string(), spec[key].clone())); } }
+    }
+    for (tname, st) in list {
+        trans.push(json!({ "name": tname, "id": "obs_stinger_transition", "versioned_id": "obs_stinger_transition", "uuid": uuid(),
+            "settings": { "path": abs(st["file"].as_str().unwrap_or("")), "transition_point": st["point"].as_u64().unwrap_or(600), "tp_type": 0, "audio_monitoring": 0, "audio_fade_style": 0 } }));
     }
     let col = json!({ "current_scene": "BLACK", "current_program_scene": "BLACK", "scene_order": order, "name": name, "sources": sources, "groups": [],
         "quick_transitions": [], "transitions": trans, "saved_projectors": [], "current_transition": "Fade", "transition_duration": 1000, "preview_locked": false,

@@ -185,6 +185,16 @@ APP_MANUAL = lambda: common_start() + [
     ]),
     ('p', 'The **Audio** page shows every input with sound, with a live meter, **Mute / Unmute** and **Watch**. Tick Watch on the microphones you want warnings for. '
           'vMix does not say how long it has been streaming, so the LIVE time counts from when the panel first saw the stream.'),
+    ('h', 'Stingers'),
+    ('p', 'There are 8 stingers, and the church vMix preset and **Set up OBS** already have all 8 set up: nothing to do in vMix\'s Overlay window or OBS\'s transitions. '
+          'Choose which one every **Stinger** button plays at the top of the panel, or with **Use** on the **Stingers** page.'),
+    ('ul', [
+        '**1-4 are fixed:** Sweep, Reveal, Blur Sweep, Frosted Iris',
+        '**5-8 can be replaced:** Glass Bars, Light Leak, Logo Zoom, Blur Rise. Press **Replace…**, choose a video with a see-through background (.mov or .webm), check the **cut point** (when it covers the whole screen) and the **length**, then **Use this video**. **Default** puts the original back',
+        'vMix: replacing saves the open preset, changes the stinger and opens the preset again (a few seconds, the output flickers): do it before the service. OBS changes straight away',
+        '**Play** on the Stingers page plays that stinger from PREVIEW to PROGRAM',
+        'If OBS was set up with an older version of the app, close OBS and press **Set up OBS** again to get all 8',
+    ]),
     ('h', 'Ready check'),
     ('p', 'Before the service press **Ready check** (top bar, or first in the menu). It checks what it can and lists what to fix: '
           'red = fix it, amber = look at it, green = fine, blue = check it yourself. The button in the top bar turns green, amber or red with the result. It changes nothing.'),

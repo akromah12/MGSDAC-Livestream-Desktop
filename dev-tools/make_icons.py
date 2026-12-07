@@ -26,7 +26,7 @@ EMOJI = {
     '✅': 'clipboard-check',
 }
 # icons the code asks for by name (window.ic('...'))
-EXTRA = ['layout-template', 'house', 'arrow-up', 'arrow-down', 'arrow-left', 'arrow-right', 'arrow-up-left', 'arrow-up-right',
+EXTRA = ['layout-template', 'rotate-ccw', 'house', 'arrow-up', 'arrow-down', 'arrow-left', 'arrow-right', 'arrow-up-left', 'arrow-up-right',
          'arrow-down-left', 'arrow-down-right', 'radio', 'circle-check', 'circle-x', 'zoom-in', 'zoom-out', 'focus', 'mic', 'plus',
          'info', 'scan-eye', 'list-video', 'chevron-right']
 ICONS = sorted(set(EMOJI.values()) | set(EXTRA))

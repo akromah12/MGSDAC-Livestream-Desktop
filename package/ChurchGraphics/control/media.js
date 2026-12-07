@@ -136,7 +136,7 @@
       ${kind === 'images' ? `<button class="b go" data-fs="${escH(x.rel)}">Full screen</button><button class="b" data-copy="${escH(x.rel)}">Copy name</button>` : ''}
       ${kind === 'logos' ? `<button class="b go" data-logo="${escH(x.rel)}">${x.rel === logoAll ? '✔ On all graphics' : 'Use on all graphics'}</button>` : ''}
       ${kind === 'backgrounds' ? `<button class="b go" data-bgfs="${escH(x.rel)}">Use on FS - Image</button>` : ''}
-      <button class="b stop" data-del="${kind}|${escH(x.name)}">Delete</button></div></div>`;
+      <button class="b" data-edit="${kind}|${escH(x.name)}|${escH(x.url)}">✎ Edit</button><button class="b stop" data-del="${kind}|${escH(x.name)}">Delete</button></div></div>`;
     const sec = (title, kind, empty) => `<h3 class="msec">${title}</h3>${lib[kind].length ? `<div class="cg-grid">${lib[kind].map(x => tile(x, kind)).join('')}</div>` : `<p class="hint">${empty}</p>`}`;
     $('#form').innerHTML = `<div class="card"><h2>Images</h2>
       <p class="hint">Add pictures from any folder, USB stick or phone: they are copied into the package, so vMix / OBS always find them. Pictures can be shown full screen (FS - Image) or chosen in any graphic's picture box; backgrounds appear in every Background list (marked ★); a logo can replace the church logo on every graphic.</p>
@@ -156,6 +156,12 @@
     });
     $('#form').querySelectorAll('[data-copy]').forEach(b => b.onclick = () => { navigator.clipboard.writeText(b.dataset.copy); toast('Name copied: paste it into a picture box'); });
     $('#form').querySelectorAll('[data-logo]').forEach(b => b.onclick = () => { store.set('logoAll', b.dataset.logo); toast('This logo now shows on every graphic (a graphic\'s own Logo box still wins)'); imagesPage(); });
+    $('#form').querySelectorAll('[data-edit]').forEach(b => b.onclick = async () => {
+      const [k, name, url] = b.dataset.edit.split('|'); if (!window.MediaEdit) return;
+      const f = await MediaEdit.open({ kind: 'image', url, name }); if (!f) return;
+      try { await upload(f, k); toast('Saved ' + f.name); } catch (e) { UI.alert(e.message, 'warning'); }
+      await refresh(); imagesPage();
+    });
     $('#form').querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
       const [k, name] = b.dataset.del.split('|');
       if (!await UI.confirm('Delete ' + name + '? Graphics that use it will show their default picture.', 'Delete')) return;

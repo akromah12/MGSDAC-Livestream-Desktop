@@ -1135,10 +1135,19 @@
       if (!SERVED) { box.textContent = 'Open the panel in the desktop app to see the files.'; continue; }
       const l = await getJSON('/__videos?in=' + which) || [];
       const inV = new Set(vidList().map(v => (v.title || '').toLowerCase()));
-      box.innerHTML = l.length ? l.map((f, i) => `<div class="mrow"><span>${esc(f.name)} <i>${f.mb} MB</i></span>${inV.has(f.name.toLowerCase()) ? '<em>in vMix</em>' : `<button class="sb go" data-vl="${i}">Add to vMix</button>`}<button class="sb" data-vr="${i}">+ Rundown</button></div>`).join('') : 'None yet.';
+      box.innerHTML = l.length ? l.map((f, i) => `<div class="mrow"><span>${esc(f.name)} <i>${f.mb} MB</i></span>${inV.has(f.name.toLowerCase()) ? '<em>in vMix</em>' : `<button class="sb go" data-vl="${i}">Add to vMix</button>`}<button class="sb" data-vr="${i}">+ Rundown</button><button class="sb" data-ve="${i}">✎ Edit</button></div>`).join('') : 'None yet.';
       box.querySelectorAll('[data-vl]').forEach(b => b.onclick = async () => { await vidLoad(l[+b.dataset.vl].path); vidSig = ''; pollVid(); vidLib(); });
+      box.querySelectorAll('[data-ve]').forEach(b => b.onclick = async () => { const p = await vidEdit(l[+b.dataset.ve], which); if (p) { vidSig = ''; vidLib(); } });
       box.querySelectorAll('[data-vr]').forEach(b => b.onclick = () => { const f = l[+b.dataset.vr]; curList().items.push({ id: uid(), g: 'VIDEO:' + f.path, v: {}, note: f.name }); saveRD(); UI.toast(f.name + ' added to ' + curList().name); });
     }
+  }
+  // ✎ Edit (rotate, crop, trim, colour): makes an edited copy next to the original, returns its path
+  async function vidEdit(f, which) {
+    if (!window.MediaEdit || !needServed('video editing')) return null;
+    const out = await MediaEdit.open({ kind: 'video', url: '/__file?p=' + encodeURIComponent(f.path), name: f.name }); if (!out) return null;
+    const r = await UI.upload('/__videos?' + (which === 'highlights' ? 'to=highlights&' : '') + 'f=' + encodeURIComponent(out.name), out, 'video').then(async x => x.ok ? x.json() : { err: x.error });
+    if (!r || !r.path) { UI.alert(out.name + ': ' + ((r && r.err) || 'could not save it'), 'error'); return null; }
+    UI.toast('Saved as ' + out.name); return r.path;
   }
   async function pollVid() {
     if (!document.getElementById('vidIn')) { clearInterval(vidTimer); vidTimer = null; return; }
@@ -1188,7 +1197,7 @@
     const known = files.some(([, f]) => f.path === s.file);
     $('#form').innerHTML = `<div class="card"><h2>Highlights</h2>
       <p class="hint">Show a highlights video you have already trimmed and edited inside a branded frame, with its title and description as a lower third. Add the video, choose its shape, type the text, then <b>Build → Preview</b> and <b>Fade</b>. The video starts from the beginning when it goes on air and pauses when it comes off.</p>
-      <div class="bar"><button class="sb go" id="hlAdd">+ Add highlights video</button><input type="file" id="hlFile" accept="video/*,.mp4,.mov,.m4v,.avi,.mkv,.wmv,.webm,.mpg,.ts" hidden><span class="hint" id="hlMsg" style="font-size:12px;color:var(--mut)"></span></div>
+      <div class="bar"><button class="sb go" id="hlAdd">+ Add highlights video</button><button class="sb" id="hlEdit">✎ Edit this video (turn, crop, trim)</button><input type="file" id="hlFile" accept="video/*,.mp4,.mov,.m4v,.avi,.mkv,.wmv,.webm,.mpg,.ts" hidden><span class="hint" id="hlMsg" style="font-size:12px;color:var(--mut)"></span></div>
       <label>Video</label><select id="hlSel">${files.map(([grp, f]) => `<option value="${esc(f.path)}" ${f.path === s.file ? 'selected' : ''}>${grp}: ${esc(f.name)} (${f.mb} MB)</option>`).join('')}${s.file && !known ? `<option value="${esc(s.file)}" selected>${esc(s.file.split('\\').pop())}</option>` : ''}${files.length || s.file ? '' : '<option value="">(no videos yet: add one)</option>'}</select>
       <label>Video shape</label><div class="bar" style="margin-top:4px"><button class="sb ${s.v.orient === 'landscape' ? 'go' : ''}" data-or="landscape">▭ Landscape 16:9 (YouTube, TV)</button><button class="sb ${s.v.orient === 'portrait' ? 'go' : ''}" data-or="portrait">▯ Portrait 9:16 (phone, Reels, Shorts)</button></div>
       ${g ? g.f.filter(f => f[0] !== 'orient').map(f => fieldHTML(f, s.v)).join('') : ''}
@@ -1204,6 +1213,11 @@
       const r = await UI.upload('/__videos?to=highlights&f=' + encodeURIComponent(f.name), f, 'video').then(async x => x.ok ? x.json() : { err: x.error });
       if (!r || !r.path) { $('#hlMsg').textContent = ''; UI.alert(f.name + ': ' + ((r && r.err) || 'could not copy it'), 'error'); return; }
       const x = st(); x.file = r.path; laySave('hl', x); await vidLoad(r.path); UI.toast(f.name + ' added'); highlightsPage();
+    };
+    $('#hlEdit').onclick = async () => {
+      const x = st(), f = files.find(([, y]) => y.path === x.file); if (!f) { UI.alert('Choose or add the video first.', 'info'); return; }
+      const p = await vidEdit(f[1], 'highlights'); if (!p) return;
+      const y = st(); y.file = p; laySave('hl', y); highlightsPage();
     };
     $('#hlSel').onchange = e => { const x = st(); x.file = e.target.value; laySave('hl', x); };
     $('#form').querySelectorAll('[data-or]').forEach(b => b.onclick = () => { const x = st(); x.v.orient = b.dataset.or; laySave('hl', x); $('#form').querySelectorAll('[data-or]').forEach(o => o.classList.toggle('go', o === b));  pv(); });

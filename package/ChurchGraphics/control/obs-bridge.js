@@ -118,11 +118,13 @@
       sock.onmessage = async ev => {
         const m = JSON.parse(ev.data);
         if (m.op === 0) {
-          const d = { rpcVersion: 1, eventSubscriptions: 4 | 8 | 16 | 64 | 128 | 256 };
+          // 65536 = InputVolumeMeters (about 20 a second), for the audio meters and mic warnings (status.js)
+          const d = { rpcVersion: 1, eventSubscriptions: 4 | 8 | 16 | 64 | 128 | 256 | 65536 };
           if (m.d.authentication) d.authentication = await authFor(m.d.authentication);
           sock.send(JSON.stringify({ op: 1, d }));
         } else if (m.op === 2) { authFail = false; ws = sock; resolve(sock); onConnect(); }
         else if (m.op === 7) { const p = pending[m.d.requestId]; if (!p) return; delete pending[m.d.requestId]; if (m.d.requestStatus.result) p.resolve(m.d.responseData || {}); else p.reject(new Error(m.d.requestStatus.comment || ('OBS error ' + m.d.requestStatus.code))); }
+        else if (m.op === 5 && m.d.eventType === 'InputVolumeMeters') window.__obsMeters = { t: Date.now(), inputs: (m.d.eventData || {}).inputs || [] };
         else if (m.op === 5) onEvent(m.d.eventType, m.d.eventData || {});
       };
       setTimeout(() => { if (!ws) { try { sock.close(); } catch (e) {} fail(new Error('OBS did not answer')); } }, REMOTE ? 9000 : 4000);

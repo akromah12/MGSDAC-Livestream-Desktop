@@ -108,7 +108,7 @@ APP_MANUAL = lambda: common_start() + [
         ['HIDE', 'Takes it off with its out-animation.'],
         ['Update text only', 'Changes the words of a graphic that is already on air.'],
         ['Update → PREVIEW · Fade / Stinger to PROGRAM', 'Full screens: load into Preview, then take to air.'],
-        ['★ Save as preset', 'Keeps the filled-in boxes as a button (for example each regular speaker).'],
+        ['Save as preset (star)', 'Keeps the filled-in boxes as a button (for example each regular speaker).'],
         ['Reset to defaults', 'Empties the boxes so the default text is used again.'],
     ]),
     ('p', 'Every text on a graphic can be changed: headlines, footers (left and right), the top-left name and line, labels such as “Today’s Message” or the bank labels on Offering, '
@@ -156,7 +156,10 @@ APP_MANUAL = lambda: common_start() + [
     ('h', 'PTZ cameras'),
     ('p', 'The **PTZ Cameras** page moves your PTZ (pan, tilt, zoom) cameras: pick a camera (**Cam 1, Cam 2, Cam 3 …**, as many as you have), '
           'then **hold** an arrow to move it and let go to stop. Zoom (Wide / Tele) and focus (Near / Far, Auto) work the same way, with a speed for each. '
-          '**Presets 1–12** go to a saved position; press **Save a preset…** and then a number to store where the camera is now. It works on the iPad / phone too.'),
+          '**Presets 1–12** go to a saved position; press **Save a preset…** and then a number to store where the camera is now, and give it a name (Pulpit, Choir, Wide). '
+          '**Name…** renames a preset, **Clear a preset…** removes one. It works on the iPad / phone too.'),
+    ('p', '**Camera brand** (Setup) fills in the control for you: **FoMaKo** (VISCA UDP 1259), PTZOptics, Sony (VISCA over IP 52381, preset 1 = memory 0), '
+          'Set up in vMix (vMix PTZ), or Other brand. You can still change the control, port and preset numbering by hand.'),
     ('t', ['Control', 'Use it for'], [
         ['vMix PTZ', 'vMix only: the camera is added in vMix as a PTZ camera. The panel uses vMix’s own PTZ commands; presets are vMix virtual inputs named “Cam - P1” … (save the vMix preset to keep them).'],
         ['VISCA UDP / VISCA TCP', 'vMix and OBS: the app talks to the camera over the network (PTZOptics, Avonic, Lumens, Marshall, BirdDog and most NDI / SDI PTZ cameras). Type the camera’s IP address; ports 1259 (UDP) and 5678 (TCP) are filled in.'],
@@ -168,7 +171,34 @@ APP_MANUAL = lambda: common_start() + [
         '**Linked input** connects the PTZ camera to its vMix input / OBS source: its button shows red (on air) or green (preview), **Preview** and **Cut to program** switch to it, and **Follow preview** picks the camera you put in preview, so you can frame the next shot before you take it.',
         'Keys on this page: **arrows** move (hold; two arrows = diagonal), **+ / −** zoom, **H** home, **1–9** presets, **[ ]** previous / next camera.',
         'The camera and the computer must be on the same network. OBS has no PTZ control of its own, so in OBS always use VISCA or HTTP.',
+        '**With a hardware PTZ joystick** (e.g. a FoMaKo joystick): use **VISCA UDP** (or VISCA over IP) in the panel, not TCP: many cameras take only one TCP connection. Presets are stored in the camera, so a preset saved on the joystick works on the panel and the other way round (if a number goes to the wrong place, change “Preset 1 =”). Enter the cameras in the same order and with the same IP addresses as on the joystick, so CAM 1 is the same camera on both. Choosing a camera on one does not choose it on the other.',
+        '**In the rundown:** **+ Add to rundown** (PTZ page) makes an item such as “Cam 2 → preset 3 (Pulpit), then Fade”. **P** moves the camera and puts it in PREVIEW, so you can check the shot; **▶** then takes it to air at once. ▶ alone moves the camera, waits for it to get there (2 s, can be changed), then takes it. If the camera is already on air it only moves.',
     ]),
+    ('h', 'Audio and stream health'),
+    ('p', 'The top bar always shows **● LIVE** with the time and **● REC** with the recording time (OFF AIR when not streaming), and the master level (vMix). '
+          'Warnings appear just under it, on the right, while you are live or recording:'),
+    ('ul', [
+        'the **stream stopped** (it was live and is not any more; the X on it hides the warning)',
+        'a **watched mic is muted**, or has had **no sound** for 30 s (the time can be changed)',
+        'the **master audio is muted** (vMix)',
+        '**OBS is reconnecting** the stream, or **dropping frames** (OBS only: vMix does not share these with other programs)',
+    ]),
+    ('p', 'The **Audio** page shows every input with sound, with a live meter, **Mute / Unmute** and **Watch**. Tick Watch on the microphones you want warnings for. '
+          'vMix does not say how long it has been streaming, so the LIVE time counts from when the panel first saw the stream.'),
+    ('h', 'Ready check'),
+    ('p', 'Before the service press **Ready check** (top bar, or first in the menu). It checks what it can and lists what to fix: '
+          'red = fix it, amber = look at it, green = fine, blue = check it yourself. The button in the top bar turns green, amber or red with the result. It changes nothing.'),
+    ('ul', [
+        'vMix / OBS connected, and the graphics inputs are in vMix',
+        'the cameras, and each PTZ camera: IP address set and answering. VISCA UDP cameras cannot answer, so press **Test** and watch the camera move on the camera multiview',
+        'the watched microphones: not muted, sound right now, sent to the master; the master not muted',
+        'OBS: a stream destination and key are set, and the recording folder. vMix does not share its stream settings, so check them in vMix',
+        'the open rundown: no broken items, its videos are on this computer, and the music playlist has songs when the rundown uses music',
+        'Not checked: whether the stream key is the right one, and the free space on the recording drive (about 10–20 GB for 2 hours in 1080p)',
+    ]),
+    ('h', 'Backup & restore'),
+    ('p', '**Backup & restore** saves the panel’s settings in one file: rundowns, guests, screens, camera multiview, PTZ cameras and preset names, the audio watch list, and the panel’s own settings (graphic texts, overlay numbers, input names, layouts, music, recording name). '
+          '**Restore** on another computer, or after a reinstall, puts them back and reloads the panel. Passwords, the iPad PIN, and the videos, pictures and music themselves are not in the file.'),
     ('h', 'Layouts, videos, highlights, music, images and presentations'),
     ('t', ['Page', 'What it does'], [
         ['Layouts', 'Side by Side, Preacher + Presentation, Lyrics Band, Picture in Picture: pick what goes in each window, then Build → PREVIEW and Fade / Cut / Stinger. Can be a rundown item.'],
@@ -195,9 +225,9 @@ APP_MANUAL = lambda: common_start() + [
           'vMix 4K / Pro / Max get a second mixer with its own fades and lower thirds; other vMix editions and OBS switch the screen directly. See the vMix and OBS manuals.'),
     ('h', 'iPad, phone and another computer'),
     ('ol', [
-        'On the computer running vMix / OBS open the **📱 iPad / phone** page and save a **PIN** (4–8 digits).',
+        'On the computer running vMix / OBS open the **iPad / phone** page and save a **PIN** (4–8 digits).',
         f'On the iPad or phone (same Wi-Fi) scan the QR code, or type the address shown (http://<computer address>:{PORT}). Enter the PIN.',
-        '**Share > Add to Home Screen** makes it an app icon. On a phone the pages are under ☰ Menu.',
+        '**Share > Add to Home Screen** makes it an app icon. On a phone the pages are under **Menu** (top left).',
         f'From another computer with the app: **Tools > Control another computer…** and type the address. **Tools > Back to this computer** returns.',
     ]),
     ('p', 'If Windows asks whether the app may use the network, allow it on private networks. Five wrong PINs mean a one-minute wait; saving a new PIN signs every device out.'),

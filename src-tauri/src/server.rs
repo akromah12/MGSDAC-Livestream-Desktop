@@ -237,6 +237,71 @@ pub fn quiet(c: &mut std::process::Command) -> &mut std::process::Command {
     c
 }
 
+/// the computer's own panel for wireless screens: Windows "Connect to a wireless display" (Miracast TVs and adapters),
+/// macOS Displays settings (AirPlay: "Use as Separate Display"). It opens on the computer running the app.
+fn open_cast_panel() -> bool {
+    if cfg!(windows) {
+        quiet(std::process::Command::new("explorer").arg("ms-settings-connectabledevices:devicediscovery")).spawn().is_ok()
+    } else if cfg!(target_os = "macos") {
+        std::process::Command::new("open").arg("x-apple.systempreferences:com.apple.Displays-Settings.extension").spawn().is_ok()
+            || std::process::Command::new("open").arg("/System/Library/PreferencePanes/Displays.prefPane").spawn().is_ok()
+    } else { false }
+}
+
+/// displays the computer has now: [{ name, w, h, main, kind }] (kind: hdmi, displayport, miracast, airplay, internal, ...).
+/// Asked at most every 4 s (the helper programs take a moment).
+fn displays() -> Value {
+    static LAST: Mutex<Option<(Instant, Value)>> = Mutex::new(None);
+    if let Ok(g) = LAST.lock() { if let Some((t, v)) = g.as_ref() { if t.elapsed().as_secs() < 4 { return v.clone(); } } }
+    let v = read_displays();
+    if let Ok(mut g) = LAST.lock() { *g = Some((Instant::now(), v.clone())); }
+    v
+}
+fn read_displays() -> Value {
+    let os = if cfg!(windows) { "windows" } else if cfg!(target_os = "macos") { "macos" } else { "other" };
+    let mut list: Vec<Value> = Vec::new();
+    if cfg!(windows) {
+        // screens Windows draws on (an extended Miracast TV is one of them), and how each monitor is connected
+        let ps = "Add-Type -AssemblyName System.Windows.Forms; \
+            foreach ($s in [System.Windows.Forms.Screen]::AllScreens) { 'S|' + $s.DeviceName + '|' + $s.Bounds.Width + '|' + $s.Bounds.Height + '|' + $s.Primary }; \
+            try { foreach ($c in Get-CimInstance -Namespace root\\wmi -ClassName WmiMonitorConnectionParams -ErrorAction Stop) { 'C|' + $c.VideoOutputTechnology + '|' + $c.Active } } catch {}";
+        let wide: Vec<u8> = ps.encode_utf16().flat_map(|u| u.to_le_bytes()).collect();
+        let enc = base64::engine::general_purpose::STANDARD.encode(wide);
+        let out = quiet(std::process::Command::new("powershell").args(["-NoProfile", "-NonInteractive", "-EncodedCommand", &enc])).output();
+        let text = out.map(|o| String::from_utf8_lossy(&o.stdout).to_string()).unwrap_or_default();
+        let mut kinds: Vec<String> = Vec::new();
+        for line in text.lines() {
+            let f: Vec<&str> = line.trim().split('|').collect();
+            if f.len() >= 5 && f[0] == "S" {
+                list.push(json!({ "name": f[1].trim_start_matches("\\\\.\\"), "w": f[2].parse::<u32>().unwrap_or(0), "h": f[3].parse::<u32>().unwrap_or(0), "main": f[4].eq_ignore_ascii_case("true") }));
+            } else if f.len() >= 3 && f[0] == "C" && !f[2].eq_ignore_ascii_case("false") {
+                let k = match f[1].parse::<i64>().unwrap_or(-2) {
+                    0 => "vga", 4 => "dvi", 5 => "hdmi", 10 | 11 => "displayport", 15 => "miracast", 16 => "indirect", 2147483648 | -2147483648 => "internal", _ => "other",
+                };
+                kinds.push(k.to_string());
+            }
+        }
+        return json!({ "os": os, "displays": list, "connections": kinds });
+    }
+    if cfg!(target_os = "macos") {
+        if let Ok(o) = std::process::Command::new("system_profiler").args(["SPDisplaysDataType", "-json"]).output() {
+            if let Ok(v) = serde_json::from_slice::<Value>(&o.stdout) {
+                for gpu in v["SPDisplaysDataType"].as_array().cloned().unwrap_or_default() {
+                    for d in gpu["spdisplays_ndrvs"].as_array().cloned().unwrap_or_default() {
+                        let all = d.to_string().to_lowercase();
+                        let res = d["_spdisplays_resolution"].as_str().or(d["spdisplays_resolution"].as_str()).unwrap_or("");
+                        let nums: Vec<u32> = res.split(|c: char| !c.is_ascii_digit()).filter_map(|x| x.parse().ok()).collect();
+                        let kind = if all.contains("airplay") { "airplay" } else if all.contains("internal") { "internal" } else { "other" };
+                        list.push(json!({ "name": d["_name"].as_str().unwrap_or("Display"), "w": nums.first().copied().unwrap_or(0), "h": nums.get(1).copied().unwrap_or(0),
+                            "main": d["spdisplays_main"].as_str() == Some("spdisplays_yes"), "kind": kind }));
+                    }
+                }
+            }
+        }
+    }
+    json!({ "os": os, "displays": list, "connections": [] })
+}
+
 pub fn open_folder(p: &Path) {
     let mut c = if cfg!(windows) { std::process::Command::new("explorer") } else if cfg!(target_os = "macos") { std::process::Command::new("open") } else { std::process::Command::new("xdg-open") };
     let _ = c.arg(p).spawn();
@@ -375,6 +440,9 @@ fn route(req: &Req, r: &mut BufReader<TcpStream>, o: &mut Out, ctx: &Ctx) -> std
             if ok && d.exists() { open_folder(&d); }
             o.json(&json!({ "ok": ok }))
         }
+        // wireless screens (Screens page): open the computer's "connect a wireless display" panel, list its displays
+        "/__cast" if post => o.json(&json!({ "ok": open_cast_panel() })),
+        "/__displays" => o.json(&displays()),
         "/__pptimg" => ppt_images(req, o, ctx),
         "/__obs" | "/__obsauth" => obs_info(req, o, ctx, local),
         "/__obspw" if post => {

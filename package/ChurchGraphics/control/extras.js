@@ -882,7 +882,7 @@
     store.set('ihRoute', input);
     const scr = SCR.filter(s => s.feed === 'inhouse');
     if (!scr.length && !ihNoScr) { ihNoScr = true; UI.toast('No in-house screen yet: open Screens, press "+ Add screen" and choose the TV (Fullscreen 1 = HDMI).', 'warning'); }
-    for (const s of scr) await rawApi(OUTFN[s.out], { Value: 'Input', Input: input });
+    for (const s of scr) if (!(OBSE() && s.type === 'ndi')) await rawApi(OUTFN[s.out] || OUTFN.fs1, scrArgs(s, { Value: 'Input', Input: input }));
   }
   let ihNoScr = false;
   // what the in-house screens show now (input title)
@@ -949,12 +949,12 @@
   };
   window.target = target;
   async function applyScreen(s) {
-    const fn = OUTFN[s.out]; if (!fn) return;
-    if (s.feed === 'live') return rawApi(fn, { Value: 'Output' });
-    if (s.feed === 'preview') return rawApi(fn, { Value: 'Preview' });
+    const fn = OUTFN[s.out] || (OBSE() ? OUTFN.fs1 : null); if (!fn || (OBSE() && s.type === 'ndi')) return;
+    if (s.feed === 'live') return rawApi(fn, scrArgs(s, { Value: 'Output' }));
+    if (s.feed === 'preview') return rawApi(fn, scrArgs(s, { Value: 'Preview' }));
     const mode = await ihReady();
     if (mode === 'mix') return rawApi(fn, { Value: 'Mix', Mix: IH.mix });
-    return rawApi(fn, { Value: 'Input', Input: store.get('ihRoute', 'BLACK') });
+    return rawApi(fn, scrArgs(s, { Value: 'Input', Input: store.get('ihRoute', 'BLACK') }));
   }
   const saveScr = () => { store.set('screens', SCR); persist('screens', SCR); };
 
@@ -975,48 +975,168 @@
   drawDest();
   setInterval(async () => { const s = await ihState(); const el = document.getElementById('tally2'); if (!s || !el) return; const ih = ihNow(s); el.innerHTML = '<b class="l">LIVE</b> ' + esc(s.live || '-') + (s.hasMix || ih ? '<br><b class="i">IN-HOUSE</b> ' + esc(ih || '-') : ''); }, 2500);
 
-  // Screens page
+  // Screens page: every display in the building, wired or wireless, with a setup guide for each kind of connection.
+  // vMix: each screen uses one output (Fullscreen 1 / 2 for a display Windows sees, Output 2-4 for NDI); the camera
+  // multiview uses one too, and two jobs on one output fight, so the page shows which output does what.
+  // OBS: each screen is a full-screen projector on one monitor (an extended wireless TV is a monitor too).
+  const OBSE = () => window.PANEL_ENGINE === 'obs';
+  const STYPE = {
+    hdmi: ['🔌', 'Cable: HDMI / DisplayPort'],
+    miracast: ['📡', 'Wireless: Screen Share / Miracast TV'],
+    airplay: ['📺', 'Wireless: Apple TV / AirPlay'],
+    cast: ['📲', 'Wireless: Chromecast / Google TV (cast)'],
+    ndi: ['🌐', 'Network: NDI app on a TV, Fire TV or Android box'],
+  };
+  const outsFor = t => t === 'ndi' ? ['o2', 'o3', 'o4'] : t === 'hdmi' ? ['fs1', 'fs2', 'ext2'] : ['fs1', 'fs2'];
+  const scrArgs = (s, a) => Object.assign(a, OBSE() && s.mon != null && s.mon !== '' ? { Monitor: +s.mon } : {});
+  const mvCfg = () => { const m = store.get(OBSE() ? 'mv:obs' : 'mv', {}) || {}; return { on: !!m.on, out: m.out || (OBSE() ? 'fs1' : 'fs2'), mon: m.mon }; };
+  // what each output (vMix) or monitor (OBS) is used for: { key: [names] }
+  function outUse() {
+    const u = {}, add = (k, n) => (u[k] = u[k] || []).push(n);
+    SCR.forEach(s => { if (OBSE()) { if (s.type !== 'ndi') add('mon' + (s.mon ?? ''), s.name); } else add(s.out, s.name); });
+    const mv = mvCfg(); if (mv.on) add(OBSE() ? 'mon' + (mv.mon ?? '') : mv.out, 'Camera Multiview');
+    return u;
+  }
+  window.SCREEN_USE = () => { const u = outUse(), mv = mvCfg(); if (mv.on) { const k = OBSE() ? 'mon' + (mv.mon ?? '') : mv.out; u[k] = (u[k] || []).filter(n => n !== 'Camera Multiview'); } return u; };   // for the multiview page
+  const firstFree = (t, skip) => { const u = outUse(); return outsFor(t).find(k => !(u[k] || []).some(n => n !== skip)) || outsFor(t)[0]; };
+  let DISP = null, OBSMON = [];
+  async function readDisplays() {
+    DISP = await fetch('/__displays', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null);
+    if (OBSE() && window.obsReq) { const r = await window.obsReq('GetMonitorList').catch(() => null); OBSMON = (r && r.monitors) || []; }
+  }
+  async function castPanel() {
+    const r = await fetch('/__cast', { method: 'POST', headers: { 'X-Panel': '1' } }).then(x => x.ok ? x.json() : null).catch(() => null);
+    if (r && r.ok) UI.toast((DISP && DISP.os === 'macos') ? 'Displays settings opened on the computer running the app: choose the Apple TV, then "Use as Separate Display"' : 'The wireless display panel opened on the computer running the app: choose the TV there');
+    else UI.alert('This version of the app cannot open it from here. On the vMix PC press Windows key + K (Mac: Control Centre → Screen Mirroring) and choose the TV. Version 1.0.12 adds this button.', 'info');
+  }
+  function guide(s) {
+    const obs = OBSE(), mac = DISP && DISP.os === 'macos', on = OUTNAME[s.out] ? OUTNAME[s.out].split(':')[0] : s.out;
+    const pick = obs ? 'Choose its <b>Monitor</b> above, then press <b>Apply</b>.' : `In vMix: ⚙ Settings → <b>Outputs</b> → ${esc(on)} → choose the new display. Then press <b>Apply</b>.`;
+    const castBtn = label => `<button class="sb" data-a="cast">${label}</button>`;
+    const steps = {
+      hdmi: [`Plug the TV or projector into the ${obs ? 'OBS' : 'vMix'} PC with an HDMI or DisplayPort cable.`, pick],
+      miracast: [
+        'On the TV: open <b>Screen Mirroring / Screen Share</b> (Samsung: Source → Screen Mirroring; LG: Screen Share; Android / Google TV: Cast or Miracast; or a Microsoft Wireless Display Adapter).',
+        `On the PC: ${castBtn('📡 Connect a wireless TV')} (or press <b>Windows key + K</b>) and choose the TV.`,
+        'Make it a separate screen: <b>Windows key + P → Extend</b> (Windows starts with Duplicate).', pick,
+        '<span class="w">Windows connects to only one Miracast TV at a time. The PC must not sleep, and 5 GHz Wi-Fi works best.</span>'],
+      airplay: mac ? [
+        'Put the Apple TV (or AirPlay TV) on the same Wi-Fi as this Mac.',
+        `${castBtn('📺 Open Displays settings')} (or Control Centre → Screen Mirroring), choose the Apple TV and pick <b>Use as Separate Display</b>.`, pick] : [
+        '<b>Windows cannot send to an Apple TV by itself.</b> Pick one way:',
+        '<b>A.</b> Install <b>AirParrot</b> on the vMix PC (paid), choose the Apple TV with <b>Extend Desktop</b>: the Apple TV becomes another screen. ' + pick,
+        '<b>B.</b> Use a Mac next to the TV: change this screen\'s type to <b>NDI</b>, install the free NDI Tools on the Mac, open <b>NDI Video Monitor</b> full screen, and AirPlay the Mac to the Apple TV with <b>Use as Separate Display</b>.'],
+      cast: [
+        'A Chromecast can only copy a whole screen, so the PC needs a second screen nobody looks at: plug a <b>dummy HDMI plug</b> (headless display adapter, about $10) into the PC.',
+        obs ? 'Choose the dummy screen as this screen\'s <b>Monitor</b> above and press <b>Apply</b>.' : `vMix: ⚙ Settings → Outputs → ${esc(on)} → the dummy screen. Press <b>Apply</b>.`,
+        'In Chrome or Edge on the PC: ⋮ → <b>Cast…</b> → Sources → <b>Cast screen</b> → choose the dummy screen, then the Chromecast.',
+        '<span class="w">About 1–2 seconds behind. On a Google TV an NDI app (type: NDI) is quicker.</span>'],
+      ndi: obs ? [
+        'Install the free <b>DistroAV</b> plugin (NDI for OBS). In OBS: Tools → DistroAV Settings → turn on <b>Main Output</b>.',
+        'On the TV / Fire TV / Google TV box: install an NDI viewer app from its app store and choose the OBS source.',
+        '<span class="w">With OBS, NDI sends the live picture (Shows: Same as live). For a separate in-house picture with OBS, use a monitor (cable or wireless) instead.</span>'] : [
+        `In vMix: ⚙ Settings → <b>Outputs / NDI</b> → tick <b>NDI</b> for ${esc(on)}.`,
+        `On the TV / Fire TV / Google TV box: install an NDI viewer app from its app store, open it and choose <b>“(vMix - ${esc(on)})”</b> from the vMix PC.`,
+        'Press <b>Apply</b>. Several TVs can watch the same NDI output.',
+        '<span class="w">Use 5 GHz Wi-Fi or a cable to the box; NDI needs a good network.</span>'],
+    }[s.type || 'hdmi'];
+    return `<details class="sg" ${s.done ? '' : 'open'}><summary>${STYPE[s.type || 'hdmi'][0]} How to set up this screen</summary><ol>${steps.map(x => '<li>' + x + '</li>').join('')}</ol>
+      <label class="mtog"><input type="checkbox" data-s="done" ${s.done ? 'checked' : ''}> Set up: hide these steps</label></details>`;
+  }
+  function dispLine() {
+    if (OBSE()) return OBSMON.length ? `<b>Monitors OBS can use:</b> ${OBSMON.map(m => `${m.monitorIndex + 1}: ${esc(m.monitorName || '')} ${m.monitorWidth || ''}${m.monitorWidth ? '×' + m.monitorHeight : ''}`).join(' · ')}` : 'Connect OBS to see its monitors.';
+    if (!DISP) return 'Screens on the vMix PC: open this page with app version 1.0.12 or later to see them here.';
+    const d = DISP.displays || [], c = (DISP.connections || []).filter(k => k !== 'internal');
+    const need = 1 + new Set(SCR.filter(s => s.type !== 'ndi' && /^fs/.test(s.out)).map(s => s.out)).size + (mvCfg().on && /^fs/.test(mvCfg().out) ? 1 : 0);
+    const miss = d.length && d.length < need;
+    return `<b>Screens on the computer running the app:</b> ${d.length} ${d.length ? '(' + d.map(x => (x.w ? x.w + '×' + x.h : esc(x.name)) + (x.main ? ' main' : '') + (x.kind === 'airplay' ? ' AirPlay' : '')).join(', ') + ')' : ''}${c.length ? ' · connected by ' + c.map(k => ({ hdmi: 'HDMI', displayport: 'DisplayPort', miracast: 'Miracast (wireless)', dvi: 'DVI', vga: 'VGA' })[k] || k).join(', ') : ''}
+      ${miss ? `<div class="w">Only ${d.length} screen${d.length === 1 ? '' : 's'} connected but ${need} needed (the PC's own screen + each Fullscreen in use). A wireless TV may have disconnected: connect it again, then press <b>Apply all</b>.</div>` : ''}`;
+  }
+  function useTable() {
+    const u = outUse(), keys = OBSE() ? Object.keys(u).sort() : Object.keys(OUTNAME), mira = SCR.filter(s => s.type === 'miracast').length;
+    const rows = keys.map(k => {
+      const users = u[k] || [], label = OBSE() ? (k === 'mon' ? 'Monitor not chosen' : 'Monitor ' + (+k.slice(3) + 1)) : OUTNAME[k].split(':')[0];
+      return `<tr class="${users.length > 1 ? 'bad' : users.length ? '' : 'free'}"><td>${esc(label)}</td><td>${users.length ? users.map(esc).join(', ') : 'free'}${users.length > 1 ? ' <b>← two jobs on one output: change one</b>' : ''}</td></tr>`;
+    }).join('');
+    return `<h3 class="msec">Outputs in use</h3><table class="ou">${rows || '<tr><td>Nothing set up yet</td></tr>'}</table>${mira > 1 ? '<p class="w">Windows connects to only one Miracast TV at a time: make the other wireless TVs NDI, AirPlay or cast.</p>' : ''}`;
+  }
   async function screensPage() {
-    const s = await ihState();
+    const s = await ihState(); await readDisplays();
+    const obs = OBSE();
     $('#form').innerHTML = `<div class="card"><h2>Screens</h2>
-      <p class="hint">Add the displays in the building and choose what each shows. <b>In-house</b> screens get their own picture: use the <b style="color:#6aa8ff">IN-HOUSE</b> switch at the top (or <b>BOTH</b>) and every button sends there instead of, or as well as, the livestream. Program Rundown items can have their own destination.<br>With <b style="color:#6aa8ff">IN-HOUSE</b> on, <b>Preview</b> puts the graphic in the normal ${window.PANEL_ENGINE === 'obs' ? 'OBS' : 'vMix'} preview so you can check it; <b>Cut / Fade / Stinger</b> then send it to the in-house screens only (the livestream does not change).</p>
-      <div class="ihbox"><b>In-house mixer:</b> ${s && s.hasMix ? 'ready (vMix input "IN-HOUSE")' : ihMode === 'route' ? 'not available in this vMix edition: screens are switched directly' : 'created automatically the first time you send something in-house'}<br>
-        <span style="font-size:12px;color:var(--mut)">In-house now: <b>${esc((s && s.ih) || '-')}</b>${s && s.ihPrev ? ' · in-house preview: ' + esc(s.ihPrev) : ''}</span>
-        <div class="bar" style="margin-top:8px"><button class="sb" id="ihMirror">Show live on in-house now</button><button class="sb stop" id="ihBlack">In-house to black</button><button class="sb" id="fsOn">vMix Fullscreen ON</button><button class="sb" id="fsOff">Fullscreen OFF</button></div></div>
-      <div class="bar"><button class="sb go" id="scrAdd">+ Add screen</button><span class="hint" id="rdSave" style="font-size:12px;color:var(--mut)"></span></div>
-      <div id="scrList"></div>
-      <p class="hint" style="font-size:12px;margin-top:12px">HDMI projector / TV: plug it into the vMix PC, then in vMix Settings → Outputs pick that display for Fullscreen 1 (or 2) and press "vMix Fullscreen ON". NDI: in vMix Settings → Outputs / NDI turn NDI on for Output 2, 3 or 4 and open that source on the TV's NDI player or PC.</p></div>`;
+      <p class="hint">Add the displays in the building: TVs and projectors on a cable, wireless TVs (Screen Share / Miracast, Apple TV, Chromecast) and NDI TVs. Each gets its own picture: <b style="color:#6aa8ff">In-house</b>, <b>Same as live</b> or the ${obs ? 'OBS' : 'vMix'} preview. With the <b style="color:#6aa8ff">IN-HOUSE</b> switch at the top (or <b>BOTH</b>), every button sends to the in-house screens instead of, or as well as, the livestream; <b>Preview</b> shows it in the normal preview first.</p>
+      <div class="ihbox"><b>In-house mixer:</b> ${s && s.hasMix ? 'ready (vMix input "IN-HOUSE")' : obs ? 'OBS: in-house screens are switched directly' : ihMode === 'route' ? 'not available in this vMix edition: screens are switched directly' : 'created automatically the first time you send something in-house'}<br>
+        <span style="font-size:12px;color:var(--mut)">In-house now: <b>${esc(ihNow(s) || '-')}</b>${s && s.ihPrev ? ' · in-house preview: ' + esc(s.ihPrev) : ''}</span>
+        <div class="bar" style="margin-top:8px"><button class="sb" id="ihMirror">Show live on in-house now</button><button class="sb stop" id="ihBlack">In-house to black</button>${obs ? '' : '<button class="sb" id="fsOn">vMix Fullscreen ON</button><button class="sb" id="fsOff">Fullscreen OFF</button>'}</div></div>
+      <div class="ihbox" id="dispBox" style="background:rgba(255,255,255,.03);font-size:12px">${dispLine()}</div>
+      <div class="bar"><button class="sb go" id="scrAdd">+ Add screen</button><button class="sb" id="scrAll">Apply all screens</button><button class="sb" id="scrCast">📡 Connect a wireless TV</button><button class="sb" id="scrRe">↻ Check screens</button></div>
+      <div id="scrList"></div><div id="scrUse"></div></div>`;
     $('#ifr').src = 'about:blank'; $('#url').textContent = '';
-    $('#scrAdd').onclick = async () => { const n = await UI.prompt('Name of the screen', 'Projector'); if (!n) return; SCR.push({ id: uid(), name: n, out: 'fs1', feed: 'inhouse' }); saveScr(); drawScr(); };
+    $('#scrAdd').onclick = async () => {
+      const n = await UI.prompt('Name of the screen (e.g. Projector, Foyer TV, Stage TV)', 'Projector'); if (!n) return;
+      const x = { id: uid(), name: n, type: 'hdmi', feed: 'inhouse' }; x.out = firstFree('hdmi'); if (obs) x.mon = OBSMON.length > 1 ? OBSMON[OBSMON.length - 1].monitorIndex : 0;
+      SCR.push(x); saveScr(); drawScr(); UI.toast('Added: now choose how it is connected');
+    };
+    $('#scrAll').onclick = async () => { for (const x of SCR) await applyScreen(x); UI.toast(SCR.length ? 'All screens set again' : 'No screens yet'); };
+    $('#scrCast').onclick = castPanel;
+    $('#scrRe').onclick = async () => { await readDisplays(); $('#dispBox').innerHTML = dispLine(); drawScr(); };
     $('#ihMirror').onclick = async () => { const st = await ihState(); if (st && st.live) await ihSwitch('Fade', st.live, { Duration: 800 }); setTimeout(screensPage, 900); };
     $('#ihBlack').onclick = async () => { await ihSwitch('Fade', 'BLACK', { Duration: 800 }); setTimeout(screensPage, 900); };
-    $('#fsOn').onclick = () => rawApi('FullscreenOn'); $('#fsOff').onclick = () => rawApi('FullscreenOff');
+    if ($('#fsOn')) { $('#fsOn').onclick = () => rawApi('FullscreenOn'); $('#fsOff').onclick = () => rawApi('FullscreenOff'); }
     drawScr();
   }
   function drawScr() {
     const box = document.getElementById('scrList'); if (!box) return;
-    box.innerHTML = SCR.length ? SCR.map((s, i) => `<div class="scr" data-i="${i}"><div class="row2">
+    const obs = OBSE(), u = outUse();
+    const monOpts = cur => (OBSMON.length ? OBSMON : [{ monitorIndex: cur ?? 0 }]).map(m => `<option value="${m.monitorIndex}" ${String(m.monitorIndex) === String(cur) ? 'selected' : ''}>Monitor ${m.monitorIndex + 1}${m.monitorName ? ': ' + esc(m.monitorName) : ''}${m.monitorWidth ? ' ' + m.monitorWidth + '×' + m.monitorHeight : ''}</option>`).join('');
+    box.innerHTML = SCR.length ? SCR.map((s, i) => { s.type = s.type || 'hdmi'; const clash = obs ? (u['mon' + (s.mon ?? '')] || []).length > 1 && s.type !== 'ndi' : (u[s.out] || []).length > 1;
+      return `<div class="scr ${clash ? 'clash' : ''}" data-i="${i}"><div class="row2">
         <div><label>Name</label><input type="text" data-s="name" value="${esc(s.name)}"></div>
-        <div><label>Connected as</label><select data-s="out">${Object.entries(OUTNAME).map(([k, v]) => `<option value="${k}" ${k === s.out ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
-        <div><label>Shows</label><select data-s="feed">${Object.entries(FEEDNAME).map(([k, v]) => `<option value="${k}" ${k === s.feed ? 'selected' : ''}>${v}</option>`).join('')}</select></div></div>
-        <div class="bar" style="margin:10px 0 0"><button class="sb go" data-a="apply">Apply to vMix</button><button class="sb" data-a="ident">Identify (5 s)</button><button class="sb stop" data-a="black">Black</button><span style="flex:1"></span><button class="sb stop" data-a="del">✕</button></div></div>`).join('') : '<p class="hint">No screens yet. Press "+ Add screen" for each projector or TV.</p>';
+        <div><label>Connection</label><select data-s="type">${Object.entries(STYPE).map(([k, v]) => `<option value="${k}" ${k === s.type ? 'selected' : ''}>${v[0]} ${v[1]}</option>`).join('')}</select></div>
+        ${obs ? (s.type === 'ndi' ? '' : `<div><label>Monitor</label><select data-s="mon">${monOpts(s.mon)}</select></div>`)
+              : `<div><label>${s.type === 'ndi' ? 'NDI output' : 'vMix output'}</label><select data-s="out">${outsFor(s.type).map(k => `<option value="${k}" ${k === s.out ? 'selected' : ''}>${OUTNAME[k]}${(u[k] || []).some(n => n !== s.name) ? ' (used by ' + esc((u[k] || []).filter(n => n !== s.name).join(', ')) + ')' : ''}</option>`).join('')}</select></div>`}
+        <div><label>Shows</label><select data-s="feed">${Object.entries(FEEDNAME).map(([k, v]) => `<option value="${k}" ${k === s.feed ? 'selected' : ''}>${obs && k === 'preview' ? 'OBS preview' : v}</option>`).join('')}</select></div></div>
+        ${clash ? '<p class="w">This output is also used by ' + esc((obs ? u['mon' + (s.mon ?? '')] : u[s.out]).filter(n => n !== s.name).join(', ')) + '. Choose another one.</p>' : ''}
+        ${guide(s)}
+        <div class="bar" style="margin:10px 0 0"><button class="sb go" data-a="apply">Apply</button><button class="sb" data-a="ident">Identify (5 s)</button><button class="sb stop" data-a="black">Black</button><span style="flex:1"></span><button class="sb stop" data-a="del">✕</button></div></div>`; }).join('') : '<p class="hint">No screens yet. Press "+ Add screen" for each projector or TV, wired or wireless.</p>';
+    const ub = document.getElementById('scrUse'); if (ub) ub.innerHTML = useTable();
     box.querySelectorAll('.scr').forEach(el => {
       const s = SCR[+el.dataset.i];
-      el.querySelectorAll('[data-s]').forEach(f => f.onchange = f.oninput = () => { s[f.dataset.s] = f.value; saveScr(); });
+      el.querySelectorAll('[data-s]').forEach(f => {
+        const k = f.dataset.s;
+        if (k === 'name') { f.oninput = () => { s.name = f.value; saveScr(); }; f.onchange = () => drawScr(); return; }
+        f.onchange = () => {
+          if (k === 'done') s.done = f.checked;
+          else if (k === 'mon') s.mon = +f.value;
+          else s[k] = f.value;
+          if (k === 'type' && !outsFor(s.type).includes(s.out)) s.out = firstFree(s.type, s.name);
+          if (k === 'type' && OBSE() && s.type === 'ndi') s.feed = 'live';
+          saveScr(); drawScr();
+        };
+      });
       el.querySelectorAll('[data-a]').forEach(b => b.onclick = async () => {
-        const a = b.dataset.a;
-        if (a === 'apply') { await applyScreen(s); UI.toast(s.name + ': ' + FEEDNAME[s.feed] + ' on ' + OUTNAME[s.out].split(':')[0]); }
-        else if (a === 'black') await rawApi(OUTFN[s.out], { Value: 'Input', Input: 'BLACK' });
+        const a = b.dataset.a, where = OBSE() ? 'monitor ' + ((+s.mon || 0) + 1) : OUTNAME[s.out].split(':')[0];
+        if (a === 'cast') return castPanel();
+        if (OBSE() && s.type === 'ndi' && a !== 'del') { UI.alert('With OBS, NDI is turned on in OBS itself (DistroAV Main Output): see the steps on this screen.', 'info'); return; }
+        if (a === 'apply') { await applyScreen(s); UI.toast(s.name + ': ' + FEEDNAME[s.feed] + ' on ' + where); }
+        else if (a === 'black') await rawApi(OUTFN[s.out] || OUTFN.fs1, scrArgs(s, { Value: 'Input', Input: 'BLACK' }));
         else if (a === 'ident') {
-          const name = 'SCREEN ID', g = byId('FS - Announcement'); await ensureBrowser(name, urlFor(g, null, null, { kicker: 'This screen is', headline: s.name, body: OUTNAME[s.out], date: '-', place: '-' }));
-          await rawApi('BrowserNavigate', { Input: name, Value: urlFor(g, null, null, { kicker: 'This screen is', headline: s.name, body: OUTNAME[s.out], date: '-', place: '-' }) });
-          await rawApi(OUTFN[s.out], { Value: 'Input', Input: name });
+          const name = 'SCREEN ID', g = byId('FS - Announcement'), v = { kicker: 'This screen is', headline: s.name, body: (STYPE[s.type] || STYPE.hdmi)[1] + ' · ' + where, date: '-', place: '-' };
+          await ensureBrowser(name, urlFor(g, null, null, v)); await rawApi('BrowserNavigate', { Input: name, Value: urlFor(g, null, null, v) });
+          await rawApi(OUTFN[s.out] || OUTFN.fs1, scrArgs(s, { Value: 'Input', Input: name }));
           setTimeout(async () => { await applyScreen(s); await wait(400); await rawApi('RemoveInput', { Input: name }); }, 5000);
         }
-        else if (a === 'del') { if (await UI.confirm('Remove the screen "' + s.name + '" from the list? (vMix is not changed.)', 'Delete')) { SCR.splice(+el.dataset.i, 1); saveScr(); drawScr(); } }
+        else if (a === 'del') { if (await UI.confirm('Remove the screen "' + s.name + '" from the list? (' + (OBSE() ? 'OBS' : 'vMix') + ' is not changed.)', 'Delete')) { SCR.splice(+el.dataset.i, 1); saveScr(); drawScr(); } }
       });
     });
   }
+  document.head.insertAdjacentHTML('beforeend', `<style>
+  .scr.clash { border-left-color:#e0485a; } .scr .w, .ihbox .w, p.w, .sg .w { color:#ffb3bc; font-size:12px; margin:6px 0 0; display:block; }
+  .sg { margin-top:10px; font-size:13px; } .sg summary { cursor:pointer; font-weight:700; color:var(--cream); }
+  .sg ol { margin:8px 0 6px 18px; padding:0; line-height:1.5; } .sg li { margin:4px 0; } .sg li .sb { padding:4px 8px; font-size:12px; margin:0 2px; }
+  table.ou { width:100%; border-collapse:collapse; font-size:13px; } table.ou td { border-bottom:1px solid var(--line); padding:6px 8px; } table.ou td:first-child { width:40%; font-weight:700; }
+  table.ou tr.free td { color:var(--mut); } table.ou tr.bad td { color:#ffb3bc; }
+  </style>`);
 
   /* ---------- recording, videos, highlights ----------
      Recording: Start / Stop vMix recording from the panel. vMix itself decides the file name in its Record settings

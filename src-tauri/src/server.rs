@@ -46,6 +46,14 @@ impl Ctx {
     fn cookie_name(&self) -> String { format!("cgpin{}", self.port) }
 }
 
+/// the PIN other devices (another laptop, iPad, phone) must enter; "" when none is set
+pub fn remote_pin(ctx: &Ctx) -> String { read_json(&ctx.rem_file()).and_then(|v| v["pin"].as_str().map(|s| s.to_string())).unwrap_or_default() }
+/// set the PIN (a new token: devices signed in with the old PIN must enter the new one)
+pub fn set_remote_pin(ctx: &Ctx, pin: &str) {
+    let _ = fs::create_dir_all(&ctx.conf);
+    let _ = fs::write(ctx.rem_file(), json!({ "pin": pin, "token": random_hex(32) }).to_string());
+}
+
 pub fn start(ctx: Arc<Ctx>) -> std::io::Result<()> {
     let l = TcpListener::bind(("0.0.0.0", ctx.port))?;
     thread::spawn(move || {
@@ -381,6 +389,7 @@ fn route(req: &Req, r: &mut BufReader<TcpStream>, o: &mut Out, ctx: &Ctx) -> std
         "/__remote" => return remote_page(req, r, o, ctx),
         "/__obsws" => return obs_ws(req, r, o),
         "/__vmix" => return vmix_relay(req, o),
+        "/__vmixev" => return vmix_events(req, o),
         "/__base" => return o.send(200, "text/plain; charset=utf-8", &[("Cache-Control", "no-store".into())], file_url(&ctx.gfx.join("control").join("Control Panel.html")).as_bytes()),
         _ => {}
     }
@@ -441,6 +450,14 @@ fn route(req: &Req, r: &mut BufReader<TcpStream>, o: &mut Out, ctx: &Ctx) -> std
             o.json(&json!({ "ok": ok }))
         }
         // wireless screens (Screens page): open the computer's "connect a wireless display" panel, list its displays
+        // computers on the network running the app (this one included), for "Control another computer"
+        "/__find" => { if !local { return o.status(403); } o.json(&crate::agent::find(ctx.port)) }
+        // agent mode, this computer's name, addresses and PIN (shown on this computer only)
+        "/__agent" => {
+            if !local { return o.json(&json!({ "name": crate::agent::computer_name(), "agent": crate::agent::is_on(&ctx.conf) })); }
+            o.json(&json!({ "name": crate::agent::computer_name(), "agent": crate::agent::is_on(&ctx.conf), "pin": remote_pin(ctx), "port": ctx.port,
+                "ips": crate::agent::lan_ips().iter().map(|a| a.to_string()).collect::<Vec<_>>() }))
+        }
         "/__cast" if post => o.json(&json!({ "ok": open_cast_panel() })),
         "/__displays" => o.json(&displays()),
         "/__pptimg" => ppt_images(req, o, ctx),
@@ -545,6 +562,36 @@ fn vmix_relay(req: &Req, o: &mut Out) -> std::io::Result<()> {
     let mut body = Vec::new();
     resp.into_reader().take(20 * 1048576).read_to_end(&mut body)?;
     o.send(code, &ct, &[("Cache-Control", "no-store".into())], &body)
+}
+
+/// vMix changes as they happen (Server-Sent Events): vMix's TCP API (port 8099) is asked for TALLY and ACTS
+/// messages and each line is passed on, so the panel refreshes at once instead of on its next poll.
+fn vmix_events(req: &Req, o: &mut Out) -> std::io::Result<()> {
+    let h = req.q("h");
+    if h.is_empty() || !h.chars().all(|c| c.is_ascii_alphanumeric() || ".-_:".contains(c)) { return o.status(400); }
+    let host = h.rsplit_once(':').map(|(a, _)| a.to_string()).unwrap_or(h.clone());
+    let addr = match std::net::ToSocketAddrs::to_socket_addrs(&(host.as_str(), 8099)).ok().and_then(|mut a| a.next()) { Some(a) => a, None => return o.status(502) };
+    let mut v = match TcpStream::connect_timeout(&addr, Duration::from_secs(3)) { Ok(s) => s, Err(_) => return o.status(502) };
+    v.write_all(b"SUBSCRIBE TALLY\r\nSUBSCRIBE ACTS\r\n")?;
+    v.set_read_timeout(Some(Duration::from_secs(15)))?;
+    o.s.write_all(b"HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nCache-Control: no-store\r\nConnection: close\r\n\r\nretry: 3000\n\n")?;
+    o.s.set_write_timeout(Some(Duration::from_secs(5)))?;
+    let mut lines = BufReader::new(v);
+    let mut line = String::new();
+    loop {
+        line.clear();
+        match lines.read_line(&mut line) {
+            Ok(0) => return Ok(()),                                   // vMix closed: the page reconnects
+            Ok(_) => {
+                let t = line.trim();
+                // "SUBSCRIBE OK ..." answers are not changes
+                if t.is_empty() || t.starts_with("SUBSCRIBE") { continue; }
+                o.s.write_all(format!("data: {}\n\n", t.replace('\n', " ")).as_bytes())?;
+            }
+            Err(e) if e.kind() == std::io::ErrorKind::WouldBlock || e.kind() == std::io::ErrorKind::TimedOut => { o.s.write_all(b": ping\n\n")?; }
+            Err(_) => return Ok(()),
+        }
+    }
 }
 
 /// WebSocket relay for other devices: the HTTP upgrade is passed to OBS and then the bytes are copied both ways.

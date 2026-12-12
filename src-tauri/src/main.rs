@@ -4,6 +4,7 @@
 // panel saves rundowns, uploads and recordings there), starts the panel's local server and opens the panel window.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod agent;
 mod installers;
 mod obs_setup;
 mod ptz;
@@ -15,7 +16,8 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use tauri::menu::{MenuBuilder, MenuItemBuilder, PredefinedMenuItem, SubmenuBuilder};
-use tauri::{Manager, WebviewUrl, WebviewWindowBuilder};
+use tauri::tray::TrayIconBuilder;
+use tauri::{Manager, RunEvent, WebviewUrl, WebviewWindowBuilder};
 
 // per-church settings (the ANZGAC app is the same code with its own values here)
 const APP_NAME: &str = "MGSDAC Livestream";
@@ -132,6 +134,39 @@ fn say(app: &tauri::AppHandle, msg: &str) {
     }
 }
 
+/// the panel window (made when the app starts, or from the tray in agent mode)
+fn open_panel(app: &tauri::AppHandle) -> tauri::Result<()> {
+    if let Some(w) = app.get_webview_window("main") { let _ = w.unminimize(); let _ = w.show(); let _ = w.set_focus(); return Ok(()); }
+    #[cfg(target_os = "macos")]
+    let _ = app.set_activation_policy(tauri::ActivationPolicy::Regular);
+    let win = WebviewWindowBuilder::new(app, "main", WebviewUrl::External(panel_url().parse().unwrap()))
+        .title(&format!("{} Control", APP_NAME))
+        .inner_size(1440.0, 900.0)
+        .min_inner_size(380.0, 560.0)
+        .build()?;
+    let _ = win.maximize();
+    Ok(())
+}
+
+/// agent mode: an icon in the tray (Windows) / menu bar (Mac) instead of a window
+fn agent_tray(app: &tauri::AppHandle, ctx: &server::Ctx) -> tauri::Result<()> {
+    #[cfg(target_os = "macos")]
+    let _ = app.set_activation_policy(tauri::ActivationPolicy::Accessory);
+    let pin = agent::ensure_pin(ctx);
+    let ips = agent::lan_ips().iter().map(|a| a.to_string()).collect::<Vec<_>>().join(", ");
+    let l1 = MenuItemBuilder::with_id("ag_info", format!("{} agent · {}", APP_NAME, agent::computer_name())).enabled(false).build(app)?;
+    let l2 = MenuItemBuilder::with_id("ag_pin", format!("PIN {} · {}", pin, if ips.is_empty() { "no network".to_string() } else { ips })).enabled(false).build(app)?;
+    let open = MenuItemBuilder::with_id("ag_open", "Open the panel on this computer").build(app)?;
+    let data = MenuItemBuilder::with_id("open_data", "Open graphics folder").build(app)?;
+    let off = MenuItemBuilder::with_id("ag_off", "Turn off agent mode (normal window)").build(app)?;
+    let quit = MenuItemBuilder::with_id("ag_quit", "Quit").build(app)?;
+    let menu = MenuBuilder::new(app).items(&[&l1, &l2]).separator().items(&[&open, &data]).separator().items(&[&off, &quit]).build()?;
+    let mut b = TrayIconBuilder::with_id("agent").menu(&menu).tooltip(&format!("{} agent (PIN {})", APP_NAME, pin));
+    if let Some(i) = app.default_window_icon() { b = b.icon(i.clone()); }
+    b.build(app)?;
+    Ok(())
+}
+
 fn main() {
     tauri::Builder::default()
         .setup(|app| {
@@ -151,13 +186,10 @@ fn main() {
 
             // if the port is taken (the app is already open) the window simply shows that running panel
             let _ = started;
-            let url = panel_url();
-            let win = WebviewWindowBuilder::new(app, "main", WebviewUrl::External(url.parse()?))
-                .title(&format!("{} Control", APP_NAME))
-                .inner_size(1440.0, 900.0)
-                .min_inner_size(380.0, 560.0)
-                .build()?;
-            let _ = win.maximize();
+            // other copies of the app on the network can find this one ("Control another computer")
+            agent::start_responder(app.state::<Arc<server::Ctx>>().inner().clone(), APP_NAME);
+            let agent_on = agent::is_on(&conf_w);
+            if agent_on { agent_tray(app.handle(), app.state::<Arc<server::Ctx>>().inner())?; } else { open_panel(app.handle())?; }
             // data folder in iCloud: say once (per folder) why that is a problem and how to move it
             if in_icloud(&root) {
                 let mark = conf_w.join("icloud-warned.txt");
@@ -181,7 +213,8 @@ fn main() {
             let reload = MenuItemBuilder::with_id("reload", "Reload panel").accelerator("CmdOrCtrl+R").build(app)?;
             let remote = MenuItemBuilder::with_id("remote", "Control another computer...").build(app)?;
             let home = MenuItemBuilder::with_id("home", "Back to this computer").build(app)?;
-            let tools = SubmenuBuilder::new(app, "Tools").items(&[&remote, &home]).separator().items(&[&setup_obs, &inst_bs, &inst_ld]).separator().items(&[&open_data, &move_data, &open_manuals, &reload]).build()?;
+            let agent_m = MenuItemBuilder::with_id(if agent_on { "ag_off" } else { "ag_on" }, if agent_on { "Turn off agent mode" } else { "Agent mode (run with no window, use the panel from another laptop)..." }).build(app)?;
+            let tools = SubmenuBuilder::new(app, "Tools").items(&[&remote, &home, &agent_m]).separator().items(&[&setup_obs, &inst_bs, &inst_ld]).separator().items(&[&open_data, &move_data, &open_manuals, &reload]).build()?;
             let edit = SubmenuBuilder::new(app, "Edit").undo().redo().separator().cut().copy().paste().select_all().build()?;
             let mut menu = MenuBuilder::new(app);
             if cfg!(target_os = "macos") {
@@ -208,12 +241,30 @@ fn main() {
                         "(async()=>{{const ask=window.UI?((t,v)=>UI.prompt(t,v)):((t,v)=>prompt(t,v));\
                          const a=await ask('Address of the computer running {} (shown on its iPad / phone page), e.g. 192.168.0.23','');\
                          if(!a)return;const h=String(a).trim().replace(/^https?:\\/\\//,'').replace(/[:/].*$/,'');if(h)location.href='http://'+h+':{}/';}})()", APP_NAME, PORT)); } }
+                    "ag_on" => {
+                        if let Err(e) = agent::set(&ctx, APP_NAME, true) { say(app, &format!("Could not turn on agent mode: {}", e)); return; }
+                        let ips = agent::lan_ips().iter().map(|a| a.to_string()).collect::<Vec<_>>().join(" or ");
+                        say(app, &format!("Agent mode is on. In a few seconds this window closes and {} keeps running with only an icon in the {} (it also starts with this computer). On the other laptop: open {}, click \"This computer\" at the top and choose {}{}. PIN: {}. To get the window back: the icon > Turn off agent mode.",
+                            APP_NAME, if cfg!(target_os = "macos") { "menu bar" } else { "taskbar tray (bottom right, maybe under ^)" }, APP_NAME, agent::computer_name(),
+                            if ips.is_empty() { String::new() } else { format!(" ({})", ips) }, agent::ensure_pin(&ctx)));
+                        let h = app.clone();
+                        std::thread::spawn(move || { std::thread::sleep(std::time::Duration::from_secs(10)); h.restart(); });
+                    }
+                    "ag_off" => { let _ = agent::set(&ctx, APP_NAME, false); app.restart(); }
+                    "ag_open" => { let _ = open_panel(app); }
+                    "ag_quit" => app.exit(0),
                     "home" => { if let Some(w) = app.get_webview_window("main") { let _ = w.eval(&format!("location.href={}", serde_json::to_string(&panel_url()).unwrap())); } }
                     _ => {}
                 }
             });
             Ok(())
         })
-        .run(tauri::generate_context!())
-        .expect("error while running the app");
+        .build(tauri::generate_context!())
+        .expect("error while running the app")
+        .run(|app, e| {
+            // agent mode: closing the panel window keeps the agent running (Quit is in the tray menu)
+            if let RunEvent::ExitRequested { api, code: None, .. } = e {
+                if let Some(ctx) = app.try_state::<Arc<server::Ctx>>() { if agent::is_on(&ctx.conf) { api.prevent_exit(); } }
+            }
+        });
 }

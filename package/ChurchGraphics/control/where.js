@@ -25,11 +25,29 @@
   </style>`);
 
   function go(h) { h = String(h || '').trim().replace(/^https?:\/\//, '').replace(/[:/].*$/, ''); if (!h) return; const r = LS.get('cgHosts', []).filter(x => x !== h); r.unshift(h); LS.set('cgHosts', r.slice(0, 5)); location.href = 'http://' + h + ':' + PORT + '/'; }
-  async function pick() {
+  async function typed() {
     const recent = LS.get('cgHosts', []);
     const ask = window.UI && UI.prompt ? (t, v) => UI.prompt(t, v) : (t, v) => prompt(t, v);
-    const a = await ask('Control another computer: type the address of the computer running the app (shown on its "iPad / phone" page), e.g. 192.168.3.9' + (recent.length ? '\nRecent: ' + recent.join(', ') : ''), recent[0] || '');
+    const a = await ask('Control another computer: type the address of the computer running the app (shown on its "iPad / phone" page or its agent icon), e.g. 192.168.3.9' + (recent.length ? '\nRecent: ' + recent.join(', ') : ''), recent[0] || '');
     go(a);
+  }
+  /* The computers on the network running this app (agent mode or the normal window) are listed: click one.
+     "Type an address" is still there for networks that block the search (some guest Wi-Fi). */
+  async function pick() {
+    const S = window.Swal; if (!S) return typed();
+    S.fire({ customClass: { popup: 'anz' }, title: 'Control another computer', html: '<p class="hint">Looking for computers running the app…</p>', showConfirmButton: false, showCancelButton: true, cancelButtonText: 'Cancel', didOpen: () => S.showLoading() });
+    let list = [];
+    try { const r = await fetch('/__find', { cache: 'no-store' }); if (r.ok) list = await r.json(); } catch (e) {}
+    if (!S.isVisible()) return;
+    const others = list.filter(c => !c.self);
+    const tag = c => [c.agent ? 'agent' : 'window open', c.vmix ? 'vMix ✔' : '', c.obs ? 'OBS ✔' : '', c.os === 'windows' ? 'Windows' : c.os === 'mac' ? 'Mac' : ''].filter(Boolean).join(' · ');
+    const rows = others.map((c, i) => `<button type="button" class="cg-pc" data-i="${i}" style="display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;margin:6px 0;padding:12px 14px;background:#04120b;color:#f5f1e6;border:1px solid rgba(245,241,230,.2);cursor:pointer;font:inherit;text-align:left">
+      <span><b style="font-size:16px">${esc(c.name)}</b><br><span style="font-size:12px;opacity:.7">${esc(c.ip)} · ${esc(tag(c))}</span></span><span style="font-weight:800;color:#ffc23d">Control ›</span></button>`).join('');
+    const none = '<p class="hint" style="margin:8px 0">No other computer answered. Check that the app is running there (agent mode or its window), that both are on the same network, and that Windows Firewall allows the app (Private networks).</p>';
+    const res = await S.fire({ customClass: { popup: 'anz' }, title: 'Control another computer', html: (others.length ? rows : none), showConfirmButton: true, confirmButtonText: 'Type an address', showDenyButton: true, denyButtonText: 'Search again', denyButtonColor: '#2c4a3a', showCancelButton: true, cancelButtonText: 'Cancel',
+      didOpen: p => p.querySelectorAll('.cg-pc').forEach(b => b.onclick = () => { const c = others[+b.dataset.i]; S.close(); go(c.ip); }) });
+    if (res.isConfirmed) return typed();
+    if (res.isDenied) return pick();
   }
 
   function init() {

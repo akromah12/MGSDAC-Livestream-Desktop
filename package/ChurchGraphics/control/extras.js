@@ -381,6 +381,11 @@
     camSig = ''; await pollCams();
     clearInterval(camTimer); camTimer = setInterval(pollCams, 1000);
   }
+  // live.js: vMix changed something (TCP push): refresh the open page and the connection dot now
+  window.addEventListener('vmix-change', () => {
+    [['cams', pollCams], ['pres', pollPres], ['musList', pollMus], ['vidIn', pollVid], ['recState', pollRec]].forEach(([id, f]) => { if (document.getElementById(id)) f(); });
+    if (typeof ping === 'function') ping();
+  });
   async function pollCams() {
     if (!document.getElementById('cams')) { clearInterval(camTimer); camTimer = null; return; }
     try { await fetchVX(); } catch (e) { $('#cams').innerHTML = '<p class="hint">Could not read vMix. Check the dot at the top right.</p>'; camSig = ''; return; }

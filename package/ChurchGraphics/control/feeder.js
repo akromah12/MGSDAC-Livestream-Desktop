@@ -45,9 +45,9 @@
   let hymn = null, feedFor = null, busy = false, again = false;
   function lyricFeed() {
     // LyricDisplay: the computer set on the panel's Graphics type page, else the vMix computer
-    const want = cfg.ld || '';
+    const want = cfg.feed ? 'feed ' + cfg.feed : cfg.ld || '';   // cfg.feed: the In House app on the words laptop
     if (feedFor !== null) { if (want !== feedFor) location.reload(); return; }   // another LyricDisplay: start again
-    feedFor = want; if (want) window.HYMN_LD = /:\d+$/.test(want) ? want : want + ':4000';
+    feedFor = want; if (cfg.feed) window.HYMN_FEED = cfg.feed; else if (want) window.HYMN_LD = /:\d+$/.test(want) ? want : want + ':4000';
     const s = document.createElement('script'); s.src = '../overlays/shared/hymn-feed.js';
     s.onload = () => window.HYMN.onUpdate(x => { hymn = x; lyrics(); }); document.head.appendChild(s);
   }

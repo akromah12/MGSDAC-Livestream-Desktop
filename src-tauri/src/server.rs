@@ -502,6 +502,15 @@ fn route(req: &Req, r: &mut BufReader<TcpStream>, o: &mut Out, ctx: &Ctx) -> std
         "/__bibleshow" => {
             if !req.panel() { return o.status(403); }
             let d = req.q("d");
+            // the In House app on the words laptop (its Share button): d = http://ADDRESS:PORT, a read-only words feed
+            if d.trim().starts_with("http://") {
+                let url = format!("{}/__words/bibleshow", d.trim().trim_end_matches('/'));
+                let agent = ureq::AgentBuilder::new().timeout(std::time::Duration::from_millis(1500)).build();
+                return match agent.get(&url).call().ok().and_then(|r| r.into_string().ok()) {
+                    Some(x) => o.send(200, "text/xml; charset=utf-8", &[("Cache-Control", "no-store".into())], x.as_bytes()),
+                    None => o.status(404),
+                };
+            }
             let dir = PathBuf::from(if d.trim().is_empty() { r"C:\BibleShow5\Output" } else { d.trim() });
             let newest = (1..=4).map(|n| dir.join(format!("data{}.xml", n)))
                 .filter_map(|f| fs::metadata(&f).and_then(|m| m.modified()).ok().map(|t| (t, f))).max_by_key(|x| x.0);

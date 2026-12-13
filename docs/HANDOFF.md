@@ -229,9 +229,16 @@ GT - BibleShow. Lines were stepped with `HYMN.refresh()` (a test hook in hymn-fe
 needs its controller join code. Not tested: the app's own hidden window (Rust not compiled here); a hidden window on the
 Mac may be slowed down by macOS (App Nap) in agent mode; the HTML hymn graphics (OBS) do not show the credit yet.
 
+**Done in 1.0.16 (branch `words-laptop`, 2026-12-13): Words laptop.** The In House Media Controller (0.1.2) has a **Share**
+button: a read-only words feed on its port + 1 (ANZGAC 8198, MGSDAC 8200), `GET /__words` and `GET /__words/bibleshow`
+(BibleShow's newest data1-4.xml on the words laptop). Graphics type page: new box **Words laptop** (`store.words`); it sets
+LyricDisplay computer = that host (LyricDisplay answers other computers itself on 4000) and BibleShow Output folder =
+`http://HOST:PORT`. `/__bibleshow?d=http://...` now fetches `/__words/bibleshow` with ureq (1.5 s timeout); folders work as
+before. The feeder (agent mode) gets both through `/__feed` as before. Not tested: Rust not compiled here; the feed
+between two real computers.
+
 **Still to do / check:**
-1. **BibleShow on the words laptop**: 1.0.14 reads a shared Output folder (`\\WORDS-PC\Output`). Test that, or let the
-   In House Media Controller on the words laptop pass the verse on.
+1. **Words laptop (1.0.16)**: test on the real laptops: In House 0.1.2 Share on the words laptop, "Words laptop" on the panel.
 2. Credit on the HTML hymn graphics (OBS), and on FRAME - Lyrics Band.
 3. Test the whole chain on the real three laptops before a service (LyricDisplay from the vMix PC at `http://<words laptop IP>:4000`).
 

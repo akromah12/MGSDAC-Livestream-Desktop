@@ -166,10 +166,15 @@
   let hymn = null, feeding = null; const sent = {};
   const lyVals = {};   // settings the graphic was shown with
   const follow = { get ch() { try { return +sessionStorage.getItem('gtFollow') || 0; } catch (e) { return 0; } }, set ch(x) { try { sessionStorage.setItem('gtFollow', x); } catch (e) {} } };   // overlay of the lower third that is shown while there are words (0 = off)
+  // where the words come from: LyricDisplay / BibleShow as before, or the In House app on the words laptop (its Share feed)
+  const wordsUrl = () => { const v = store.get('words', ''); return v ? 'http://' + (/:\d+$/.test(v) ? v : v + ':8200') : ''; };
+  const lyFromApp = () => store.get('lySrc', 'ld') === 'ih' && !!wordsUrl();
+  const bsWhere = () => store.get('biSrc', store.get('words', '') ? 'ih' : 'bs') === 'ih' && wordsUrl() ? wordsUrl() : store.get('bsDir', '');
   function lyricFeed() {
     return feeding || (feeding = new Promise(ok => {
       const own = store.get('ldHost', ''), h = own || $('#host').value.trim().split(':')[0];   // LyricDisplay: the computer set on the Graphics type page, else the vMix computer
-      if (own || !/^(127\.|localhost)/.test(h)) window.HYMN_LD = /:\d+$/.test(h) ? h : h + ':4000';
+      if (lyFromApp()) window.HYMN_FEED = wordsUrl();
+      else if (own || !/^(127\.|localhost)/.test(h)) window.HYMN_LD = /:\d+$/.test(h) ? h : h + ':4000';
       const start = () => { window.HYMN.onUpdate(x => { hymn = x; lyricAll(); }); ok(); };
       if (window.HYMN) return start();
       const s = document.createElement('script'); s.src = new URL('../overlays/shared/hymn-feed.js', location.href).href; s.onload = start; s.onerror = () => { feeding = null; ok(); }; document.head.appendChild(s);
@@ -202,7 +207,7 @@
     try {
       const own = store.get('ldHost', ''), h = $('#host').value.trim(), hn = h.split(':')[0];
       const vals = {}; for (const id of Object.keys(LYRIC)) vals[id] = lyVals[id] || store.get('vals:' + id, {});
-      const cfg = { on: on(), vmix: h, ld: own || (/^(127\.|localhost)/.test(hn) ? '' : hn), bs: store.get('bsDir', ''), follow: follow.ch, vals, rev: feedRev };
+      const cfg = { on: on(), vmix: h, ld: own || (/^(127\.|localhost)/.test(hn) ? '' : hn), feed: lyFromApp() ? wordsUrl() : '', bs: bsWhere(), follow: follow.ch, vals, rev: feedRev };
       const body = JSON.stringify(cfg);
       if (body !== feedLast) { const r = await fetch('/__feed', { method: 'POST', headers: { 'X-Panel': '1', 'Content-Type': 'application/json' }, body }); if (r.ok) feedLast = body; }
       const r = await fetch('/__feed', { cache: 'no-store', headers: { 'X-Panel': '1' } }), b = r.ok ? await r.json() : {};
@@ -221,7 +226,7 @@
   let verse = null, bibleT = null, bibleBusy = false; const bibleSent = {};
   async function bibleRead() {
     try {
-      const r = await fetch('/__bibleshow?d=' + encodeURIComponent(store.get('bsDir', '')), { cache: 'no-store', headers: { 'X-Panel': '1' } }); if (!r.ok) return null;
+      const r = await fetch('/__bibleshow?d=' + encodeURIComponent(bsWhere()), { cache: 'no-store', headers: { 'X-Panel': '1' } }); if (!r.ok) return null;
       return LW.bibleParse(await r.text());   // null: no verse, or an old file (Data output switched off)
     } catch (e) { return null; }
   }
@@ -336,8 +341,12 @@
       ${obs ? '' : `<h3 style="margin:18px 0 4px">BibleShow and LyricDisplay</h3>
       <p class="hint">With GT on, the <b>BibleShow</b> and <b>LYRICS - NDI</b> buttons use GT titles with the live text, full screen and lower third. They do not need NDI video. When the text cannot be reached, the NDI input is used as before.</p>
       <p class="hint"><b>In BibleShow, once:</b> Options → Configure → display window / output: tick <b>Data</b>. HIDE in BibleShow does not take the title off: use OFF in this panel.</p>
+      <label>Words laptop (In House app: press Share there and type what it shows, for example 192.168.1.20:8200)</label><input type="text" id="gtWords" placeholder="blank = set LyricDisplay and BibleShow below" value="${esc(store.get('words', ''))}">
+      <label>Lyrics from</label><select id="gtLySrc"><option value="ld">LyricDisplay</option><option value="ih" ${store.get('lySrc', 'ld') === 'ih' ? 'selected' : ''}>In House app (on the words laptop)</option></select>
+      <label>Bible from</label><select id="gtBiSrc"><option value="bs">BibleShow</option><option value="ih" ${store.get('biSrc', store.get('words', '') ? 'ih' : 'bs') === 'ih' ? 'selected' : ''}>In House app (on the words laptop)</option></select>
+      <p class="hint">In House app: its own songs and Bible, or what it passes on from LyricDisplay / BibleShow on that laptop (set in that app). Needs the Words laptop box above.</p>
       <label>LyricDisplay computer (blank = the vMix computer)</label><input type="text" id="gtLd" placeholder="for example 192.168.1.20" value="${esc(store.get('ldHost', ''))}">
-      <label>BibleShow Output folder (blank = BibleShow on this computer)</label><input type="text" id="gtBs" placeholder="a shared folder, for example \\\\BIBLE-PC\\Output" value="${esc(store.get('bsDir', ''))}">
+      <label>BibleShow Output folder (blank = BibleShow on this computer)</label><input type="text" id="gtBs" placeholder="a shared folder (\\\\BIBLE-PC\\Output) or http://ADDRESS:PORT" value="${esc(store.get('bsDir', ''))}">
       <div class="btns"><button class="b" id="gtTest">Test both</button></div>`}
       <div id="gtLog" class="hint" style="margin-top:10px;white-space:pre-line"></div></div>`;
     if (obs) return;
@@ -345,10 +354,22 @@
     $('#gtSel').onchange = e => { store.set('gfxType', e.target.value); UI.toast(e.target.value === 'gt' ? 'Graphics now use GT titles' : 'Graphics now use HTML'); };
     $('#gtLd').onchange = e => { store.set('ldHost', e.target.value.trim().replace(/^https?:\/\//, '').replace(/\/.*$/, '')); if (window.HYMN) location.reload(); };
     $('#gtBs').onchange = e => store.set('bsDir', e.target.value.trim());
+    $('#gtLySrc').onchange = e => { store.set('lySrc', e.target.value); if (window.HYMN) location.reload(); };
+    $('#gtBiSrc').onchange = e => store.set('biSrc', e.target.value);
+    // Words laptop: LyricDisplay on that computer (its own port 4000) and the Bible from the In House app's words feed
+    $('#gtWords').onchange = e => {
+      const v = e.target.value.trim().replace(/^https?:\/\//, '').replace(/\/.*$/, ''), host = v.split(':')[0];
+      store.set('words', v);
+      if (!v) return;
+      if (!store.get('ldHost', '')) { store.set('ldHost', host); $('#gtLd').value = host; }
+      out('Words laptop set: ' + wordsUrl() + '. Choose Lyrics from / Bible from, then press Test both.');
+      if (window.HYMN) setTimeout(() => location.reload(), 1500);
+    };
     $('#gtTest').onclick = async () => {
-      const v = await bibleRead(); out(v ? '✔ BibleShow: ' + v.ref : '✕ BibleShow: no text. Tick Data output in BibleShow and show a verse.');
+      const v = await bibleRead(); out(v ? '✔ Bible: ' + v.ref : bsWhere().startsWith('http') ? '✕ Bible: no verse from the In House app. Is it open, with Share on, and a verse shown?' : '✕ BibleShow: no text. Tick Data output in BibleShow and show a verse.');
       await lyricFeed(); for (let i = 0; i < 12 && !(hymn && hymn.connected); i++) await wait(250);
-      out(hymn && hymn.connected ? '✔ LyricDisplay: connected' + (hymn.title ? ', ' + hymn.title : '') : '✕ LyricDisplay: not reached. Is it open on that computer?');
+      const who = lyFromApp() ? 'In House app' : 'LyricDisplay';
+      out(hymn && hymn.connected ? '✔ ' + who + ': connected' + (hymn.title ? ', ' + hymn.title : '') : '✕ ' + who + ': not reached. Is it open on that computer?');
     };
     $('#gtFonts').onclick = async () => {
       let r; try { r = await fetch('/__fonts', { method: 'POST', headers: { 'X-Panel': '1' } }).then(x => x.ok ? x.json() : { error: 'This version of the app cannot install fonts.' }); } catch (e) { r = { error: 'The app did not answer.' }; }

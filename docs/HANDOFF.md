@@ -113,5 +113,65 @@ rundown and stingers with GT; the Highlights page with a real video.
 - LyricDisplay keeps a picture background on while its output is on. The lower third leaves only when the output is switched off.
 - Tested: installer against private copies, themes in BibleShow 5.4, templates in LyricDisplay 7.0.4's own output page.
   Not tested: `Install.cmd` on a second computer, and the fonts part of it.
+
+## 5. Next project: In House Media Controller (new apps, new repo)
+Asked for on 2026-12-13 on the operator's Mac; to be built **on the Windows PC**. Not started: no repo, no code yet.
+
+**What it is:** a desktop app for the **hall** (projector / hall TV), separate from the livestream apps. It shows lyrics,
+Bible verses, presentations, announcements, a ticker, Up Next, lower thirds, backgrounds, videos and logo animations
+full screen on an extended display. It does not touch vMix, OBS, the stream or LyricDisplay's own outputs.
+
+**Decisions already made by the operator:**
+- **Two apps**, like the stream apps: "ANZGAC In House Media Controller" and "MGSDAC In House Media Controller", each in its
+  own brand (colours, logos, backgrounds, fonts from section 1 / `package/<gfx>/`).
+- **New repo** for it, named after "In House Media Controller" (e.g. `akromah12/In-House-Media-Controller`; ask whether one repo
+  that builds both apps or two repos). Built as desktop apps (Windows + Mac) by **GitHub Actions**, same workflow style as
+  `.github/workflows/build.yml` here. Same release rules: build only when asked, repos public only during a build.
+- **No network.** No web server for other computers, no PIN, no remote control. The output reaches the screen by
+  **HDMI or a wireless display** (Miracast / AirPlay, i.e. the operating system's extended display). Reading LyricDisplay /
+  BibleShow on the **same laptop** (127.0.0.1) is fine: it runs on the "words laptop" that also runs LyricDisplay + BibleShow.
+
+**Windows:**
+- **Control**: everything the operator clicks, with a **Preview** pane (set it up, check, then **Take**).
+- **Output**: borderless full screen on the display the operator picks (list the monitors, remember the choice, move/re-open
+  if the display is reconnected). Only the Output is seen in the hall.
+
+**Content (all in the brand look of the stream graphics; reuse `overlays/shared/brand.css`, `hymn-feed.js`, fonts, backgrounds):**
+- **Lyrics** following LyricDisplay live (`hymn-feed.js`): hymn layout like `FS - Hymn Lyrics` (HYMN number, English title,
+  Twi title, SDA Hymnal · English + Twi, VERSE badge, English line + Twi translation line) and a lower-third layout like
+  `LT - Hymn`. Credit (artist / author) as its own field; check LyricDisplay sends it to a stage client.
+- **Bible** following BibleShow live (its Data output `Output\data1.xml`, as in 1.0.14 `/__bibleshow`), or verses typed in the
+  controller. Full screen and lower-third layouts like `FS/LT - Bible Verse`.
+- **Presentations**: import PowerPoint / Keynote / PDF as slide pictures (Windows: PowerPoint's own export if installed;
+  Mac: Keynote export; or a folder of exported pictures). Next/previous with arrows or a clicker. Videos inside a PowerPoint
+  do not come across: add them as media items.
+- **Announcements** (list of title / details / picture, full screen), **Ticker** (scrolling line over anything),
+  **Up Next**, **Lower thirds** (speaker, program item, custom).
+- **Backgrounds and media**: the brand backgrounds, motion loops, the operator's own pictures and videos (a "Hall Media"
+  folder; videos loop silently or play once with sound). Shown whenever nothing else is on; words fade in over them.
+- **Animations**: stingers (brand wipes built in, plus the operator's own WebM with alpha), logo openers / reveals,
+  **camp reveal** (Camp Meeting 2026, theme "Beyond Sight", dates), rotate / spin logo loops. Keep them light: the
+  1.0.14 measurements show continuous animations cost GPU, so idle loops should be simple or a video.
+
+**Layers (bottom to top):** background/video → main content (lyrics, Bible, slide, announcement) → lower third → ticker → stinger.
+
+**Keyboard shortcuts** (work in the Control window, also as buttons):
+
+| Key | Does | Key | Does |
+|---|---|---|---|
+| `L` | Lyrics (follow LyricDisplay) | `O` | logo opener |
+| `B` | Bible (follow BibleShow) | `C` | camp reveal |
+| `P` | Presentation | `R` | rotate / spin logo loop |
+| `A` | Auto: whichever was clicked last | `T` | ticker on/off |
+| `1`-`9` | background / video 1-9 (with stinger) | `N` | Up Next |
+| `0` | black | `S` | stinger on/off |
+| `Space` | hide / show words (background stays) | `←` `→` | previous / next slide |
+| `Enter` | Take (preview to output) | `F` | output full screen on/off |
+
+**Suggested build order:** repo + Tauri shell with Control and Output windows and the display picker → backgrounds/media +
+shortcuts → lyrics + Bible feeds → lower thirds, ticker, Up Next, announcements → presentations → stingers and logo
+animations → GitHub build for both brands. Test each step on the real hall screen (HDMI and a wireless display).
+Then a PR, and wait for the operator's OK before merging or building.
+
 Ground rules from the operator: no logos on LyricDisplay backgrounds; never enter their PINs / passwords / join codes;
 keep their personal details out of anything sent outside; ask before merging, building, or anything hard to undo.

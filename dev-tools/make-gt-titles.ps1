@@ -606,5 +606,51 @@ New-LogoSpin
 if (Test-Path "$gfx\overlays\LOGO - Camp Reveal.html") { New-CampReveal }
 New-BrandedStill
 
+# ======== camera multiview labels: one title per grid, the same cells as control/multiview.js ========
+# The panel (multiview.js) sends the names and switches the pictures: border "pgm N" / "pvw N" / "ih N" / "cam N" / "empty N",
+# badge "bpgm N" / "bpvw N", tag backgrounds "tpgm N" / "tih N" with their texts "tag1 N" / "tag2 N", and the text "clock".
+function New-Solid($key, $rgb, $a = 1) { New-Soft $key 4 4 $rgb { $a }.GetNewClosure() }
+function New-Border($key, $w, $h, $t, $argb, $dash = $false) {
+  $w = [int]$w; $h = [int]$h; $bmp = New-Object Drawing.Bitmap $w, $h; $g = [Drawing.Graphics]::FromImage($bmp); $p = New-Object Drawing.Pen ([Drawing.Color]::FromArgb($argb[0], $argb[1], $argb[2], $argb[3])), $t
+  if ($dash) { $p.DashPattern = [single[]]@(4, 3) }; $p.Alignment = 'Inset'; $g.DrawRectangle($p, 0, 0, $w - 1, $h - 1); $g.Dispose(); $p.Dispose()
+  $f = Join-Path $small "$key.png"; $bmp.Save($f, [Drawing.Imaging.ImageFormat]::Png); $bmp.Dispose(); New-FileRes "border $key" $f
+}
+function Get-Cells($cols, $rows) {
+  $W = 1920 / $cols; $H = 1080 / $rows; $pad = 6; $LH = if ($cols -eq 1) { 64 } else { 52 }; $out = @()
+  for ($r = 0; $r -lt $rows; $r++) { for ($c = 0; $c -lt $cols; $c++) {
+    $aw = $W - 2 * $pad; $ah = $H - 2 * $pad; $pw = $aw; $ph = [Math]::Round($aw * 9 / 16); if ($ph -gt $ah) { $ph = $ah; $pw = [Math]::Round($ah * 16 / 9) }
+    $below = ($ah - $ph) -ge ($LH + 4); $top = [Math]::Round($r * $H + $pad + $(if ($below) { ($ah - $ph - $LH) / 2 } else { ($ah - $ph) / 2 }))
+    $x = [Math]::Round($c * $W + $pad + ($aw - $pw) / 2); $ly = if ($below) { $top + $ph } else { $top + $ph - $LH }
+    $out += , @{ pic = @($x, $top, $pw, $ph); lab = @($x, $ly, $pw, $LH) } } }
+  , $out   # the comma keeps a one-cell grid a list
+}
+function New-Multiview {
+  $red = New-Solid 'mv-red' @(239, 43, 43); $green = New-Solid 'mv-green' @(22, 163, 74); $blue = New-Solid 'mv-blue' @(30, 111, 217)
+  foreach ($gr in @(@(1, 1), @(2, 1), @(2, 2), @(3, 2), @(3, 3))) {
+    $key = "$($gr[0])x$($gr[1])"; $cs = Get-Cells $gr[0] $gr[1]; $pw = $cs[0].pic[2]; $ph = $cs[0].pic[3]
+    $b = @{ cam = New-Border "mv-$key-cam" $pw $ph 3 @(46, 255, 255, 255); empty = New-Border "mv-$key-empty" $pw $ph 3 @(46, 255, 255, 255) $true
+      pvw = New-Border "mv-$key-pvw" $pw $ph 6 @(255, 34, 197, 94); pgm = New-Border "mv-$key-pgm" $pw $ph 8 @(255, 239, 43, 43); ih = New-Border "mv-$key-ih" $pw $ph 6 @(255, 30, 111, 217) }
+    $x = ''; $n = 0
+    foreach ($c in $cs) {
+      $n++; $p = $c.pic; $l = $c.lab; $big = $gr[0] -eq 1
+      foreach ($k in 'cam', 'empty', 'ih', 'pvw', 'pgm') { $x += (New-Pic "$k $n" $p[0] $p[1] $p[2] $p[3] $b[$k].name ($k -ne 'cam')).Replace('<Image ', '<Image SizeMode="Stretch" ') }
+      $x += New-Shape 'Rectangle' "badge $n" ($p[0] + 10) ($p[1] + 10) 44 40 '#9E000000'
+      foreach ($k in @(@('bpvw', $green), @('bpgm', $red))) { $x += (New-Pic "$($k[0]) $n" ($p[0] + 10) ($p[1] + 10) 44 40 $k[1].name '' $true).Replace('<Image ', '<Image SizeMode="Stretch" ') }
+      $x += New-Txt "num $n" ($p[0] + 10) ($p[1] + 10) 44 40 24 'ExtraBold' '#FFFFFFFF' "$n" 'fit' 'Center'
+      # label bar: name, then two tag places at the right (ON AIR or PREVIEW, and IN-HOUSE)
+      $fs = if ($big) { 30 } else { 26 }; $tw = 118; $ty = $l[1] + ($l[3] - 30) / 2
+      $x += New-Shape 'Rectangle' "bar $n" $l[0] $l[1] $l[2] $l[3] '#A8000000'
+      $x += New-Txt "name $n" ($l[0] + 14) ($l[1] + 4) ($l[2] - 28 - 2 * ($tw + 8)) ($l[3] - 8) $fs 'Bold' '#FFFFFFFF' '' 'fit'
+      $t2 = $l[0] + $l[2] - 14 - $tw; $t1 = $t2 - 8 - $tw
+      foreach ($k in @(@('tpvw', $green, $t1), @('tpgm', $red, $t1), @('tih', $blue, $t2))) { $x += (New-Pic "$($k[0]) $n" $k[2] $ty $tw 30 $k[1].name '' $true).Replace('<Image ', '<Image SizeMode="Stretch" ') }
+      $x += New-Txt "tag1 $n" $t1 $ty $tw 30 15 'ExtraBold' '#FFFFFFFF' '' 'fit' 'Center' $true
+      $x += New-Txt "tag2 $n" $t2 $ty $tw 30 15 'ExtraBold' '#FFFFFFFF' '' 'fit' 'Center' $true
+    }
+    $clock = Add-Shadow (New-Txt 'clock' 1600 1036 306 36 22 'Bold' '#CCFFFFFF' '' 'fit' 'Right')
+    Save-Title "MULTIVIEW - Labels ($key)" @((New-Lay 'Cells Layer' 0 0 1920 1080 $x), (New-Lay 'Clock Layer' 0 0 1920 1080 $clock)) @() @() (@($red, $green, $blue) + $b.Values)
+  }
+}
+New-Multiview
+
 [IO.File]::WriteAllText("$out\titles.json", ($list | ConvertTo-Json -Depth 6), (New-Object Text.UTF8Encoding($false)))
 Write-Host "$($list.Count) titles in $out"

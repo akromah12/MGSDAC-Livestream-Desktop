@@ -313,6 +313,7 @@
   // rundown "Preview" (extras.js): true = done with GT
   window.gtPreview = async g => { const v = { ...vals }; if (LYRIC[g.id]) lyVals[g.id] = v; const p = await ready(g, v); if (!p) return false; await wait(250); await api('PreviewInput', { Input: p.input }); if (g.kind === 'fs') music(p, v); return true; };
   // layouts (extras.js): the frame as a GT input, or null = the HTML frame
+  window.gtEnsure = (file, input) => ensure(file, input);   // camera multiview labels (multiview.js)
   window.gtFrame = async (g, v) => { v = { ...v }; if (LYRIC[g.id]) lyVals[g.id] = v; const p = await ready(g, v); return p ? p.input : null; };
 
   // ---------- Setup > Graphics type ----------
@@ -321,7 +322,7 @@
     cur = null; document.querySelectorAll('nav button').forEach(b => b.classList.remove('on')); btn.classList.add('on');
     const L = await load(), n = Object.keys(L).length, obs = isObs(), gt = on();
     $('#form').innerHTML = `<div class="card"><h2>Graphics type</h2>
-      <p class="hint"><b>GT</b>: vMix's own titles for ${n} graphics: lower thirds, full screens, countdown, lyrics, ticker, logos (also the animated ones), the branded background and frames. The turning logo (Spin Loop) keeps vMix redrawing it, so it costs more than the others. Much lighter on the computer, because vMix does not need a hidden browser for them. <b>HTML</b>: the original graphics, for everything.</p>
+      <p class="hint"><b>GT</b>: vMix's own titles for ${n} graphics: lower thirds, full screens, countdown, lyrics, ticker, logos (also the animated ones), the branded background, frames and the camera multiview names. The turning logo (Spin Loop) keeps vMix redrawing it, so it costs more than the others. Much lighter on the computer, because vMix does not need a hidden browser for them. <b>HTML</b>: the original graphics, for everything.</p>
       <p class="hint">With GT on, these still use HTML by themselves: motion backgrounds (in GT they would load the graphics card about twice as much), the in-house screens, a Custom lower third in the centre or on the right, a ticker that runs once or one message at a time, and very long texts. Lyrics need this panel to stay open: it passes the lines from LyricDisplay to vMix.</p>
       ${obs ? '<div class="note">OBS always uses the HTML graphics. GT titles are for vMix.</div>' : `
       <label>Graphics in vMix</label><select id="gtSel"><option value="html">HTML (original)</option><option value="gt" ${gt ? 'selected' : ''}>GT titles (light)</option></select>

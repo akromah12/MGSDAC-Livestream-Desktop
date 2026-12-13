@@ -90,7 +90,26 @@
     return false;
   }
   let building = null, builtSig = '';
-  const camSig = st => chosen(st).map(c => c.key).join(',') + '/' + MV.grid + '/' + MV.labels;
+  // GT (Setup > Graphics type): the labels are a vMix title, one per grid, filled from here. Else the HTML page
+  const gtOn = () => !OBSM && store.get('gfxType', 'html') === 'gt' && !!window.gtEnsure;
+  const gtKey = n => gridOf(n).join('x');
+  let gtIn = '', gtSent = {};
+  async function gtFill(cs) {
+    const I = gtIn, set = async (k, v) => {
+      if (gtSent[k] === v) return; gtSent[k] = v;
+      if (typeof v === 'boolean') await api(v ? 'SetImageVisibleOn' : 'SetImageVisibleOff', { Input: I, SelectedName: k + '.Source' });
+      else await api('SetText', { Input: I, SelectedName: k + '.Text', Value: v });
+    };
+    for (const [i, c] of cs.entries()) {
+      const n = i + 1, e = !!c.empty, pg = !!c.pgm, pv = !!c.pvw && !pg;
+      await set('name ' + n, e ? 'No camera' : c.name); await set('cam ' + n, !e); await set('empty ' + n, e);
+      await set('pgm ' + n, pg); await set('pvw ' + n, pv); await set('ih ' + n, !!c.ih && !pg && !pv);
+      await set('bpgm ' + n, pg); await set('bpvw ' + n, pv);
+      await set('tpgm ' + n, pg); await set('tpvw ' + n, pv); await set('tag1 ' + n, pg ? 'On air' : pv ? 'Preview' : '');
+      await set('tih ' + n, !!c.ih); await set('tag2 ' + n, c.ih ? 'In-house' : '');
+    }
+    await set('clock', new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }));
+  }  const camSig = st => chosen(st).map(c => c.key).join(',') + '/' + MV.grid + '/' + MV.labels + '/' + gtOn();
   function build() { if (!building) building = doBuild().finally(() => { building = null; }); return building; }
   async function doBuild() {
     try { await readState(); } catch (e) { UI.alert('Could not reach ' + (OBSM ? 'OBS' : 'vMix') + '. Check the dot at the top right.', 'error'); return false; }
@@ -100,8 +119,12 @@
       const r = await window.obsReq('GetSceneItemId', { sceneName: HOST, sourceName: 'OVERLAYS' }).catch(() => null);
       if (r && r.sceneItemId != null) { await window.obsReq('RemoveSceneItem', { sceneName: HOST, sceneItemId: r.sceneItemId }).catch(() => {}); if (window.obsInval) window.obsInval(HOST); }
     }
-    if (MV.labels && !(await ensureInput(LBL, 'Browser|' + labelsUrl()))) UI.toast('Could not create the labels input; the grid works without names.', 'warning');
-    const st = await readState(), cams = chosen(st), cs = cells(cams.length);
+    let lab = '';
+    if (MV.labels && gtOn()) {
+      const k = gtKey(chosen(await readState()).length), n = LBL + ' (' + k + ')';
+      if (await window.gtEnsure('MULTIVIEW - Labels (' + k + ')', n)) lab = n; else UI.toast('vMix did not add the GT labels: using the HTML page', 'warning');
+    }
+    if (MV.labels && !lab) { if (await ensureInput(LBL, 'Browser|' + labelsUrl())) lab = LBL; else UI.toast('Could not create the labels input; the grid works without names.', 'warning'); }    const st = await readState(), cams = chosen(st), cs = cells(cams.length);
     for (let i = 0; i < MAXC; i++) {
       const n = i + 1, c = cams[i];
       if (c && !c.missing && cs[i]) {
@@ -110,13 +133,13 @@
         await api('LayerOn', { Input: HOST, Value: n });
       } else await api('LayerOff', { Input: HOST, Value: n });
     }
-    if (MV.labels && st.ins.some(i => i.title === LBL)) {
-      await api('BrowserNavigate', { Input: LBL, Value: labelsUrl() });
-      await api('SetLayer', { Input: HOST, Value: LBL_LAYER + ',' + LBL });
+    if (lab) {
+      if (lab === LBL) await api('BrowserNavigate', { Input: LBL, Value: labelsUrl() });
+      await api('SetLayer', { Input: HOST, Value: LBL_LAYER + ',' + lab });
       await api('SetLayer' + LBL_LAYER + 'Rectangle', { Input: HOST, Value: '0,0,1920,1080' });
       await api('LayerOn', { Input: HOST, Value: LBL_LAYER });
     } else await api('LayerOff', { Input: HOST, Value: LBL_LAYER });
-    builtSig = camSig(st); lastPush = '';
+    gtIn = lab && lab !== LBL ? lab : ''; gtSent = {};    builtSig = camSig(st); lastPush = '';
     log('✔ Camera multiview built: ' + cams.length + ' camera' + (cams.length === 1 ? '' : 's'));
     return true;
   }
@@ -166,6 +189,7 @@
       // cameras added / removed / renamed: rebuild the grid by itself
       if (MV.on && !building && builtSig && camSig(st) !== builtSig) { await build(); try { st = lastSt = await readState(); } catch (e) {} }
       if (MV.on) push({ t: Date.now(), labels: MV.labels, cells: tallyOf(st) });
+      if (MV.on && gtIn && !building) try { await gtFill(tallyOf(st)); } catch (e) { gtSent = {}; }
     }
     drawGrid();
     const want = MV.on || document.getElementById('mvGrid');

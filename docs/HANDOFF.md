@@ -97,6 +97,9 @@ Done in the source, not released (version still 1.0.13, branch `gt-titles`):
   (Intel graphics, vMix idle about 12% 3D): GT motion background 50%, HTML 22%; Spin Loop GT 30%, HTML 14%; a GT reveal once
   it stands still about 16%. Any `Type="Continuous"` animation makes vMix redraw the whole title every frame.
   `New-Motion` in make-gt-titles.ps1 is kept but not called. Stingers are videos.
+- Camera multiview labels: `MULTIVIEW - Labels (1x1 / 2x1 / 2x2 / 3x2 / 3x3).gtzip`, input "CAM MULTIVIEW - Labels (2x2)" etc. on
+  layer 10 of CAM MULTIVIEW. multiview.js fills names, tally pictures and the clock on each tally tick (only what changed);
+  HTML page when GT is off or vMix does not add the title. Tested with three titles as stand-in cameras (2x2 and 3x3).
 
 Tested in vMix through the panel page (ANZGAC in full; MGSDAC the layouts and the look of the titles).
 **Not tested:** the Rust code has not been compiled (no Rust on this PC); BibleShow / LyricDisplay on another computer; the

@@ -190,6 +190,10 @@ fn main() {
             agent::start_responder(app.state::<Arc<server::Ctx>>().inner().clone(), APP_NAME);
             let agent_on = agent::is_on(&conf_w);
             if agent_on { agent_tray(app.handle(), app.state::<Arc<server::Ctx>>().inner())?; } else { open_panel(app.handle())?; }
+            // lyrics (LyricDisplay) and Bible (BibleShow) keep reaching the GT titles in vMix with no panel window open:
+            // a page in a hidden window does it (control/feeder.html), with the settings the panel left at /__feed
+            let _ = WebviewWindowBuilder::new(app, "feeder", WebviewUrl::External(format!("http://127.0.0.1:{}/control/feeder.html", PORT).parse().unwrap()))
+                .title("feeder").visible(false).skip_taskbar(true).build();
             // data folder in iCloud: say once (per folder) why that is a problem and how to move it
             if in_icloud(&root) {
                 let mark = conf_w.join("icloud-warned.txt");
@@ -262,6 +266,12 @@ fn main() {
         .build(tauri::generate_context!())
         .expect("error while running the app")
         .run(|app, e| {
+            // the hidden feeder window would keep the app open: without agent mode, closing the panel quits the app as before
+            if let RunEvent::WindowEvent { label, event: tauri::WindowEvent::Destroyed, .. } = &e {
+                if label == "main" {
+                    if let Some(ctx) = app.try_state::<Arc<server::Ctx>>() { if !agent::is_on(&ctx.conf) { app.exit(0); } }
+                }
+            }
             // agent mode: closing the panel window keeps the agent running (Quit is in the tray menu)
             if let RunEvent::ExitRequested { api, code: None, .. } = e {
                 if let Some(ctx) = app.try_state::<Arc<server::Ctx>>() { if agent::is_on(&ctx.conf) { api.prevent_exit(); } }

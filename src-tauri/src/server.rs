@@ -16,6 +16,8 @@ use std::thread;
 
 /// camera multiview tally (see "/__mv")
 static MV_STATE: Mutex<String> = Mutex::new(String::new());
+/// when the hidden feeder page (control/feeder.html) last said it is running
+static FEED_BEAT: Mutex<Option<std::time::Instant>> = Mutex::new(None);
 use std::time::{Duration, Instant, SystemTime};
 
 const VID_EXT: &[&str] = &["mp4", "mov", "m4v", "avi", "mkv", "wmv", "webm", "mpg", "mpeg", "ts", "mxf"];
@@ -473,6 +475,27 @@ fn route(req: &Req, r: &mut BufReader<TcpStream>, o: &mut Out, ctx: &Ctx) -> std
         "/__obssetup" if post => {
             let msg = crate::obs_setup::run(ctx);
             match msg { Ok(m) => o.json(&json!({ "ok": true, "message": m })), Err(e) => o.json(&json!({ "error": e })) }
+        }
+        // lyrics and Bible to vMix with no panel open: the panel leaves its settings here (vMix address, LyricDisplay computer,
+        // BibleShow folder, the lyric graphics' settings); the app's hidden feeder page reads them and fills the GT titles.
+        // POST ?beat=1 = the feeder is running (GET answers how long ago, in ms), so the panel leaves the feeding to it
+        "/__feed" => {
+            if !req.panel() { return o.status(403); }
+            let f = ctx.conf.join("feed.json");
+            if post && req.q("beat") == "1" {
+                if !is_local(&req.remote) { return o.status(403); }
+                *FEED_BEAT.lock().unwrap() = Some(Instant::now());
+                return o.json(&json!({ "ok": true }));
+            }
+            if post {
+                let b = match body_string(r, req, 256 * 1024) { Some(b) => b, None => return o.status(413) };
+                let v: Value = match serde_json::from_str(&b) { Ok(v) => v, Err(_) => return o.status(400) };
+                fs::write(&f, v.to_string())?;
+                return o.json(&json!({ "ok": true }));
+            }
+            let cfg: Value = fs::read_to_string(&f).ok().and_then(|s| serde_json::from_str(&s).ok()).unwrap_or(json!({}));
+            let beat = FEED_BEAT.lock().unwrap().map(|t| t.elapsed().as_millis() as u64);
+            o.json(&json!({ "cfg": cfg, "beat": beat }))
         }
         // the verse BibleShow shows now: its "Data output" writes Output\data1.xml (data2-4: more BibleShow windows). gt.js
         // asks a few times a second. d = the Output folder when BibleShow is on another computer (a shared folder)

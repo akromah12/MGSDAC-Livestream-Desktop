@@ -19,17 +19,10 @@
   const bgRel = n => /[\/.]/.test(n) ? n : 'BG - ' + n + '.png';   // the same rule as BRAND.setBg
 
   // ---------- measuring (the panel's own fonts) ----------
-  let fonts = null;
-  const face = (name, file, d) => new FontFace(name, `url("${new URL('../fonts/' + file, location.href).href}")`, d).load().then(f => document.fonts.add(f)).catch(() => {});
-  const needFonts = () => fonts || (fonts = Promise.all([face('GT Measure', 'Montserrat.ttf', { weight: '100 900' }), face('GT Serif', 'CrimsonText-Regular.ttf', {})]));
+  const LW = window.LIVEWORDS, needFonts = LW.needFonts, lineCount = LW.lineCount;   // live-words.js
   const cx = document.createElement('canvas').getContext('2d');
   const widthOf = (s, f) => { cx.font = `${f.weight} ${f.size}px "GT Measure", sans-serif`; return cx.measureText(f.upper ? s.toUpperCase() : s).width; };
   const allFit = (list, txt) => Object.entries(list || {}).every(([k, f]) => widthOf(txt[k] || '', f) <= f.max);
-  function lineCount(s, size, max) {   // lines a Crimson text needs
-    cx.font = `400 ${size}px "GT Serif", serif`; let n = 0;
-    for (const par of s.split(/\r?\n/)) { let l = ''; n++; for (const w of par.split(/\s+/)) { const t = l ? l + ' ' + w : w; if (l && cx.measureText(t).width > max) { n++; l = w; } else l = t; } }
-    return n;
-  }
   async function shapeOf(url) { return new Promise(ok => { const i = new Image(); i.onload = () => ok(i.naturalWidth / i.naturalHeight); i.onerror = () => ok(0); i.src = url; setTimeout(() => ok(0), 3000); }); }
   const picShape = v => shapeOf(isFull(v) ? '/__file?p=' + encodeURIComponent(picPath(v)) : new URL('../images/' + encPath(v), location.href).href);
   const wide = r => Math.abs(r - 16 / 9) < .06;   // fills the screen without visible stretching
@@ -167,13 +160,7 @@
   { const c = store.get('gtCount', null); if (c && c.end > Date.now() - 600000) setTimeout(() => { if (on()) cdWatch(c); }, 3000); }   // panel opened again while one is running
 
   // ---------- lyrics: the panel listens to LyricDisplay and sends each line to the titles ----------
-  const songKind = (x, v) => v.kind || (parseInt(x.number || '0', 10) > 695 ? 'Song' : 'Hymn');
-  const words = x => { const two = !!x.translation, s = x.visible ? x.text : ''; return { text: two ? '' : s, text2: two ? s : '', tr: x.visible ? x.translation || '' : '' }; };
-  const LYRIC = {
-    'LT - Hymn Lyrics': (x, v) => ({ txt: { label: songKind(x, v), num: x.number || '', meta: [x.title, x.title2].filter(Boolean).join('  ·  ') + (x.section ? '   •   ' + x.section : ''), ...words(x) } }),
-    'FS - Hymn Lyrics': (x, v) => { const song = x.connected && !!x.songKey, s = song ? x : { text: '', visible: false }; return { txt: { kind: song ? songKind(x, v) : '', num: s.number || '', title: s.title || '', title2: s.title2 || '', book: song ? v.book || x.book : '', sec: s.section || '', ...words(s) }, pic: { card: song, 'card glow': song, 'card edge': song, divider: !!(s.visible && s.translation) } }; },
-    'FRAME - Lyrics Band': (x, v) => { const s = v.lyrics === 'off' || !x.visible ? { text: '' } : x; return { txt: { meta: [s.number ? songKind(s, v) + ' ' + s.number : '', s.title].filter(Boolean).join(' · ') + (s.section ? '   •   ' + s.section : ''), ...words(s) } }; },
-  };
+  const LYRIC = LW.LYRIC;   // what each lyric title shows (live-words.js, shared with the app's feeder)
   let hymn = null, feeding = null; const sent = {};
   const lyVals = {};   // settings the graphic was shown with
   const follow = { get ch() { try { return +sessionStorage.getItem('gtFollow') || 0; } catch (e) { return 0; } }, set ch(x) { try { sessionStorage.setItem('gtFollow', x); } catch (e) {} } };   // overlay of the lower third that is shown while there are words (0 = off)
@@ -200,33 +187,47 @@
   }
   let busy = false, again = false;
   async function lyricAll() {   // one round at a time, so lines never arrive out of order
-    if (!on()) return; if (busy) { again = true; return; } busy = true;
+    if (!on() || feederOn) return; if (busy) { again = true; return; } busy = true;
     try { do { again = false; for (const id of Object.keys(LYRIC)) await lyricPush(id); await lyricBar(); } while (again); } catch (e) {} finally { busy = false; }
   }
+
+  // ---------- the app's feeder (control/feeder.html, a hidden window of the app): it keeps feeding with no panel open ----------
+  // The panel leaves its settings at /__feed. While the feeder runs (it beats every 2 s) the panel does not feed by itself;
+  // rev changes when a lyric / Bible title is shown again, so the feeder sends everything once more.
+  let feederOn = false, feedLast = '', feedRev = Date.now();
+  async function feedSync(force) {
+    if (!SERVED) return; if (force) feedRev = Date.now();
+    try {
+      const own = store.get('ldHost', ''), h = $('#host').value.trim(), hn = h.split(':')[0];
+      const vals = {}; for (const id of Object.keys(LYRIC)) vals[id] = lyVals[id] || store.get('vals:' + id, {});
+      const cfg = { on: on(), vmix: h, ld: own || (/^(127\.|localhost)/.test(hn) ? '' : hn), bs: store.get('bsDir', ''), follow: follow.ch, vals, rev: feedRev };
+      const body = JSON.stringify(cfg);
+      if (body !== feedLast) { const r = await fetch('/__feed', { method: 'POST', headers: { 'X-Panel': '1', 'Content-Type': 'application/json' }, body }); if (r.ok) feedLast = body; }
+      const r = await fetch('/__feed', { cache: 'no-store', headers: { 'X-Panel': '1' } }), b = r.ok ? await r.json() : {};
+      feederOn = cfg.on && typeof b.beat === 'number' && b.beat < 6000;
+    } catch (e) { feederOn = false; }
+  }
+  setInterval(() => feedSync(false), 2000); setTimeout(() => feedSync(false), 1500);
+
   // after a page reload: follow LyricDisplay again when a lyrics title is in use
   setInterval(async () => { if (!on()) return; const L = await load(), use = [VMIX.active, VMIX.preview, ...Object.values(VMIX.ovs)]; if (!bibleT && BIBLE.some(id => L[id] && use.includes(L[id].input))) bibleFollow(); if (feeding) return; if (follow.ch || Object.keys(LYRIC).some(id => L[id] && use.includes(L[id].input)) || (use.includes('LAYOUT') && L['FRAME - Lyrics Band'] && VMIX.titles.has(L['FRAME - Lyrics Band'].input))) lyricFeed(); }, 4000);
 
   // ---------- BibleShow and LyricDisplay without NDI video: the NDI graphics' own buttons show GT titles with the live text ----------
   // Bible: BibleShow writes each verse to a file (Options > Configure > Data output), the app's /__bibleshow hands it over.
   // Lyrics: the same titles as the Hymn Lyrics graphics. No text to be had: the NDI input is used, as before.
-  const rawApi = api, BIBLE = ['BIBLESHOW - NDI', 'BIBLESHOW - Lower Third'];
+  const rawApi = api, BIBLE = LW.BIBLE;
   let verse = null, bibleT = null, bibleBusy = false; const bibleSent = {};
   async function bibleRead() {
     try {
       const r = await fetch('/__bibleshow?d=' + encodeURIComponent(store.get('bsDir', '')), { cache: 'no-store', headers: { 'X-Panel': '1' } }); if (!r.ok) return null;
-      const x = new DOMParser().parseFromString(await r.text(), 'text/xml'), q = n => { const e = x.querySelector(n); return e ? e.textContent.trim() : ''; };
-      const id = q('TimeCode'), age = Date.now() - (Number(id) / 1e4 - 11644473600000);   // Windows file time
-      const v = { id, ref: q('Reference').replace(/\s*\([^()]*\)\s*$/, ''), text: q('Scripture').replace(/\s*⏎\s*/g, '\n'), version: q('BibleVersion') };
-      return v.text && age < 6 * 3600000 ? v : null;   // an old file = Data output is switched off now
+      return LW.bibleParse(await r.text());   // null: no verse, or an old file (Data output switched off)
     } catch (e) { return null; }
   }
   async function biblePush(all) {
     const L = await load();
     for (const id of BIBLE) {
       const t = L[id]; if (!t || !VMIX.titles.has(t.input)) continue;
-      const was = all ? {} : bibleSent[id] || {}, now = {};
-      if (id === BIBLE[1]) Object.assign(now, { ref: verse.ref, version: verse.version, text: verse.text });
-      else { await needFonts(); const n = lineCount(verse.text, 76, 1520), use = n <= 2 ? 's' : n <= 4 ? 'm' : 'l'; for (const z of ['s', 'm', 'l']) { for (const k of ['ref', 'text', 'version']) now[k + ' ' + z] = z === use ? verse[k] : ''; now['pic rule ' + z] = z === use; } }
+      const was = all ? {} : bibleSent[id] || {}, now = await LW.bibleFields(id, verse);
       for (const [k, s] of Object.entries(now)) if (was[k] !== s) {
         if (typeof s === 'boolean') await api(s ? 'SetImageVisibleOn' : 'SetImageVisibleOff', { Input: t.input, SelectedName: k.slice(4) + '.Source' });
         else await api('SetText', { Input: t.input, SelectedName: k + '.Text', Value: s });
@@ -241,7 +242,7 @@
       if (bibleBusy) return; bibleBusy = true;
       try {
         if (++n % 20 === 0) { await vmixState(); const L = await load(), use = [VMIX.active, VMIX.preview, ...Object.values(VMIX.ovs)]; if (!on() || !BIBLE.some(id => L[id] && use.includes(L[id].input))) { clearInterval(bibleT); bibleT = null; return; } }
-        const v = await bibleRead(); if (v && (!verse || v.id !== verse.id)) { verse = v; await biblePush(); }
+        if (feederOn) return; const v = await bibleRead(); if (v && (!verse || v.id !== verse.id)) { verse = v; await biblePush(); }
       } catch (e) {} finally { bibleBusy = false; }
     }, 300);
   }
@@ -254,7 +255,8 @@
       await lyricFeed(); for (let i = 0; i < 12 && !(hymn && hymn.connected); i++) await wait(250);
       if (!(hymn && hymn.connected)) { UI.toast('LyricDisplay was not reached: using its NDI picture', 'warning'); return null; }
       const v = store.get('vals:' + lyr, {}); lyVals[lyr] = v; const p = await ready(g, v); if (!p) return null;
-      if (ov) { follow.ch = +ov[1]; await lyricBar(); return ''; }   // the lower third comes and goes with the words
+      if (ov) { follow.ch = +ov[1]; feedSync(true); await lyricBar(); return ''; }   // the lower third comes and goes with the words
+      feedSync(true);
       return p.input;
     }
     const id = BIBLE[ov ? 1 : 0], t = L[id]; if (!t) return null;
@@ -262,7 +264,7 @@
     const v = await bibleRead(); if (!v) { UI.toast('No text from BibleShow (Options > Configure > Data output): using its NDI picture', 'warning'); return null; }
     verse = v; if (!await ensure(id, t.input)) return null;
     if (t.bg) { const bg = store.get('vals:FS - Bible Verse', {}).bg; await api('SetImage', { Input: t.input, SelectedName: 'bg.Source', Value: pcPath('backgrounds/' + encPath(bgRel(bg && !/[\/.]/.test(bg) && bg !== 'none' ? bg : t.bg))) }); }
-    await biblePush(true); bibleFollow(); return t.input;
+    await biblePush(true); bibleFollow(); feedSync(true); return t.input;
   }
   api = async function (fn, p) {
     if (p && /^(BIBLESHOW|LYRICS) - /.test(p.Input || '') && /^(OverlayInput\d(In|Out)|PreviewInput|Fade|CutDirect|Stinger\d)$/.test(fn) && on() && dest() === 'live') {
@@ -280,7 +282,7 @@
   // hide / update follow what is really on the overlay, so they are right after a page reload or a change of setting
   const onAirGt = async g => { if (isObs() || !isOverlay(g) || dest() !== 'live') return null; const t = (await load())[g.id]; if (!t) return null; await vmixState(); const n = VMIX.ovs[g.ch]; return ofTitle(t, n) ? n : null; };
   show = async function (g) {
-    const v = { ...vals }; if (LYRIC[g.id]) lyVals[g.id] = v;
+    const v = { ...vals }; if (LYRIC[g.id]) { lyVals[g.id] = v; setTimeout(() => feedSync(true), 1500); }
     const p = await ready(g, v); if (!p) { if (g.id === 'LT - Hymn Lyrics') follow.ch = 0; return html.show(g); }
     if (isOverlay(g)) {
       if (g.id === 'LT - Hymn Lyrics') { follow.ch = g.ch; await lyricBar(); log('✔ ' + p.input + (hymn && hymn.visible ? ' shown' : ' ready: it comes up when LyricDisplay shows a line')); return; }
@@ -288,7 +290,7 @@
     } else { await wait(250); await api('PreviewInput', { Input: p.input }); music(p, v); log('✔ ' + p.input + ' updated and sent to PREVIEW'); }
   };
   hide = async function (g) {
-    if (g.id === 'LT - Hymn Lyrics') follow.ch = 0;
+    if (g.id === 'LT - Hymn Lyrics') { follow.ch = 0; feedSync(true); }
     const n = await onAirGt(g); if (!n) return html.hide(g);
     await api('OverlayInput' + g.ch + 'Out', { Input: n }); if (OVSHOWN[g.ch] === g.id) delete OVSHOWN[g.ch];
     log('✔ ' + n + ' hidden');

@@ -19,7 +19,7 @@
 
   const S = { connected: false, lyrics: [], fileName: '', index: null, outputOn: true };
   const subs = [];
-  const H = window.HYMN = { onUpdate: fn => { subs.push(fn); fn(info()); }, state: S };
+  const H = window.HYMN = { onUpdate: fn => { subs.push(fn); fn(info()); }, state: S, refresh: () => emit() };   // refresh: send the state again (tests)
 
   const TAG = /^\s*\[([^\]]{1,40})\]\s*$/;
   const TWI = /[ɛɔƐƆ]/;
@@ -60,7 +60,7 @@
     const all = S.lyrics.map(itemText).join('\n');
     const lang = bilingual ? 'English + Twi' : (TWI.test(all) ? 'Twi' : 'English');
     const n = parseInt(number || '0', 10);
-    const book = BOOK || (n > 695 ? 'Extra Songs · ' + lang : 'SDA Hymnal · ' + lang);
+    const book = BOOK || (!n ? '' : n > 695 ? 'Extra Songs · ' + lang : 'SDA Hymnal · ' + lang);   // no hymn number: no book line
     let section = '', text = '', translation = '';
     const i = S.index;
     if (i != null && S.lyrics[i] != null) {
@@ -74,7 +74,11 @@
     }
     const lines = text ? text.split(/\r?\n/).map(s => s.trim()).filter(Boolean) : [];
     const visible = S.connected && !!S.fileName && (lines.length > 0 || !!translation) && (!FOLLOW || S.outputOn);
-    return { connected: S.connected, visible, number, title, title2, book, bilingual, section, text: lines.join('\n'), translation, lines, index: i, songKey: S.fileName };
+    // credit: the artists in LyricDisplay's song details; first / last lyric line of the song (for "show the credit on ...")
+    const c = S.credits, credit = c && Array.isArray(c.artists) ? c.artists.filter(Boolean).join(', ') : '';
+    const words = S.lyrics.map((it, j) => !isTagItem(it) && itemText(it).trim() ? j : -1).filter(j => j >= 0);
+    const firstLine = i != null && i === words[0], lastLine = i != null && i === words[words.length - 1];
+    return { connected: S.connected, visible, number, title, title2, book, bilingual, section, text: lines.join('\n'), translation, lines, index: i, songKey: S.fileName, credit, firstLine, lastLine };
   }
   function emit() { const x = info(); subs.forEach(fn => { try { fn(x); } catch (e) { console.error(e); } }); }
 
@@ -98,6 +102,7 @@
     if (typeof p.lyricsFileName === 'string') S.fileName = p.lyricsFileName;
     if ('selectedLine' in p) S.index = (typeof p.selectedLine === 'number') ? p.selectedLine : null;
     if (typeof p.isOutputOn === 'boolean') S.outputOn = p.isOutputOn;
+    if ('songCredits' in p) S.credits = p.songCredits || null;
   }
 
   let sock = null, retry = 2000;
@@ -114,6 +119,7 @@
       sock.on('lyricsLoad', p => { S.lyrics = Array.isArray(p) ? p : (p && p.lyrics) || []; if (p && typeof p.fileName === 'string') S.fileName = p.fileName; S.index = null; emit(); });
       sock.on('fileNameUpdate', f => { if (typeof f === 'string') { S.fileName = f; emit(); } });
       sock.on('lineUpdate', p => { S.index = p && typeof p.index === 'number' ? p.index : null; emit(); });
+      sock.on('songCreditsUpdate', c => { S.credits = c || null; emit(); });
       sock.on('outputToggle', on => { if (typeof on === 'boolean') { S.outputOn = on; emit(); } });
       sock.on('heartbeat_ack', () => {});
       const lost = () => { if (S.connected) { S.connected = false; emit(); } schedule(); };

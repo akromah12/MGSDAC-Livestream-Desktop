@@ -37,7 +37,7 @@ Fonts: Montserrat (variable, 100-900) and Crimson Text, in `package/<gfx>/../fon
 - Actions minutes are limited: the user makes the repos **public** for a build and private again after.
   **Build only when the user asks.** Releases get notes, including the Mac fix:
   `xattr -cr "/Applications/<App name>.app"`.
-- Current release: **v1.0.14** (both, once built): GT titles. Before that v1.0.13.
+- Current release: **v1.0.14** (both, built 2026-12-13): GT titles. Next: **1.0.15** = lyrics and Bible without the panel (section 6).
 
 ## 2. What 1.0.13 added (agent mode), all merged
 - `src-tauri/src/agent.rs`: Tools > Agent mode runs the app with no window (tray icon with name / PIN / address; Open
@@ -116,6 +116,7 @@ rundown and stingers with GT; the Highlights page with a real video.
 
 ## 5. Next project: In House Media Controller (new apps, new repo)
 Asked for on 2026-12-13 on the operator's Mac; to be built **on the Windows PC**. Not started: no repo, no code yet.
+The operator chose **one repo that builds both apps** (e.g. `akromah12/In-House-Media-Controller`), public for now.
 
 **What it is:** a desktop app for the **hall** (projector / hall TV), separate from the livestream apps. It shows lyrics,
 Bible verses, presentations, announcements, a ticker, Up Next, lower thirds, backgrounds, videos and logo animations
@@ -201,18 +202,37 @@ runs vMix + the app in agent mode; the Mac is the control laptop with OBS. Any l
   Numbers above 695 show "Extra Songs".
 - `[Verse 1]`, `[Chorus]` on their own line above each section → VERSE badge. Twi lines as LyricDisplay translation lines.
 
-**Still to do / check (the operator's wishes that 1.0.14 does not cover yet):**
-1. **Lyrics without the panel open.** Today the panel page passes each line to vMix, so it must stay open. The operator
-   wants it to work whenever the app runs, also in agent mode with no window: move the LyricDisplay → GT feed (and the
-   BibleShow one) into the app (Rust, or a hidden page the app keeps open).
-2. **It must work without agent mode too**: any laptop running the app (vMix PC or the Mac) can feed vMix over the network
-   (vMix Web Controller on, port 8088). Agent mode on the vMix PC is only the safest place.
-3. **BibleShow on the words laptop**: 1.0.14 reads a shared Output folder (`\\WORDS-PC\Output`). Test that, or let the
+**Done in 1.0.15 (branch `lyrics-feeder`, 2026-12-13):**
+1. **Lyrics and Bible without the panel open.** The app opens a hidden window, `control/feeder.html` (+ `feeder.js`), at
+   start, also in agent mode. It follows LyricDisplay (hymn-feed.js) and BibleShow (`/__bibleshow`) and fills the GT titles,
+   and shows/hides the following hymn lower third. The panel leaves its settings at `/__feed` (vMix address, LyricDisplay
+   computer, BibleShow folder, the lyric graphics' settings, which overlay the lower third follows; saved in the app's
+   settings folder as `feed.json`). The feeder beats every 2 s (`POST /__feed?beat=1`); while it does, the panel does not
+   feed by itself (an old app, or the panel in a browser, still feeds as before). What each title shows is in
+   `control/live-words.js`, shared by gt.js and feeder.js. Closing the panel window without agent mode still quits the app.
+2. **Without agent mode**: the feeder reaches vMix through the app's `/__vmix` relay, so any computer running the app feeds
+   the vMix it was pointed at (vMix Web Controller on). The settings belong to the app the panel was loaded from: the Mac
+   controlling the agent sets the agent's feeder. Two apps both set up for GT send the same text twice (harmless).
+3. **Credit**: LyricDisplay sends `songCredits` (title, artists, copyright, CCLI) to stage clients and `songCreditsUpdate`
+   when it changes. Artists come from the song's details, e.g. `[ar:Cece Winans, Cody Johnson]` in an .lrc file.
+   FS / LT - Hymn Lyrics have four credit places (`credit tl/tr/bl/br`); the panel fields "Credit" (First & last line,
+   First line, Last line, Every line, Off; default First & last) and "Credit place" (default Bottom right) choose.
+   A song without a number shows "Song" and no book line.
+4. **LyricDisplay on another computer**: on this PC LyricDisplay 7.0.4 listens on all addresses (`0.0.0.0:4000`) and the
+   Windows firewall allows it (rules "LyricDisplay (TCP inbound)", any profile). A stage client needs no join code
+   (`POST /api/auth/token` with clientType stage), so the feed works across laptops. Not tried from a second computer yet.
+
+Tested on the vMix PC (vMix 30, LyricDisplay 7.0.4) with the feeder page alone (no panel): song line, title and credit in
+GT FS / LT - Hymn Lyrics, credit "First & last line" (shown on the first line, not the middle), a new BibleShow verse into
+GT - BibleShow. Lines were stepped with `HYMN.refresh()` (a test hook in hymn-feed.js): choosing lines in LyricDisplay
+needs its controller join code. Not tested: the app's own hidden window (Rust not compiled here); a hidden window on the
+Mac may be slowed down by macOS (App Nap) in agent mode; the HTML hymn graphics (OBS) do not show the credit yet.
+
+**Still to do / check:**
+1. **BibleShow on the words laptop**: 1.0.14 reads a shared Output folder (`\\WORDS-PC\Output`). Test that, or let the
    In House Media Controller on the words laptop pass the verse on.
-4. **LyricDisplay on another computer**: open `http://<words laptop IP>:4000` in a browser on the vMix PC; if it does not
-   load, LyricDisplay only answers its own computer and the feed cannot work across laptops.
-5. The credit field (above).
-6. Test the whole chain on the real three laptops before a service.
+2. Credit on the HTML hymn graphics (OBS), and on FRAME - Lyrics Band.
+3. Test the whole chain on the real three laptops before a service (LyricDisplay from the vMix PC at `http://<words laptop IP>:4000`).
 
 **Hall screen**: not the stream's job. The projector / hall TV gets the same hymn and Bible look from the
 **In House Media Controller** (section 5) on the words laptop, over HDMI / wireless display. The stage TV keeps

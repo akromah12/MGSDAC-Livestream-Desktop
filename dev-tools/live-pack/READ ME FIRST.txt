@@ -1,0 +1,33 @@
+{N} LIVE PACK
+Full screen and lower third backgrounds for LyricDisplay and BibleShow.
+vMix and the {N} app are not needed on this computer.
+
+
+THE EASY WAY (Windows)
+1. Copy this whole folder to the other computer.
+2. Close LyricDisplay and BibleShow.
+3. Double-click Install.cmd.
+
+LyricDisplay: Output settings > Templates > choose
+   {N} Live - Full Screen
+   {N} Live - Lower Third
+BibleShow: choose the theme
+   {P}-Live-FullScreen
+   {P}-Live-LowerThird
+
+
+BY HAND (also for a Mac, or another program)
+Fonts\                  double-click each font > Install
+LyricDisplay\Pictures\  in LyricDisplay: Output settings > Full screen > Background > Media > choose the picture
+BibleShow\Pictures\     copy to C:\BibleShow5\Backgrounds\Pictures
+BibleShow\Themes\       copy to C:\BibleShow5\Themes
+
+
+GOOD TO KNOW
+- The LowerThird pictures are see-through above the panel. Send them over NDI and put them on an overlay over the camera.
+- LyricDisplay keeps the lower third on screen while its output is on, even with no words. Switch the output off to
+  take it away between songs.
+- Show 1 to 2 lines at a time in the lower third. With 3 or 4 lines the words get small.
+- {N}-Live-HymnCard.png is the version with the small card on the left. LyricDisplay cannot write the hymn number and
+  title in that card by itself, so use this picture in a program where you place the text yourself, such as PowerPoint.
+- All pictures are 1920 x 1080.

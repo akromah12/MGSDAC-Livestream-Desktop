@@ -37,7 +37,7 @@ Fonts: Montserrat (variable, 100-900) and Crimson Text, in `package/<gfx>/../fon
 - Actions minutes are limited: the user makes the repos **public** for a build and private again after.
   **Build only when the user asks.** Releases get notes, including the Mac fix:
   `xattr -cr "/Applications/<App name>.app"`.
-- Current release: **v1.0.13** (both). Next: **1.0.14 = GT titles**.
+- Current release: **v1.0.14** (both, once built): GT titles. Before that v1.0.13.
 
 ## 2. What 1.0.13 added (agent mode), all merged
 - `src-tauri/src/agent.rs`: Tools > Agent mode runs the app with no window (tray icon with name / PIN / address; Open
@@ -80,5 +80,38 @@ Suggested approach:
 4. Fonts must be installed on the vMix PC for GT (Montserrat, Crimson): the app could install them from `fonts/`.
 5. Load each title in vMix, look at it, fix, repeat. Then do the full screens. Then PR both repos, wait for the user's OK.
 
+### Progress on GT titles (2026-12-13, on the vMix PC, vMix 30 Trial)
+In 1.0.14 (branch `gt-titles`):
+- `dev-tools/make-gt-titles.ps1` (same file in both repos) makes `package/<gfx>/titles/*.gtzip` + `titles.json`: all lower thirds,
+  Custom, Ticker, Hymn Lyrics, the full screens, Countdown, still logos, layout frames, and the BibleShow / LyricDisplay
+  full screen and lower third. Its header lists what vMix's GT format needs.
+- `control/gt.js`: Setup > **Graphics type** (HTML is the default). HTML is still used for OBS, IN-HOUSE / BOTH, a typed input
+  name, web pictures, an Image without a picture and text too long for the title.
+- **Live text**: lyrics are read from LyricDisplay (port 4000, its address is a setting). BibleShow verses are read from
+  `Output\data1.xml` through `GET /__bibleshow`; the operator must turn on BibleShow's "Data" output. Without live text the
+  NDI input is used.
+- `POST /__fonts` installs Montserrat + Crimson Text for the Windows user. Install the fonts **before** adding a title to vMix.
+- Animated logos (Reveal, Camp Reveal, Spin Loop) and BG - Branded Still are GT too. "Replay every N seconds" restarts the
+  title's animation from the panel (`TitleBeginAnimation`) while it is on air.
+- Motion backgrounds stay HTML: the operator wants them in GT only if they do not load the graphics card. Measured on this PC
+  (Intel graphics, vMix idle about 12% 3D): GT motion background 50%, HTML 22%; Spin Loop GT 30%, HTML 14%; a GT reveal once
+  it stands still about 16%. Any `Type="Continuous"` animation makes vMix redraw the whole title every frame.
+  `New-Motion` in make-gt-titles.ps1 is kept but not called. Stingers are videos.
+- Camera multiview labels: `MULTIVIEW - Labels (1x1 / 2x1 / 2x2 / 3x2 / 3x3).gtzip`, input "CAM MULTIVIEW - Labels (2x2)" etc. on
+  layer 10 of CAM MULTIVIEW. multiview.js fills names, tally pictures and the clock on each tally tick (only what changed);
+  HTML page when GT is off or vMix does not add the title. Tested with three titles as stand-in cameras (2x2 and 3x3).
+
+Tested in vMix through the panel page (ANZGAC in full; MGSDAC the layouts and the look of the titles).
+**Not tested:** the Rust code has not been compiled (no Rust on this PC); BibleShow / LyricDisplay on another computer; the
+rundown and stingers with GT; the Highlights page with a real video.
+
+### Live pack (LyricDisplay / BibleShow backgrounds without vMix or the app)
+- `dev-tools/make-live-pack.ps1` (same file in both repos, needs Microsoft Edge) makes the pictures, the BibleShow themes
+  `<ANZ|SDA>-Live-FullScreen / -LowerThird`, the LyricDisplay templates `<ANZGAC|MGSDA> Live - Full Screen / Lower Third`, and
+  `live-pack/<Brand> Live Pack.zip` (with `Install.cmd`) to carry to any computer. The app's Tools menu installs the same files.
+- Run it after `make-lyricdisplay-templates` or `make-bibleshow-themes`: it starts from their files.
+- LyricDisplay keeps a picture background on while its output is on. The lower third leaves only when the output is switched off.
+- Tested: installer against private copies, themes in BibleShow 5.4, templates in LyricDisplay 7.0.4's own output page.
+  Not tested: `Install.cmd` on a second computer, and the fonts part of it.
 Ground rules from the operator: no logos on LyricDisplay backgrounds; never enter their PINs / passwords / join codes;
 keep their personal details out of anything sent outside; ask before merging, building, or anything hard to undo.

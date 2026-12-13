@@ -33,6 +33,31 @@ fn copy_files(from: &Path, to: &Path) -> Result<usize, String> {
     Ok(n)
 }
 
+/// The fonts of the GT titles (Montserrat, Crimson Text) for this Windows user, so vMix can draw them. No admin rights
+/// needed: the files go to the user's own Fonts folder and are listed in the user's registry, like "Install" in Explorer.
+pub fn fonts(gfx: &Path) -> Result<String, String> {
+    if !cfg!(windows) { return Err("GT titles are for vMix, which runs on Windows. Open the panel of the vMix computer and try again there.".into()); }
+    let dir = dirs::data_local_dir().ok_or("No user folder found")?.join("Microsoft").join("Windows").join("Fonts");
+    fs::create_dir_all(&dir).map_err(|e| format!("{}: {}", dir.display(), e))?;
+    let src = gfx.join("fonts");
+    let mut n = 0;
+    for e in fs::read_dir(&src).map_err(|e| format!("{}: {}", src.display(), e))?.flatten() {
+        let p = e.path();
+        if !p.extension().map_or(false, |x| x.eq_ignore_ascii_case("ttf")) { continue; }
+        let dst = dir.join(p.file_name().unwrap());
+        // already there: leave it, a font in use cannot be replaced
+        let same = fs::metadata(&dst).ok().map(|m| m.len()) == fs::metadata(&p).ok().map(|m| m.len());
+        if !same { fs::copy(&p, &dst).map_err(|e| format!("{}: {}", dst.display(), e))?; }
+        let name = format!("{} (TrueType)", p.file_stem().unwrap().to_string_lossy());
+        let path = dst.to_string_lossy().to_string();
+        let ok = quiet(std::process::Command::new("reg").args(["add", r"HKCU\Software\Microsoft\Windows NT\CurrentVersion\Fonts", "/v", name.as_str(), "/t", "REG_SZ", "/d", path.as_str(), "/f"]))
+            .output().map(|o| o.status.success()).unwrap_or(false);
+        if !ok { return Err(format!("Windows did not accept the font {}", name)); }
+        n += 1;
+    }
+    Ok(format!("{} font files are installed. Close vMix and open it again so it sees them.", n))
+}
+
 /// BibleShow 5 (Windows): themes into C:\BibleShow5\Themes, their pictures into C:\BibleShow5\Backgrounds\Pictures
 pub fn bibleshow(root: &Path) -> Result<String, String> {
     if !cfg!(windows) { return Err("BibleShow runs on Windows only. Use Tools > Install BibleShow themes in the app on the Windows PC.".into()); }

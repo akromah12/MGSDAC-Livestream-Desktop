@@ -1,0 +1,1270 @@
+{
+    "LT - Speaker":  {
+                         "input":  "GT - Speaker",
+                         "text":  {
+                                      "name":  "Pastor Kwame Mensah",
+                                      "title":  "Guest Speaker"
+                                  },
+                         "images":  {
+                                        "logo":  "logo/logo-mark-white.png"
+                                    },
+                         "fits":  {
+                                      "name":  {
+                                                   "weight":  800,
+                                                   "size":  46,
+                                                   "upper":  false,
+                                                   "max":  1472
+                                               },
+                                      "title":  {
+                                                    "weight":  600,
+                                                    "size":  23,
+                                                    "upper":  true,
+                                                    "max":  1472
+                                                }
+                                  }
+                     },
+    "LT - Program":  {
+                         "input":  "GT - Program",
+                         "text":  {
+                                      "label":  "Now",
+                                      "program":  "Divine Service",
+                                      "sub":  "Melbourne-Ghana SDA Fellowship"
+                                  },
+                         "images":  {
+                                        "logo":  "logo/logo-mark-white.png"
+                                    },
+                         "fits":  {
+                                      "label":  {
+                                                    "weight":  700,
+                                                    "size":  18,
+                                                    "upper":  true,
+                                                    "max":  1472
+                                                },
+                                      "program":  {
+                                                      "weight":  800,
+                                                      "size":  46,
+                                                      "upper":  false,
+                                                      "max":  1472
+                                                  },
+                                      "sub":  {
+                                                  "weight":  600,
+                                                  "size":  23,
+                                                  "upper":  true,
+                                                  "max":  1472
+                                              }
+                                  }
+                     },
+    "LT - Sermon Title":  {
+                              "input":  "GT - Sermon Title",
+                              "text":  {
+                                           "label":  "Today\u0027s Message",
+                                           "sermon":  "Faith That Endures",
+                                           "speaker":  "Pastor Kwame Mensah"
+                                       },
+                              "images":  {
+                                             "logo":  "logo/logo-mark-white.png"
+                                         },
+                              "fits":  {
+                                           "label":  {
+                                                         "weight":  700,
+                                                         "size":  18,
+                                                         "upper":  true,
+                                                         "max":  1472
+                                                     },
+                                           "sermon":  {
+                                                          "weight":  800,
+                                                          "size":  46,
+                                                          "upper":  false,
+                                                          "max":  1472
+                                                      },
+                                           "speaker":  {
+                                                           "weight":  600,
+                                                           "size":  23,
+                                                           "upper":  true,
+                                                           "max":  1472
+                                                       }
+                                       }
+                          },
+    "LT - Announcement":  {
+                              "input":  "GT - Announcement",
+                              "text":  {
+                                           "label":  "Announcement",
+                                           "headline":  "Youth Camp Registration Open",
+                                           "detail":  "Sign up after service · Foyer"
+                                       },
+                              "images":  {
+                                             "logo":  "logo/logo-mark-white.png"
+                                         },
+                              "fits":  {
+                                           "label":  {
+                                                         "weight":  700,
+                                                         "size":  18,
+                                                         "upper":  true,
+                                                         "max":  1472
+                                                     },
+                                           "headline":  {
+                                                            "weight":  800,
+                                                            "size":  46,
+                                                            "upper":  false,
+                                                            "max":  1472
+                                                        },
+                                           "detail":  {
+                                                          "weight":  600,
+                                                          "size":  23,
+                                                          "upper":  true,
+                                                          "max":  1472
+                                                      }
+                                       }
+                          },
+    "LT - Follow Us":  {
+                           "input":  "GT - Follow Us",
+                           "text":  {
+                                        "label":  "Stay Connected",
+                                        "handle":  "Melbourne-Ghana SDA",
+                                        "detail":  "YouTube · Facebook · Subscribe \u0026 Share"
+                                    },
+                           "images":  {
+                                          "logo":  "logo/logo-mark-white.png"
+                                      },
+                           "fits":  {
+                                        "label":  {
+                                                      "weight":  700,
+                                                      "size":  18,
+                                                      "upper":  true,
+                                                      "max":  1472
+                                                  },
+                                        "handle":  {
+                                                       "weight":  800,
+                                                       "size":  46,
+                                                       "upper":  false,
+                                                       "max":  1472
+                                                   },
+                                        "detail":  {
+                                                       "weight":  600,
+                                                       "size":  23,
+                                                       "upper":  true,
+                                                       "max":  1472
+                                                   }
+                                    }
+                       },
+    "LT - Hymn":  {
+                      "input":  "GT - Hymn",
+                      "text":  {
+                                   "label":  "Hymn",
+                                   "num":  "100",
+                                   "title":  "Great Is Thy Faithfulness",
+                                   "book":  "SDA Hymnal"
+                               },
+                      "images":  {
+
+                                 },
+                      "fits":  {
+                                   "title":  {
+                                                 "weight":  800,
+                                                 "size":  46,
+                                                 "upper":  false,
+                                                 "max":  1472
+                                             },
+                                   "book":  {
+                                                "weight":  600,
+                                                "size":  23,
+                                                "upper":  true,
+                                                "max":  1472
+                                            }
+                               }
+                  },
+    "LT - Bible Verse":  {
+                             "input":  "GT - Bible Verse",
+                             "text":  {
+                                          "ref":  "John 3:16",
+                                          "version":  "KJV",
+                                          "text":  "For God so loved the world, that he gave his only begotten Son, that whosoever believeth in him should not perish, but have everlasting life."
+                                      },
+                             "images":  {
+                                            "icon":  "images/bible.png"
+                                        },
+                             "fits":  {
+
+                                      }
+                         },
+    "LT - Speaker Photo":  {
+                               "input":  "GT - Speaker Photo",
+                               "text":  {
+                                            "label":  "-",
+                                            "name":  "Pastor Kwame Mensah",
+                                            "title":  "Guest Speaker",
+                                            "topic":  "-"
+                                        },
+                               "images":  {
+                                              "photo":  "images/speaker-placeholder.png"
+                                          },
+                               "fits":  {
+                                            "label":  {
+                                                          "weight":  700,
+                                                          "size":  18,
+                                                          "upper":  true,
+                                                          "max":  1430
+                                                      },
+                                            "name":  {
+                                                         "weight":  800,
+                                                         "size":  48,
+                                                         "upper":  false,
+                                                         "max":  1430
+                                                     },
+                                            "title":  {
+                                                          "weight":  600,
+                                                          "size":  23,
+                                                          "upper":  true,
+                                                          "max":  1430
+                                                      },
+                                            "topic":  {
+                                                          "weight":  500,
+                                                          "size":  22,
+                                                          "upper":  false,
+                                                          "max":  1430
+                                                      }
+                                        },
+                               "zooms":  {
+                                             "photo":  [
+                                                           100,
+                                                           115,
+                                                           135,
+                                                           155,
+                                                           180
+                                                       ]
+                                         }
+                           },
+    "LT - Up Next":  {
+                         "input":  "GT - Up Next",
+                         "text":  {
+                                      "label":  "Up Next",
+                                      "title":  "Bible Study",
+                                      "detail":  "Pastor Kwame Mensah",
+                                      "time":  "→"
+                                  },
+                         "images":  {
+
+                                    },
+                         "fits":  {
+                                      "title":  {
+                                                    "weight":  800,
+                                                    "size":  46,
+                                                    "upper":  false,
+                                                    "max":  1420
+                                                },
+                                      "detail":  {
+                                                     "weight":  600,
+                                                     "size":  23,
+                                                     "upper":  true,
+                                                     "max":  1420
+                                                 }
+                                  }
+                     },
+    "FS - Welcome":  {
+                         "input":  "GT FS - Welcome",
+                         "text":  {
+                                      "kicker":  "Welcome to",
+                                      "headline":  "Happy Sabbath",
+                                      "line":  "Melbourne-Ghana Seventh-day Adventist Fellowship",
+                                      "detail":  "Divine Service",
+                                      "left":  "We are glad you are here",
+                                      "right":  "Worship · Fellowship · Mission",
+                                      "org":  "Melbourne-Ghana",
+                                      "event":  "Seventh-day Adventist Fellowship"
+                                  },
+                         "images":  {
+                                        "logo":  "logo/logo-mark-white.png"
+                                    },
+                         "fits":  {
+
+                                  },
+                         "bg":  "Worship Warm",
+                         "bgs":  [
+                                     "bg"
+                                 ],
+                         "limit":  {
+                                       "kicker":  {
+                                                      "weight":  700,
+                                                      "size":  22,
+                                                      "upper":  true,
+                                                      "max":  2652
+                                                  },
+                                       "headline":  {
+                                                        "weight":  800,
+                                                        "size":  104,
+                                                        "upper":  false,
+                                                        "max":  2652
+                                                    },
+                                       "line":  {
+                                                    "weight":  600,
+                                                    "size":  40,
+                                                    "upper":  false,
+                                                    "max":  2652
+                                                },
+                                       "detail":  {
+                                                      "weight":  600,
+                                                      "size":  24,
+                                                      "upper":  true,
+                                                      "max":  2652
+                                                  }
+                                   }
+                     },
+    "FS - Sermon":  {
+                        "input":  "GT FS - Sermon",
+                        "text":  {
+                                     "kicker":  "Today\u0027s Message",
+                                     "sermon":  "Faith That Endures",
+                                     "speaker":  "Pastor Kwame Mensah",
+                                     "text":  "Hebrews 11:1–6",
+                                     "org":  "Melbourne-Ghana",
+                                     "event":  "Seventh-day Adventist Fellowship"
+                                 },
+                        "images":  {
+                                       "logo":  "logo/logo-mark-white.png"
+                                   },
+                        "fits":  {
+
+                                 },
+                        "bg":  "Worship Warm",
+                        "bgs":  [
+                                    "bg"
+                                ],
+                        "limit":  {
+                                      "kicker":  {
+                                                     "weight":  700,
+                                                     "size":  22,
+                                                     "upper":  true,
+                                                     "max":  2652
+                                                 },
+                                      "sermon":  {
+                                                     "weight":  800,
+                                                     "size":  104,
+                                                     "upper":  false,
+                                                     "max":  2652
+                                                 },
+                                      "speaker":  {
+                                                      "weight":  600,
+                                                      "size":  40,
+                                                      "upper":  false,
+                                                      "max":  2652
+                                                  },
+                                      "text":  {
+                                                   "weight":  600,
+                                                   "size":  24,
+                                                   "upper":  true,
+                                                   "max":  2652
+                                               }
+                                  }
+                    },
+    "FS - Thank You":  {
+                           "input":  "GT FS - Thank You",
+                           "text":  {
+                                        "kicker":  "Thank you for worshipping with us",
+                                        "headline":  "Happy Sabbath",
+                                        "line":  "See you next Sabbath · Sabbath School 9:30am · Divine Service 11:00am",
+                                        "detail":  "Like · Subscribe · Share",
+                                        "left":  "Melbourne-Ghana SDA Fellowship",
+                                        "right":  "God bless you",
+                                        "org":  "Melbourne-Ghana",
+                                        "event":  "Seventh-day Adventist Fellowship"
+                                    },
+                           "images":  {
+                                          "logo":  "logo/logo-mark-white.png"
+                                      },
+                           "fits":  {
+
+                                    },
+                           "bg":  "Sabbath Dawn",
+                           "bgs":  [
+                                       "bg"
+                                   ],
+                           "limit":  {
+                                         "kicker":  {
+                                                        "weight":  700,
+                                                        "size":  22,
+                                                        "upper":  true,
+                                                        "max":  2652
+                                                    },
+                                         "headline":  {
+                                                          "weight":  800,
+                                                          "size":  104,
+                                                          "upper":  false,
+                                                          "max":  2652
+                                                      },
+                                         "line":  {
+                                                      "weight":  600,
+                                                      "size":  40,
+                                                      "upper":  false,
+                                                      "max":  2652
+                                                  },
+                                         "detail":  {
+                                                        "weight":  600,
+                                                        "size":  24,
+                                                        "upper":  true,
+                                                        "max":  2652
+                                                    }
+                                     }
+                       },
+    "FS - Prayer":  {
+                        "input":  "GT FS - Prayer",
+                        "text":  {
+                                     "kicker":  "Pastoral Prayer",
+                                     "headline":  "Let Us Pray",
+                                     "line":  "“Casting all your care upon him; for he careth for you.” — 1 Peter 5:7",
+                                     "org":  "Melbourne-Ghana",
+                                     "event":  "Seventh-day Adventist Fellowship"
+                                 },
+                        "images":  {
+                                       "logo":  "logo/logo-mark-white.png"
+                                   },
+                        "fits":  {
+
+                                 },
+                        "bg":  "Prayer Navy",
+                        "bgs":  [
+                                    "bg"
+                                ],
+                        "limit":  {
+                                      "kicker":  {
+                                                     "weight":  700,
+                                                     "size":  22,
+                                                     "upper":  true,
+                                                     "max":  2652
+                                                 },
+                                      "headline":  {
+                                                       "weight":  300,
+                                                       "size":  104,
+                                                       "upper":  false,
+                                                       "max":  2652
+                                                   }
+                                  }
+                    },
+    "FS - Be Right Back":  {
+                               "input":  "GT FS - Be Right Back",
+                               "text":  {
+                                            "kicker":  "Please stay with us",
+                                            "headline":  "We\u0027ll Be Right Back",
+                                            "line":  "Our livestream will continue shortly",
+                                            "org":  "Melbourne-Ghana",
+                                            "event":  "Seventh-day Adventist Fellowship"
+                                        },
+                               "images":  {
+                                              "logo":  "logo/logo-mark-white.png"
+                                          },
+                               "fits":  {
+
+                                        },
+                               "bg":  "Worship Ember",
+                               "bgs":  [
+                                           "bg"
+                                       ],
+                               "limit":  {
+                                             "kicker":  {
+                                                            "weight":  700,
+                                                            "size":  22,
+                                                            "upper":  true,
+                                                            "max":  2652
+                                                        },
+                                             "headline":  {
+                                                              "weight":  800,
+                                                              "size":  104,
+                                                              "upper":  false,
+                                                              "max":  2652
+                                                          },
+                                             "line":  {
+                                                          "weight":  600,
+                                                          "size":  40,
+                                                          "upper":  false,
+                                                          "max":  2652
+                                                      }
+                                         }
+                           },
+    "FS - Bible Verse":  {
+                             "input":  "GT FS - Bible Verse",
+                             "text":  {
+                                          "ref":  "Psalm 46:10",
+                                          "text":  "Be still, and know that I am God: I will be exalted among the heathen, I will be exalted in the earth.",
+                                          "version":  "King James Version",
+                                          "org":  "Melbourne-Ghana",
+                                          "event":  "Seventh-day Adventist Fellowship"
+                                      },
+                             "images":  {
+                                            "logo":  "logo/logo-mark-white.png"
+                                        },
+                             "fits":  {
+
+                                      },
+                             "variants":  [
+                                              "short",
+                                              "medium",
+                                              "long"
+                                          ],
+                             "bg":  "Scripture Navy",
+                             "bgs":  [
+                                         "bg"
+                                     ]
+                         },
+    "FS - Countdown":  {
+                           "input":  "GT FS - Countdown",
+                           "text":  {
+                                        "kicker":  "Livestream begins in",
+                                        "service":  "Sabbath Divine Service",
+                                        "detail":  "Welcome · Grab your Bible and join us",
+                                        "left":  "Melbourne-Ghana SDA Fellowship",
+                                        "right":  "Happy Sabbath",
+                                        "org":  "Melbourne-Ghana",
+                                        "event":  "Seventh-day Adventist Fellowship"
+                                    },
+                           "images":  {
+                                          "logo":  "logo/logo-mark-white.png"
+                                      },
+                           "fits":  {
+
+                                    },
+                           "bg":  "Sabbath Dawn",
+                           "bgs":  [
+                                       "bg"
+                                   ],
+                           "limit":  {
+                                         "kicker":  {
+                                                        "weight":  700,
+                                                        "size":  22,
+                                                        "upper":  true,
+                                                        "max":  2652
+                                                    },
+                                         "service":  {
+                                                         "weight":  600,
+                                                         "size":  40,
+                                                         "upper":  false,
+                                                         "max":  2652
+                                                     },
+                                         "detail":  {
+                                                        "weight":  600,
+                                                        "size":  24,
+                                                        "upper":  true,
+                                                        "max":  2652
+                                                    }
+                                     }
+                       },
+    "FS - Offering":  {
+                          "input":  "GT FS - Offering",
+                          "text":  {
+                                       "lacct":  "Account Name",
+                                       "lbsb":  "BSB",
+                                       "laccno":  "Account No.",
+                                       "lref":  "Reference",
+                                       "kicker":  "Returning to God",
+                                       "headline":  "Tithes \u0026 Offerings",
+                                       "quote":  "“God loveth a cheerful giver.”",
+                                       "qref":  "2 Corinthians 9:7",
+                                       "acct":  "Melbourne Ghana S.D.A Group",
+                                       "bsb":  "083-310",
+                                       "accno":  "75-910-7065",
+                                       "ref":  "Tithe / Offering",
+                                       "qrtext":  "Scan to give",
+                                       "qrsub":  "Online giving",
+                                       "org":  "Melbourne-Ghana",
+                                       "event":  "Seventh-day Adventist Fellowship"
+                                   },
+                          "images":  {
+                                         "logo":  "logo/logo-mark-white.png",
+                                         "qr":  "images/qr-giving.png"
+                                     },
+                          "fits":  {
+
+                                   },
+                          "variants":  [
+                                           "qr",
+                                           "plain"
+                                       ],
+                          "bg":  "Offering Gold",
+                          "bgs":  [
+                                      "bg"
+                                  ],
+                          "limit":  {
+                                        "kicker":  {
+                                                       "weight":  700,
+                                                       "size":  22,
+                                                       "upper":  true,
+                                                       "max":  2652
+                                                   },
+                                        "headline":  {
+                                                         "weight":  800,
+                                                         "size":  104,
+                                                         "upper":  false,
+                                                         "max":  2652
+                                                     },
+                                        "qref":  {
+                                                     "weight":  600,
+                                                     "size":  22,
+                                                     "upper":  true,
+                                                     "max":  2652
+                                                 }
+                                    }
+                      },
+    "FS - Announcement":  {
+                              "input":  "GT FS - Announcement",
+                              "text":  {
+                                           "kicker":  "Announcement",
+                                           "headline":  "Youth Camp 2027",
+                                           "body":  "Join us for four days of worship, friendship and adventure. Registration is now open for all young people aged 12–25.",
+                                           "date":  "Jan 14–17",
+                                           "place":  "Camp Howqua, VIC",
+                                           "org":  "Melbourne-Ghana",
+                                           "event":  "Seventh-day Adventist Fellowship"
+                                       },
+                              "images":  {
+                                             "logo":  "logo/logo-mark-white.png"
+                                         },
+                              "fits":  {
+
+                                       },
+                              "bg":  "Clean Charcoal",
+                              "bgs":  [
+                                          "bg"
+                                      ],
+                              "join":  {
+                                           "when":  [
+                                                        "date",
+                                                        "place"
+                                                    ]
+                                       },
+                              "limit":  {
+                                            "headline":  {
+                                                             "weight":  800,
+                                                             "size":  92,
+                                                             "upper":  false,
+                                                             "max":  2600
+                                                         },
+                                            "when":  {
+                                                         "weight":  700,
+                                                         "size":  26,
+                                                         "upper":  true,
+                                                         "max":  1500
+                                                     }
+                                        }
+                          },
+    "FS - After Stream":  {
+                              "input":  "GT FS - After Stream",
+                              "text":  {
+                                           "kicker":  "Thank you for watching",
+                                           "headline":  "See You Next Session",
+                                           "line":  "Melbourne-Ghana Seventh-day Adventist Fellowship",
+                                           "nextlabel":  "Next session",
+                                           "next":  "Evening Worship",
+                                           "when":  "Today · 7:00 pm",
+                                           "follow":  "Follow",
+                                           "handle":  "Melbourne-Ghana SDA on YouTube \u0026 Facebook",
+                                           "end":  "The livestream has ended"
+                                       },
+                              "images":  {
+
+                                         },
+                              "fits":  {
+
+                                       },
+                              "bg":  "Worship Warm",
+                              "bgs":  [
+                                          "bg"
+                                      ],
+                              "join":  {
+                                           "social":  [
+                                                          "follow",
+                                                          "handle"
+                                                      ]
+                                       }
+                          },
+    "FS - Image":  {
+                       "input":  "GT FS - Image",
+                       "text":  {
+                                    "caption":  "",
+                                    "org":  "Melbourne-Ghana",
+                                    "event":  "Seventh-day Adventist Fellowship"
+                                },
+                       "images":  {
+                                      "logo":  "logo/logo-mark-white.png",
+                                      "img":  ""
+                                  },
+                       "fits":  {
+
+                                },
+                       "variants":  [
+                                        "contain",
+                                        "caption",
+                                        "cover"
+                                    ],
+                       "bg":  "Clean Charcoal",
+                       "bgs":  [
+                                   "bg"
+                               ],
+                       "limit":  {
+                                     "caption":  {
+                                                     "weight":  700,
+                                                     "size":  44,
+                                                     "upper":  false,
+                                                     "max":  2600
+                                                 }
+                                 }
+                   },
+    "FS - Hymn Lyrics":  {
+                             "input":  "GT FS - Hymn Lyrics",
+                             "text":  {
+                                          "left":  "Melbourne-Ghana SDA",
+                                          "right":  "Hymns · Worship"
+                                      },
+                             "images":  {
+
+                                        },
+                             "fits":  {
+
+                                      },
+                             "bg":  "Lyrics Dark",
+                             "bgs":  [
+                                         "bg"
+                                     ]
+                         },
+    "LT - Hymn Lyrics":  {
+                             "input":  "GT - Hymn Lyrics",
+                             "text":  {
+
+                                      },
+                             "images":  {
+
+                                        },
+                             "fits":  {
+
+                                      }
+                         },
+    "FRAME - Lyrics Band":  {
+                                "input":  "GT Frame - Lyrics Band",
+                                "text":  {
+
+                                         },
+                                "images":  {
+
+                                           },
+                                "fits":  {
+
+                                         }
+                            },
+    "BIBLESHOW - Lower Third":  {
+                                    "input":  "GT - BibleShow",
+                                    "text":  {
+                                                 "ref":  "",
+                                                 "version":  "",
+                                                 "text":  ""
+                                             },
+                                    "images":  {
+                                                   "icon":  "images/bible.png"
+                                               },
+                                    "fits":  {
+
+                                             }
+                                },
+    "BIBLESHOW - NDI":  {
+                            "input":  "GT FS - BibleShow",
+                            "text":  {
+                                         "org":  "Melbourne-Ghana",
+                                         "event":  "Seventh-day Adventist Fellowship"
+                                     },
+                            "images":  {
+                                           "logo":  "logo/logo-mark-white.png"
+                                       },
+                            "fits":  {
+
+                                     },
+                            "bg":  "Scripture Navy",
+                            "bgs":  [
+                                        "bg"
+                                    ]
+                        },
+    "LT - Ticker":  {
+                        "input":  "GT - Ticker",
+                        "text":  {
+                                     "label":  "Announcements",
+                                     "items":  "Welcome to Melbourne-Ghana Seventh-day Adventist Fellowship\nSabbath School 9:30am · Divine Service 11:00am\nPlease remember to return your tithes and offerings\nFollow Melbourne-Ghana SDA on YouTube and Facebook"
+                                 },
+                        "images":  {
+                                       "logo":  "logo/logo-mark-white.png"
+                                   },
+                        "fits":  {
+
+                                 },
+                        "variants":  [
+                                         "bottom normal",
+                                         "bottom slow",
+                                         "bottom fast",
+                                         "top normal",
+                                         "top slow",
+                                         "top fast"
+                                     ]
+                    },
+    "LT - Custom":  {
+                        "input":  "GT - Custom",
+                        "text":  {
+                                     "label":  "-",
+                                     "line1":  "Your headline here",
+                                     "line2":  "Second line",
+                                     "chiptext":  "CM"
+                                 },
+                        "images":  {
+                                       "logo":  "logo/logo-mark-white.png",
+                                       "camp":  "logo/logo-full.png",
+                                       "photo":  "images/speaker-placeholder.png"
+                                   },
+                        "fits":  {
+                                     "forest m":  {
+                                                      "label":  {
+                                                                    "weight":  700,
+                                                                    "size":  17,
+                                                                    "upper":  true,
+                                                                    "max":  1472
+                                                                },
+                                                      "line1":  {
+                                                                    "weight":  800,
+                                                                    "size":  46,
+                                                                    "upper":  false,
+                                                                    "max":  1472
+                                                                },
+                                                      "line2":  {
+                                                                    "weight":  600,
+                                                                    "size":  22,
+                                                                    "upper":  true,
+                                                                    "max":  1472
+                                                                }
+                                                  },
+                                     "forest s":  {
+                                                      "label":  {
+                                                                    "weight":  700,
+                                                                    "size":  17,
+                                                                    "upper":  true,
+                                                                    "max":  1472
+                                                                },
+                                                      "line1":  {
+                                                                    "weight":  800,
+                                                                    "size":  36,
+                                                                    "upper":  false,
+                                                                    "max":  1472
+                                                                },
+                                                      "line2":  {
+                                                                    "weight":  600,
+                                                                    "size":  18,
+                                                                    "upper":  true,
+                                                                    "max":  1472
+                                                                }
+                                                  },
+                                     "forest l":  {
+                                                      "label":  {
+                                                                    "weight":  700,
+                                                                    "size":  17,
+                                                                    "upper":  true,
+                                                                    "max":  1472
+                                                                },
+                                                      "line1":  {
+                                                                    "weight":  800,
+                                                                    "size":  58,
+                                                                    "upper":  false,
+                                                                    "max":  1472
+                                                                },
+                                                      "line2":  {
+                                                                    "weight":  600,
+                                                                    "size":  26,
+                                                                    "upper":  true,
+                                                                    "max":  1472
+                                                                }
+                                                  },
+                                     "gold m":  {
+                                                    "label":  {
+                                                                  "weight":  700,
+                                                                  "size":  17,
+                                                                  "upper":  true,
+                                                                  "max":  1472
+                                                              },
+                                                    "line1":  {
+                                                                  "weight":  800,
+                                                                  "size":  46,
+                                                                  "upper":  false,
+                                                                  "max":  1472
+                                                              },
+                                                    "line2":  {
+                                                                  "weight":  600,
+                                                                  "size":  22,
+                                                                  "upper":  true,
+                                                                  "max":  1472
+                                                              }
+                                                },
+                                     "gold s":  {
+                                                    "label":  {
+                                                                  "weight":  700,
+                                                                  "size":  17,
+                                                                  "upper":  true,
+                                                                  "max":  1472
+                                                              },
+                                                    "line1":  {
+                                                                  "weight":  800,
+                                                                  "size":  36,
+                                                                  "upper":  false,
+                                                                  "max":  1472
+                                                              },
+                                                    "line2":  {
+                                                                  "weight":  600,
+                                                                  "size":  18,
+                                                                  "upper":  true,
+                                                                  "max":  1472
+                                                              }
+                                                },
+                                     "gold l":  {
+                                                    "label":  {
+                                                                  "weight":  700,
+                                                                  "size":  17,
+                                                                  "upper":  true,
+                                                                  "max":  1472
+                                                              },
+                                                    "line1":  {
+                                                                  "weight":  800,
+                                                                  "size":  58,
+                                                                  "upper":  false,
+                                                                  "max":  1472
+                                                              },
+                                                    "line2":  {
+                                                                  "weight":  600,
+                                                                  "size":  26,
+                                                                  "upper":  true,
+                                                                  "max":  1472
+                                                              }
+                                                },
+                                     "light m":  {
+                                                     "label":  {
+                                                                   "weight":  700,
+                                                                   "size":  17,
+                                                                   "upper":  true,
+                                                                   "max":  1472
+                                                               },
+                                                     "line1":  {
+                                                                   "weight":  800,
+                                                                   "size":  46,
+                                                                   "upper":  false,
+                                                                   "max":  1472
+                                                               },
+                                                     "line2":  {
+                                                                   "weight":  600,
+                                                                   "size":  22,
+                                                                   "upper":  true,
+                                                                   "max":  1472
+                                                               }
+                                                 },
+                                     "light s":  {
+                                                     "label":  {
+                                                                   "weight":  700,
+                                                                   "size":  17,
+                                                                   "upper":  true,
+                                                                   "max":  1472
+                                                               },
+                                                     "line1":  {
+                                                                   "weight":  800,
+                                                                   "size":  36,
+                                                                   "upper":  false,
+                                                                   "max":  1472
+                                                               },
+                                                     "line2":  {
+                                                                   "weight":  600,
+                                                                   "size":  18,
+                                                                   "upper":  true,
+                                                                   "max":  1472
+                                                               }
+                                                 },
+                                     "light l":  {
+                                                     "label":  {
+                                                                   "weight":  700,
+                                                                   "size":  17,
+                                                                   "upper":  true,
+                                                                   "max":  1472
+                                                               },
+                                                     "line1":  {
+                                                                   "weight":  800,
+                                                                   "size":  58,
+                                                                   "upper":  false,
+                                                                   "max":  1472
+                                                               },
+                                                     "line2":  {
+                                                                   "weight":  600,
+                                                                   "size":  26,
+                                                                   "upper":  true,
+                                                                   "max":  1472
+                                                               }
+                                                 },
+                                     "clear m":  {
+                                                     "label":  {
+                                                                   "weight":  700,
+                                                                   "size":  17,
+                                                                   "upper":  true,
+                                                                   "max":  1472
+                                                               },
+                                                     "line1":  {
+                                                                   "weight":  800,
+                                                                   "size":  46,
+                                                                   "upper":  false,
+                                                                   "max":  1472
+                                                               },
+                                                     "line2":  {
+                                                                   "weight":  600,
+                                                                   "size":  22,
+                                                                   "upper":  true,
+                                                                   "max":  1472
+                                                               }
+                                                 },
+                                     "clear s":  {
+                                                     "label":  {
+                                                                   "weight":  700,
+                                                                   "size":  17,
+                                                                   "upper":  true,
+                                                                   "max":  1472
+                                                               },
+                                                     "line1":  {
+                                                                   "weight":  800,
+                                                                   "size":  36,
+                                                                   "upper":  false,
+                                                                   "max":  1472
+                                                               },
+                                                     "line2":  {
+                                                                   "weight":  600,
+                                                                   "size":  18,
+                                                                   "upper":  true,
+                                                                   "max":  1472
+                                                               }
+                                                 },
+                                     "clear l":  {
+                                                     "label":  {
+                                                                   "weight":  700,
+                                                                   "size":  17,
+                                                                   "upper":  true,
+                                                                   "max":  1472
+                                                               },
+                                                     "line1":  {
+                                                                   "weight":  800,
+                                                                   "size":  58,
+                                                                   "upper":  false,
+                                                                   "max":  1472
+                                                               },
+                                                     "line2":  {
+                                                                   "weight":  600,
+                                                                   "size":  26,
+                                                                   "upper":  true,
+                                                                   "max":  1472
+                                                               }
+                                                 }
+                                 },
+                        "variants":  [
+                                         "forest m",
+                                         "forest s",
+                                         "forest l",
+                                         "gold m",
+                                         "gold s",
+                                         "gold l",
+                                         "light m",
+                                         "light s",
+                                         "light l",
+                                         "clear m",
+                                         "clear s",
+                                         "clear l"
+                                     ],
+                        "zooms":  {
+                                      "photo":  [
+                                                    100,
+                                                    115,
+                                                    135,
+                                                    155,
+                                                    180
+                                                ]
+                                  }
+                    },
+    "LOGO - Bug":  {
+                       "input":  "GT Logo - Bug",
+                       "text":  {
+                                    "tag":  "Live"
+                                },
+                       "images":  {
+                                      "logo":  "logo/logo-mark-white.png"
+                                  },
+                       "fits":  {
+
+                                },
+                       "variants":  [
+                                        "tr",
+                                        "tl",
+                                        "br",
+                                        "bl"
+                                    ]
+                   },
+    "FRAME - Side by Side":  {
+                                 "input":  "GT Frame - Side by Side",
+                                 "text":  {
+                                              "left":  "Pulpit",
+                                              "right":  "Congregation",
+                                              "title":  "Divine Service",
+                                              "org":  "Melbourne-Ghana",
+                                              "event":  "Seventh-day Adventist Fellowship"
+                                          },
+                                 "images":  {
+                                                "logo":  "logo/logo-mark-white.png"
+                                            },
+                                 "fits":  {
+
+                                          },
+                                 "bg":  "Clean Charcoal",
+                                 "bgs":  [
+                                             "bg",
+                                             "bg 2",
+                                             "bg 3",
+                                             "bg 4",
+                                             "bg 5"
+                                         ]
+                             },
+    "FRAME - Preacher + Presentation":  {
+                                            "input":  "GT Frame - Preacher + Presentation",
+                                            "text":  {
+                                                         "msglabel":  "Today\u0027s Message",
+                                                         "label":  "Speaker",
+                                                         "speaker":  "Pastor Kwame Mensah",
+                                                         "sermon":  "Faith That Endures",
+                                                         "note":  "Melbourne-Ghana SDA Fellowship · Livestream",
+                                                         "org":  "Melbourne-Ghana",
+                                                         "event":  "Seventh-day Adventist Fellowship"
+                                                     },
+                                            "images":  {
+                                                           "logo":  "logo/logo-mark-white.png"
+                                                       },
+                                            "fits":  {
+
+                                                     },
+                                            "bg":  "Clean Charcoal",
+                                            "bgs":  [
+                                                        "bg",
+                                                        "bg 2",
+                                                        "bg 3",
+                                                        "bg 4",
+                                                        "bg 5",
+                                                        "bg 6",
+                                                        "bg 7"
+                                                    ]
+                                        },
+    "FRAME - Highlights":  {
+                               "input":  "GT Frame - Highlights",
+                               "text":  {
+                                            "kicker":  "Highlights",
+                                            "title":  "Sabbath Highlights",
+                                            "desc":  "-",
+                                            "date":  "-",
+                                            "foot":  "Melbourne-Ghana SDA Fellowship",
+                                            "org":  "Melbourne-Ghana",
+                                            "event":  "Seventh-day Adventist Fellowship"
+                                        },
+                               "images":  {
+                                              "logo":  "logo/logo-mark-white.png"
+                                          },
+                               "fits":  {
+                                            "title":  {
+                                                          "title":  {
+                                                                        "weight":  800,
+                                                                        "size":  44,
+                                                                        "upper":  false,
+                                                                        "max":  1150
+                                                                    }
+                                                      },
+                                            "full":  {
+                                                         "title":  {
+                                                                       "weight":  800,
+                                                                       "size":  44,
+                                                                       "upper":  false,
+                                                                       "max":  1150
+                                                                   },
+                                                         "desc":  {
+                                                                      "weight":  500,
+                                                                      "size":  24,
+                                                                      "upper":  false,
+                                                                      "max":  1150
+                                                                  },
+                                                         "date":  {
+                                                                      "weight":  700,
+                                                                      "size":  16,
+                                                                      "upper":  true,
+                                                                      "max":  1150
+                                                                  }
+                                                     },
+                                            "none":  {
+
+                                                     },
+                                            "portrait":  {
+
+                                                         }
+                                        },
+                               "variants":  [
+                                                "title",
+                                                "full",
+                                                "none",
+                                                "portrait"
+                                            ],
+                               "bg":  "Worship Warm",
+                               "bgs":  [
+                                           "bg",
+                                           "bg 2",
+                                           "bg 3",
+                                           "bg 4"
+                                       ]
+                           },
+    "LOGO - Reveal":  {
+                          "input":  "GT Logo - Reveal",
+                          "text":  {
+                                       "org":  "Melbourne-Ghana",
+                                       "event":  "Seventh-day Adventist",
+                                       "tagline":  "Fellowship"
+                                   },
+                          "images":  {
+                                         "logo":  "logo/logo-mark-white.png"
+                                     },
+                          "fits":  {
+
+                                   },
+                          "bg":  "none",
+                          "bgs":  [
+                                      "bg"
+                                  ],
+                          "scene":  [
+                                        "shade"
+                                    ]
+                      },
+    "LOGO - Spin Loop":  {
+                             "input":  "GT Logo - Spin Loop",
+                             "text":  {
+                                          "line1":  "Melbourne-Ghana SDA Fellowship",
+                                          "line2":  "Worship · Fellowship · Mission"
+                                      },
+                             "images":  {
+                                            "logo":  "logo/logo-mark-white.png"
+                                        },
+                             "fits":  {
+
+                                      },
+                             "bg":  "Worship Warm",
+                             "bgs":  [
+                                         "bg"
+                                     ]
+                         },
+    "BG - Branded Still":  {
+                               "input":  "GT BG - Branded Still",
+                               "text":  {
+                                            "org":  "Melbourne-Ghana",
+                                            "event":  "Seventh-day Adventist Fellowship"
+                                        },
+                               "images":  {
+                                              "logo":  "logo/logo-mark-white.png"
+                                          },
+                               "fits":  {
+
+                                        },
+                               "bg":  "Scripture Navy",
+                               "bgs":  [
+                                           "bg"
+                                       ]
+                           }
+}

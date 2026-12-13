@@ -6,6 +6,9 @@
      ld=HOST:PORT   LyricDisplay address (default 127.0.0.1:4000)
      follow=0       keep showing even when LyricDisplay's output is switched off (default: follow it)
      book=TEXT      override the book line (default: "SDA Hymnal · English" or "· Twi", detected from the words)
+     feed=app       the In House Media Controller's own songs instead of LyricDisplay (pages of that app only)
+     feed=http://HOST:PORT   the In House app on another computer (its Share feed, /__words/lyrics)
+                    (window.HYMN_FEED does the same as feed=, set by the livestream panel)
 
    HYMN.onUpdate(fn) calls fn(info) whenever something changes:
      info = { connected, visible, number, title, book, section, text, lines[], index, songKey }
@@ -132,6 +135,36 @@
   let timer = null;
   function schedule() { if (timer) return; timer = setTimeout(() => { timer = null; connect(); }, retry); retry = Math.min(retry * 1.5, 15000); }
 
-  setInterval(() => { if (sock && sock.connected) sock.emit('heartbeat'); }, 20000);
-  connect();
+  // the In House app's own songs: its live song (state.live = {song, items, index, credit, on}) instead of LyricDisplay
+  function fromApp(L) {
+    S.connected = true;
+    S.lyrics = L && Array.isArray(L.items) ? L.items : [];
+    S.fileName = L && L.song ? String(L.song).split('/').pop() + '.txt' : '';   // a library song: "SDAH English/214 - ..."
+    S.index = L && typeof L.index === 'number' ? L.index : null;
+    S.outputOn = !L || L.on !== false;
+    S.credits = L && L.credit ? { artists: String(L.credit).split(/\s*,\s*/) } : null;
+    emit();
+  }
+  const FEED = Q.get('feed') || window.HYMN_FEED || '';
+  if (FEED === 'app') {
+    // pages of the In House app: the graphic sits in a frame of the app's page, which holds the state (common.js)
+    const hook = () => { let A = null; try { A = window.parent && window.parent.APP; } catch (e) {} if (!A) return setTimeout(hook, 200); A.onState(s => fromApp(s.live)); };
+    hook();
+  } else if (/^https?:\/\//.test(FEED)) {
+    // the In House app on another computer: its read-only Share feed, asked a few times a second
+    let last = '';
+    const ask = async () => {
+      try {
+        const r = await fetch(FEED.replace(/\/+$/, '') + '/__words/lyrics', { cache: 'no-store' });
+        if (!r.ok) throw new Error(r.status);
+        const t = await r.text();
+        if (t !== last || !S.connected) { last = t; fromApp(JSON.parse(t)); }
+      } catch (e) { if (S.connected) { S.connected = false; emit(); } }
+      setTimeout(ask, 300);
+    };
+    ask();
+  } else {
+    setInterval(() => { if (sock && sock.connected) sock.emit('heartbeat'); }, 20000);
+    connect();
+  }
 })();

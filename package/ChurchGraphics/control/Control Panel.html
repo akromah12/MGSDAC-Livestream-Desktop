@@ -1,6 +1,7 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<html lang="en" data-main="#f5821f" data-hi="#fca311" data-dark="#3d3935"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Melbourne-Ghana SDA · Livestream Graphics Control</title>
+<script src="theme.js"></script><script src="church.js"></script>
 <style>
 @font-face { font-family: "Montserrat"; src: url("../fonts/Montserrat.ttf"); font-weight: 100 900; }
 :root { --orange:#f5821f; --char:#3d3935; --ink:#161412; --navy:#14213d; --gold:#fca311; --cream:#f4ede4; --line:rgba(244,237,228,.12); --mut:rgba(244,237,228,.6); }
@@ -12,27 +13,27 @@ header h1 { font-size:16px; margin:0; font-weight:800; letter-spacing:.02em; } h
 header .sp { flex:1; }
 .conn { display:flex; align-items:center; gap:8px; font-size:12px; } .dot { width:10px; height:10px; border-radius:50%; background:#888; } .dot.ok { background:#3ecf6e; box-shadow:0 0 8px #3ecf6e; } .dot.bad { background:#e5484d; }
 header input { background:var(--ink); border:1px solid var(--line); color:var(--cream); padding:6px 8px; width:150px; font-family:inherit; }
-nav { background:#1d1b19; overflow:auto; padding:10px 0; border-right:1px solid var(--line); }
+nav { background:var(--field); overflow:auto; padding:10px 0; border-right:1px solid var(--line); }
 nav h3 { font-size:11px; letter-spacing:.24em; text-transform:uppercase; color:var(--gold); margin:16px 18px 6px; }
 nav button { display:block; width:100%; text-align:left; background:none; border:0; color:var(--cream); padding:9px 18px; font:inherit; cursor:pointer; border-left:3px solid transparent; }
 nav button:hover { background:rgba(255,255,255,.04); } nav button.on { background:rgba(245,130,31,.12); border-left-color:var(--orange); font-weight:700; }
 main { overflow:auto; padding:22px 28px; display:grid; grid-template-columns: minmax(360px, 460px) 1fr; gap:28px; align-content:start; }
 .card h2 { margin:0 0 4px; font-size:22px; font-weight:800; } .card p.hint { margin:0 0 18px; color:var(--mut); line-height:1.5; }
 label { display:block; font-size:11px; font-weight:700; letter-spacing:.16em; text-transform:uppercase; color:var(--mut); margin:14px 0 6px; }
-input[type=text], textarea, select { width:100%; background:#221f1c; border:1px solid var(--line); color:var(--cream); padding:10px 12px; font:inherit; font-size:15px; }
+input[type=text], textarea, select { width:100%; background:var(--field); border:1px solid var(--line); color:var(--cream); padding:10px 12px; font:inherit; font-size:15px; }
 textarea { min-height:96px; resize:vertical; line-height:1.4; }
 input:focus, textarea:focus, select:focus { outline:none; border-color:var(--orange); }
 .row { display:flex; gap:10px; } .row > div { flex:1; }
 .btns { display:flex; flex-wrap:wrap; gap:8px; margin-top:22px; }
-.b { border:0; padding:12px 16px; font:inherit; font-weight:700; letter-spacing:.06em; cursor:pointer; color:#fff; background:#4a4540; }
+.b { border:0; padding:12px 16px; font:inherit; font-weight:700; letter-spacing:.06em; cursor:pointer; color:#fff; background:var(--raised2); }
 .b:hover { filter:brightness(1.15); } .b.go { background:var(--orange); } .b.stop { background:#7a2e22; } .b.nv { background:var(--navy); }
 .pv { position:sticky; top:0; }
 .frame { width:100%; aspect-ratio:16/9; position:relative; overflow:hidden; background:
   repeating-conic-gradient(#2a2724 0 25%, #221f1c 0 50%) 0 0/24px 24px; border:1px solid var(--line); }
 .frame iframe { position:absolute; left:0; top:0; width:1920px; height:1080px; border:0; transform-origin:0 0; }
 .pvbar { display:flex; justify-content:space-between; align-items:center; margin:10px 0; color:var(--mut); font-size:12px; }
-.url { font-family: Consolas, monospace; font-size:11px; color:var(--mut); word-break:break-all; background:#1d1b19; padding:10px; margin-top:10px; border:1px solid var(--line); }
-.presets { display:flex; flex-wrap:wrap; gap:6px; margin-top:16px; } .presets button { background:#221f1c; border:1px solid var(--line); color:var(--cream); padding:6px 10px; font:inherit; font-size:12px; cursor:pointer; }
+.url { font-family: Consolas, monospace; font-size:11px; color:var(--mut); word-break:break-all; background:var(--field); padding:10px; margin-top:10px; border:1px solid var(--line); }
+.presets { display:flex; flex-wrap:wrap; gap:6px; margin-top:16px; } .presets button { background:var(--field); border:1px solid var(--line); color:var(--cream); padding:6px 10px; font:inherit; font-size:12px; cursor:pointer; }
 .presets button:hover { border-color:var(--orange); } .presets button i { font-style:normal; color:var(--mut); margin-left:6px; }
 .log { margin-top:14px; font-size:12px; color:var(--mut); min-height:18px; }
 .note { background:rgba(252,163,17,.08); border-left:3px solid var(--gold); padding:12px 14px; line-height:1.55; color:var(--cream); margin-top:14px; }
@@ -125,6 +126,8 @@ let cur = null, vals = {};
 function urlFor(g, extra, base, v0) {
   const q = new URLSearchParams();
   Object.entries(v0 || vals).forEach(([k,v]) => { if (v !== '' && v != null) q.set(k, v); });
+  // the church name, logo and colours (Setup), unless this graphic has its own
+  if (window.CHURCH) Object.entries(CHURCH.params()).forEach(([k, v]) => { if (!q.has(k)) q.set(k, v); });
   if (extra) Object.entries(extra).forEach(([k,v]) => q.set(k, v));
   const s = q.toString();
   return new URL(encodeURIComponent(g.id) + '.html' + (s ? '?' + s : ''), base || OV).href;
@@ -133,12 +136,31 @@ function inputName(g) { return store.get('inp:' + g.id, g.inp || g.id); }
 const byId = id => G.find(g => g.id === id);
 const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 // one form field: [key, label, type]  type: 'ta' textarea, 'bg' background list, [..] list of choices, else text
+// the graphics of the open group in one row of buttons, as in the In House app (Bootstrap Icons, vendor/)
+const GICON = {
+  'LT - Speaker': 'person-badge', 'LT - Program': 'list-ul', 'LT - Sermon Title': 'mic', 'LT - Bible Verse': 'book', 'LT - Hymn': 'music-note-beamed',
+  'LT - Announcement': 'megaphone', 'LT - Follow Us': 'at', 'LT - Speaker Photo': 'person-square', 'LT - Up Next': 'skip-forward', 'LT - Custom': 'pencil-square',
+  'LT - Ticker': 'newspaper', 'FS - Countdown': 'stopwatch', 'FS - Welcome': 'door-open', 'FS - Bible Verse': 'book', 'FS - Sermon': 'mic',
+  'FS - Offering': 'gift', 'FS - Prayer': 'heart', 'FS - Announcement': 'megaphone', 'FS - Be Right Back': 'pause-circle', 'FS - Thank You': 'emoji-smile',
+  'FS - After Stream': 'box-arrow-right', 'FS - Image': 'image', 'LT - Hymn Lyrics': 'music-note-list', 'FS - Hymn Lyrics': 'music-note-beamed',
+  'LYRICS - NDI Lower Third': 'broadcast', 'LYRICS - NDI Full Screen': 'broadcast-pin', 'LOGO - Bug': 'patch-check', 'LOGO - Camp Bug': 'patch-check-fill',
+  'LOGO - Camp Meeting': 'fire', 'LOGO - Camp Reveal': 'stars', 'LOGO - Reveal': 'stars', 'LOGO - Spin Loop': 'arrow-repeat', 'BG - Branded Still': 'image-alt',
+  'FRAME - Highlights': 'film', 'FRAME - Side by Side': 'layout-split', 'FRAME - Preacher + Presentation': 'easel', 'FRAME - Lyrics Band': 'layout-text-window-reverse',
+};
+const KICON = { lt: 'card-text', fs: 'window-fullscreen', bug: 'patch-check', ndi: 'broadcast', layout: 'layout-wtf' };
+function gfxRow(g) {
+  const same = G.filter(x => x.g === g.g);
+  if (same.length < 2) return '';
+  return '<div class="gfxrow">' + same.map(x => `<button type="button" class="gb${x.id === g.id ? ' on' : ''}" data-g="${esc(x.id)}" data-noicon><i class="bi bi-${GICON[x.id] || KICON[x.kind] || 'window'}"></i>${esc(x.id.replace(/^\w+ - /, ''))}</button>`).join('') + '</div>';
+}
+
 function fieldHTML([k, lbl, t], v) {
   const val = v[k] ?? '';
-  if (t === 'ta') return `<label>${lbl}</label><textarea data-k="${k}" placeholder="(default)">${esc(val)}</textarea>`;
+  // each label with its box (the form puts them in two columns; a text box takes the whole width)
+  if (t === 'ta') return `<div class="fld wide"><label>${lbl}</label><textarea data-k="${k}" placeholder="(default)">${esc(val)}</textarea></div>`;
   const opts = t === 'bg' ? BGS : Array.isArray(t) ? t : null;
-  if (opts) return `<label>${lbl}</label><select data-k="${k}">${(opts[0] === '' ? opts : [''].concat(opts)).map(b => `<option value="${esc(b)}" ${b === val ? 'selected' : ''}>${b || '(default)'}</option>`).join('')}</select>`;
-  return `<label>${lbl}</label><input type="text" data-k="${k}" value="${esc(val)}" placeholder="(default)">`;
+  if (opts) return `<div class="fld"><label>${lbl}</label><select data-k="${k}">${(opts[0] === '' ? opts : [''].concat(opts)).map(b => `<option value="${esc(b)}" ${b === val ? 'selected' : ''}>${b || '(default)'}</option>`).join('')}</select></div>`;
+  return `<div class="fld"><label>${lbl}</label><input type="text" data-k="${k}" value="${esc(val)}" placeholder="(default)"></div>`;
 }
 
 function api(fn, params) {
@@ -254,14 +276,15 @@ function render(g) {
   else if (g.kind === 'ndi') btns = (g.nm !== 'fs' ? `<button class="b go" data-a="ndiOn">LOWER THIRD ON (Overlay ${g.ch})</button><button class="b stop" data-a="ndiOff">OFF</button>` : '') + (g.nm !== 'lt' ? `<button class="b nv" data-a="ndiPrev">Full screen → PREVIEW</button><button class="b go" data-a="ndiFade">Fade to PROGRAM</button><button class="b go" data-a="ndiTake">Stinger to PROGRAM</button>` : '');
   else btns = `<button class="b go" data-a="update">Update in vMix</button>`;
   const ps = store.get('pre:' + g.id, []);
-  $('#form').innerHTML = `<div class="card"><h2>${g.id.replace(/^\w+ - /, '')}</h2><p class="hint">${g.hint || ''}</p>
+  $('#form').innerHTML = `<div class="card">${gfxRow(g)}<h2>${g.id.replace(/^\w+ - /, '')}</h2><p class="hint">${g.hint || ''}</p>
     ${OVK.includes(g.kind) ? `<label>Overlay number</label><div style="display:flex;gap:6px"><select id="ovSel" style="flex:1"></select>${g.ch !== g.ch0 ? `<button class="b" id="ovReset" type="button">Reset to ${g.ch0}</button>` : ''}</div><p class="hint" id="ovInfo" style="margin:4px 0 0"></p>` : ''}
     <label>vMix input name (blank = automatic)</label><input type="text" id="inp" value="${esc(customInput(g) || '')}" placeholder="automatic: shared slot, or ${esc(g.inp || g.id)}">
-    ${fields}
+    <div class="fgrid">${fields}</div>
     <div class="btns">${btns}<button class="b" data-a="copy">Copy URL</button></div>
     <div class="btns" style="margin-top:10px"><button class="b" data-a="save">★ Save as preset</button><button class="b" data-a="clear">Reset to defaults</button></div>
     <div class="presets">${ps.map((p, i) => `<button data-p="${i}">${p.n}<i data-del="${i}">✕</i></button>`).join('')}</div></div>`;
   $('#form').querySelectorAll('[data-k]').forEach(el => el.addEventListener('input', () => { vals[el.dataset.k] = el.value; store.set('vals:' + g.id, vals); preview(); }));
+  $('#form').querySelectorAll('.gfxrow [data-g]').forEach(b => b.onclick = () => render(G.find(x => x.id === b.dataset.g)));
   $('#inp').addEventListener('change', e => store.set('inp:' + g.id, e.target.value.trim() || null));
   if ($('#ovSel')) { ovFill(g); vmixState().then(() => { if (cur === g) ovFill(g); }); $('#ovSel').onchange = e => ovPick(g, +e.target.value); if ($('#ovReset')) $('#ovReset').onclick = () => ovPick(g, g.ch0); }
   $('#form').querySelectorAll('[data-a]').forEach(b => b.onclick = () => ({
@@ -323,6 +346,9 @@ G.forEach(g => {
 });
 $('#nav').insertAdjacentHTML('beforeend', '<h3>Setup</h3>');
 const sb = document.createElement('button'); sb.textContent = '⚙ One-click vMix setup'; sb.onclick = setup; $('#nav').appendChild(sb);
+const chb = document.createElement('button'); chb.textContent = '★ Church name, logo and colours';
+chb.onclick = () => { cur = null; document.querySelectorAll('nav button').forEach(b => b.classList.remove('on')); chb.classList.add('on'); CHURCH.page($('#form')); };
+$('#nav').appendChild(chb);
 
 /* One-click setup: adds the graphics, background pictures and stingers to vMix (or OBS), each with its proper name
    (LT - Lower Third, FS - A, BG - Worship Warm, Stinger - ..., BIBLESHOW - NDI ...), the same set and names as the saved
@@ -412,4 +438,6 @@ if (!SERVED) document.body.insertAdjacentHTML('afterbegin', '<div style="backgro
 <script src="where.js"></script>
 <script src="live-words.js"></script>
 <script src="gt.js"></script>
+<link rel="stylesheet" href="vendor/bootstrap-icons.min.css">
+<link rel="stylesheet" href="theme.css">
 </body></html>

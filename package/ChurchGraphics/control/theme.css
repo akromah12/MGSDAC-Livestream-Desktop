@@ -1,0 +1,110 @@
+/* The panel's look, the same as the In House app: quiet panels, rounded corners, one accent colour, light and dark
+   (theme.js puts the switch in the header and keeps the choice). Loaded last, so it wins over the older styles.
+   The old colour names stay (--orange = the accent, --cream = text, --mut = quiet text, --line = borders...);
+   --side, --field, --raised and --live are new. The graphics themselves (the preview) keep the church's colours. */
+:root, :root[data-theme=dark] {
+  --orange: #3d8bfd; --chip: #3d8bfd; --gold: #f5b83d; --navy: #1f3b66; --live: #e5484d;
+  --ink: #11161d; --char: #161c24; --side: #0d1117; --field: #0d1218; --raised: #1c232d; --raised2: #26303c;
+  --cream: #e6edf3; --mut: #8b97a6; --line: #232b36; --hover: rgba(255,255,255,.05); --check1: #1a2029; --check2: #141920;
+  color-scheme: dark;
+}
+:root[data-theme=light] {
+  --orange: #0b5ed7; --chip: #0b5ed7; --gold: #b7791f; --navy: #dbe7ff; --live: #d63a3f;
+  --ink: #f8f9fb; --char: #ffffff; --side: #f1f3f6; --field: #ffffff; --raised: #eef1f5; --raised2: #e1e6ec;
+  --cream: #1f2328; --mut: #59636e; --line: #e1e5ea; --hover: rgba(0,0,0,.04); --check1: #e9ecf0; --check2: #f4f6f8;
+  color-scheme: light;
+}
+
+/* ---------- page, header, menu */
+body { background: var(--ink); color: var(--cream); font-family: "Segoe UI", system-ui, -apple-system, Montserrat, sans-serif; font-size: 14px; }
+header { background: var(--char); border-bottom: 1px solid var(--line); }
+header .sq { background: none; border-radius: 10px; }
+header h1 { font-size: 15px; font-weight: 700; letter-spacing: 0; }
+header h1 span { color: var(--mut); font-weight: 400; }
+header input { background: var(--field); border: 1px solid var(--line); color: var(--cream); border-radius: 8px; }
+nav { background: var(--side); border-right: 1px solid var(--line); padding: 8px; }
+nav h3 { color: var(--mut); font-size: 11px; font-weight: 700; letter-spacing: .08em; margin: 14px 10px 4px; }
+nav button { border-left: 0; border-radius: 8px; padding: 7px 10px; color: var(--mut); margin: 1px 0; }
+nav button:hover { background: var(--hover); color: var(--cream); }
+nav button.on { background: color-mix(in srgb, var(--orange) 16%, transparent); color: var(--orange); font-weight: 600; }
+.themebtn { background: none; border: 1px solid var(--line); color: var(--mut); border-radius: 8px; width: 34px; height: 32px; display: grid; place-items: center; cursor: pointer; flex: none; }
+.themebtn:hover { color: var(--cream); background: var(--hover); }
+.themebtn svg { width: 17px; height: 17px; }
+
+/* ---------- forms */
+.card h2 { font-size: 20px; font-weight: 700; }
+label { font-size: 12.5px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--mut); }
+input[type=text], input[type=number], input[type=password], input:not([type]), textarea, select {
+  background: var(--field); border: 1px solid var(--line); color: var(--cream); border-radius: 8px; font-size: 14px; padding: 8px 10px;
+}
+input:focus, textarea:focus, select:focus { border-color: var(--orange); box-shadow: 0 0 0 3px color-mix(in srgb, var(--orange) 25%, transparent); }
+::placeholder { color: var(--mut); opacity: .7; }
+
+/* ---------- buttons */
+.b, .sb { border-radius: 8px; letter-spacing: 0; font-weight: 600; background: var(--raised); color: var(--cream); border: 1px solid var(--line); }
+.b { padding: 9px 14px; }
+.b:hover, .sb:hover { filter: none; border-color: var(--mut); background: var(--raised2); }
+.b.go, .sb.go { background: var(--orange); border-color: var(--orange); color: var(--on, #fff); }
+.b.stop, .sb.stop { background: var(--live); border-color: var(--live); color: #fff; }
+.b.nv { background: var(--navy); border-color: var(--navy); color: var(--cream); }
+.b.go:hover, .sb.go:hover, .b.stop:hover, .sb.stop:hover { filter: brightness(1.1); }
+.presets button { background: var(--raised); border-radius: 20px; color: var(--cream); }
+.presets button:hover { border-color: var(--orange); }
+ol.rows li { border-radius: 8px; }
+ol.rows .k { border-radius: 5px; color: var(--cream); }
+ol.rows .a button { background: var(--raised); border-radius: 6px; }
+/* rundown P / play / H, as in the In House app: P in the accent colour, play red, H plain */
+ol.rows .a .pb { background: transparent; border-color: var(--line); color: var(--orange); font-weight: 800; }
+ol.rows .a .gob { background: var(--live); border-color: var(--live); color: #fff; }
+ol.rows .a .hb { background: transparent; border-color: var(--line); color: var(--cream); font-weight: 800; }
+
+/* ---------- preview, boxes, notes */
+iframe { color-scheme: normal; }   /* the graphics stay see-through over the checkerboard in both looks */
+.frame { border-radius: 10px; background: repeating-conic-gradient(var(--check1) 0 25%, var(--check2) 0 50%) 0 0/24px 24px; }
+.url { background: var(--field); border-radius: 8px; border-color: var(--line); }
+.note { background: color-mix(in srgb, var(--gold) 10%, transparent); border-left-color: var(--gold); border-radius: 8px; color: var(--cream); }
+.note code { color: var(--gold); }
+.live { background: var(--raised); border-radius: 10px; }
+.scr, .mvst, #rcPage .sum, #stPage .st, .ihbox { border-radius: 10px; }
+.dest { border-radius: 8px; overflow: hidden; flex: none; }
+.dest button { padding: 7px 9px; letter-spacing: .05em; white-space: nowrap; }
+#hstat .pill { border-radius: 20px; background: var(--raised); color: var(--mut); }
+#hstat .pill.live { background: var(--live); color: #fff; }
+#upq .u { background: var(--char); color: var(--cream); border-color: var(--line); border-radius: 10px; }
+[data-theme=light] .scr .w, [data-theme=light] .ihbox .w, [data-theme=light] p.w, [data-theme=light] .sg .w,
+[data-theme=light] table.ou tr.bad td { color: #b42318; }
+[data-theme=light] .tally2 b.l { color: #c62828; } [data-theme=light] .tally2 b.i { color: #1e6fd9; }
+::-webkit-scrollbar { width: 10px; height: 10px; } ::-webkit-scrollbar-thumb { background: var(--raised2); border-radius: 10px; border: 2px solid transparent; background-clip: padding-box; }
+
+/* ---------- dialogs */
+.swal2-popup.anz { background: var(--char); color: var(--cream); border: 1px solid var(--line); border-top: 1px solid var(--line); border-radius: 14px; font-family: inherit; }
+.swal2-popup.anz .swal2-title { color: var(--cream); font-size: 20px; font-weight: 700; }
+.swal2-popup.anz .swal2-html-container { color: var(--cream); }
+.swal2-popup.anz .swal2-input, .swal2-popup.anz .swal2-textarea, .swal2-popup.anz .swal2-select { background: var(--field); color: var(--cream); border: 1px solid var(--line); border-radius: 8px; }
+.swal2-popup.anz .swal2-actions button { border-radius: 8px; letter-spacing: 0; font-weight: 600; }
+.swal2-popup.anz .swal2-confirm { background: var(--orange) !important; color: var(--on, #fff) !important; }
+.swal2-popup.anz .swal2-confirm.danger { background: var(--live) !important; }
+.swal2-popup.anz .swal2-cancel, .swal2-popup.anz .swal2-deny { background: var(--raised2) !important; color: var(--cream) !important; }
+
+/* ---------- the graphics: one row of buttons for the open group (as in the In House app), the words in two columns */
+main:not(.wide) { grid-template-columns: minmax(420px, 640px) minmax(380px, 1fr); }
+.gfxrow { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 18px; }
+.gfxrow .gb { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: transparent; color: var(--cream); border-radius: 8px; padding: 5px 10px; font: inherit; font-size: 12.5px; cursor: pointer; white-space: nowrap; }
+.gfxrow .gb .bi { font-size: 14px; color: var(--mut); }
+.gfxrow .gb:hover { background: var(--hover); }
+.gfxrow .gb.on { background: var(--orange); border-color: var(--orange); color: var(--on, #fff); }
+.gfxrow .gb.on .bi { color: var(--on, #fff); }
+.fgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); column-gap: 12px; }
+.fgrid .fld.wide { grid-column: 1 / -1; }
+.fgrid .fld:has(> .songbox), .fgrid .fld:has(> [data-k="song"]) { grid-column: 1 / -1; }
+
+/* ---------- Setup -> Church name, logo and colours (church.js) */
+.clr { display: flex; gap: 8px; align-items: center; }
+.clr input[type=color] { width: 44px; height: 36px; padding: 3px; border: 1px solid var(--line); border-radius: 8px; background: var(--field); cursor: pointer; flex: none; }
+.clr input[type=text] { flex: 1; min-width: 0; font-family: ui-monospace, Consolas, monospace; }
+.chsample { display: flex; gap: 10px; align-items: center; margin-top: 16px; }
+.chsample > span { border-radius: 8px; padding: 7px 14px; font-weight: 600; font-size: 13px; }
+.chsample .chhi { border: 1px solid; }
+.chlogo { display: flex; gap: 8px; align-items: center; }
+.chlogo input { flex: 1; min-width: 0; cursor: default; }
+.chlg { width: 40px; height: 40px; object-fit: contain; border-radius: 8px; background: var(--check2); padding: 4px; flex: none; }

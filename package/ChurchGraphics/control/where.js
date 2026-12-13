@@ -41,7 +41,7 @@
     if (!S.isVisible()) return;
     const others = list.filter(c => !c.self);
     const tag = c => [c.agent ? 'agent' : 'window open', c.vmix ? 'vMix ✔' : '', c.obs ? 'OBS ✔' : '', c.os === 'windows' ? 'Windows' : c.os === 'mac' ? 'Mac' : ''].filter(Boolean).join(' · ');
-    const rows = others.map((c, i) => `<button type="button" class="cg-pc" data-i="${i}" style="display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;margin:6px 0;padding:12px 14px;background:#04120b;color:#f5f1e6;border:1px solid rgba(245,241,230,.2);cursor:pointer;font:inherit;text-align:left">
+    const rows = others.map((c, i) => `<button type="button" class="cg-pc" data-i="${i}" style="display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;margin:6px 0;padding:12px 14px;background:var(--field);color:var(--cream);border:1px solid rgba(245,241,230,.2);cursor:pointer;font:inherit;text-align:left">
       <span><b style="font-size:16px">${esc(c.name)}</b><br><span style="font-size:12px;opacity:.7">${esc(c.ip)} · ${esc(tag(c))}</span></span><span style="font-weight:800;color:#ffc23d">Control ›</span></button>`).join('');
     const none = '<p class="hint" style="margin:8px 0">No other computer answered. Check that the app is running there (agent mode or its window), that both are on the same network, and that Windows Firewall allows the app (Private networks).</p>';
     const res = await S.fire({ customClass: { popup: 'anz' }, title: 'Control another computer', html: (others.length ? rows : none), showConfirmButton: true, confirmButtonText: 'Type an address', showDenyButton: true, denyButtonText: 'Search again', denyButtonColor: '#2c4a3a', showCancelButton: true, cancelButtonText: 'Cancel',

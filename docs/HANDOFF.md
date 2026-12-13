@@ -37,7 +37,7 @@ Fonts: Montserrat (variable, 100-900) and Crimson Text, in `package/<gfx>/../fon
 - Actions minutes are limited: the user makes the repos **public** for a build and private again after.
   **Build only when the user asks.** Releases get notes, including the Mac fix:
   `xattr -cr "/Applications/<App name>.app"`.
-- Current release: **v1.0.13** (both). Next: **1.0.14 = GT titles**.
+- Current release: **v1.0.14** (both, once built): GT titles. Before that v1.0.13.
 
 ## 2. What 1.0.13 added (agent mode), all merged
 - `src-tauri/src/agent.rs`: Tools > Agent mode runs the app with no window (tray icon with name / PIN / address; Open
@@ -81,7 +81,7 @@ Suggested approach:
 5. Load each title in vMix, look at it, fix, repeat. Then do the full screens. Then PR both repos, wait for the user's OK.
 
 ### Progress on GT titles (2026-12-13, on the vMix PC, vMix 30 Trial)
-Done in the source, not released (version still 1.0.13, branch `gt-titles`):
+In 1.0.14 (branch `gt-titles`):
 - `dev-tools/make-gt-titles.ps1` (same file in both repos) makes `package/<gfx>/titles/*.gtzip` + `titles.json`: all lower thirds,
   Custom, Ticker, Hymn Lyrics, the full screens, Countdown, still logos, layout frames, and the BibleShow / LyricDisplay
   full screen and lower third. Its header lists what vMix's GT format needs.

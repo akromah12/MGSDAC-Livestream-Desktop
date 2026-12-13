@@ -111,7 +111,6 @@
       <input type="color" data-c="${k}" value="${col(k)}"><input type="text" data-t="${k}" value="${esc(ok(C[k]) ? norm(C[k]) : '')}" placeholder="${D[k]} (built in)" maxlength="7">
       <button type="button" class="b" data-r="${k}" title="Back to the built-in colour">Reset</button></div><p class="hint" style="margin:4px 0 0">${help}</p></div>`;
     box.innerHTML = `<div class="card"><h2>Church name, logo and colours</h2>
-      <p class="hint">For any church using this panel. Leave a box empty to keep the built-in look. The panel follows at once; each graphic gets the new name, logo and colours the next time it is shown or updated (a graphic's own Top-left name / Logo box still wins).</p>
       <div class="fgrid">
         <div class="fld"><label>Church name (short)</label><input type="text" data-k="name" value="${esc(C.name)}" placeholder="e.g. Grace SDA Church"></div>
         <div class="fld"><label>Second line</label><input type="text" data-k="line" value="${esc(C.line)}" placeholder="e.g. Seventh-day Adventist Church, Sydney"></div>

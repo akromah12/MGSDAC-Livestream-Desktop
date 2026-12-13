@@ -91,7 +91,12 @@ Done in the source, not released (version still 1.0.13, branch `gt-titles`):
   `Output\data1.xml` through `GET /__bibleshow`; the operator must turn on BibleShow's "Data" output. Without live text the
   NDI input is used.
 - `POST /__fonts` installs Montserrat + Crimson Text for the Windows user. Install the fonts **before** adding a title to vMix.
-- Still HTML, by the operator's choice: motion backgrounds and animated logos. Stingers are videos.
+- Animated logos (Reveal, Camp Reveal, Spin Loop) and BG - Branded Still are GT too. "Replay every N seconds" restarts the
+  title's animation from the panel (`TitleBeginAnimation`) while it is on air.
+- Motion backgrounds stay HTML: the operator wants them in GT only if they do not load the graphics card. Measured on this PC
+  (Intel graphics, vMix idle about 12% 3D): GT motion background 50%, HTML 22%; Spin Loop GT 30%, HTML 14%; a GT reveal once
+  it stands still about 16%. Any `Type="Continuous"` animation makes vMix redraw the whole title every frame.
+  `New-Motion` in make-gt-titles.ps1 is kept but not called. Stingers are videos.
 
 Tested in vMix through the panel page (ANZGAC in full; MGSDAC the layouts and the look of the titles).
 **Not tested:** the Rust code has not been compiled (no Rust on this PC); BibleShow / LyricDisplay on another computer; the

@@ -100,6 +100,7 @@ const G = [
  {g:'Logo', id:'LOGO - Bug', kind:'bug', ch:4, keep:true, hint:'Corner logo with a 3D spin every N seconds. Put on Overlay 4 for the whole stream.', f:[['tag','Tag under logo (blank = none)'],['spin','Spin every (seconds, 0 = off)'],['pos','Position (tr, tl, br, bl)'],['opacity','Opacity (0.3 – 1)']]},
  {g:'Logo', id:'LOGO - Reveal', kind:'fs', hint:'Animated logo build. Transparent by default; choose a background for a full-screen opener.', f:[['org','Name'],['event','Event line'],['tagline','Theme line'],['loop','Replay every (seconds, blank = once)'],['bg','Background (optional)','bg']]},
  {g:'Logo', id:'LOGO - Spin Loop', kind:'fs', hint:'Holding screen with the logo turning in 3D.', f:[['line1','Line 1'],['line2','Line 2'],['bg','Background','bg']]},
+ {g:'Logo', id:'BG - Branded Still', kind:'fs', hint:'Still background with the church name and logo in the top-left corner. Nothing moves, so it costs vMix nothing. Good behind a camera window or as a holding screen.', f:[['bg','Background','bg']]},
  {g:'Layouts', id:'FRAME - Highlights', kind:'layout', hint:'Frame for an edited highlights video: use the 🌟 Highlights page to choose the video and landscape / portrait. Windows: landscape x256 y120 1408×792, portrait x1240 y72 527×936.', f:[['kicker','Badge'],['title','Title (- hides the lower third)'],['desc','Description','ta'],['date','Date line'],['foot','Bottom line'],['bg','Background','bg']]},
 {g:'Layouts', id:'FRAME - Side by Side', kind:'layout', hint:'Top layer over two cameras. Window rectangles: Left x64 y262 880×495, Right x976 y262 880×495.', f:[['title','Title (top right)'],['left','Left label'],['right','Right label'],['bg','Background','bg']]},
  {g:'Layouts', id:'FRAME - Preacher + Presentation', kind:'layout', hint:'Top layer. Slides x64 y200 1200×675. Preacher x1296 y200 560×315.', f:[['label','Label'],['speaker','Speaker'],['msglabel','Sermon label'],['sermon','Sermon title'],['note','Bottom note'],['bg','Background','bg']]},
@@ -112,7 +113,7 @@ const G = [
 // every graphic that shows the church logo gets a "Logo image" box
 const NO_LOGO = ['LT - Hymn', 'LT - Bible Verse', 'FRAME - Lyrics Band', 'LT - Speaker Photo', 'LT - Up Next', 'LT - Hymn Lyrics', 'FS - Hymn Lyrics', 'FS - After Stream'];
 // graphics with the top-left brand bar (church name + line) get boxes to change it
-const BRANDBAR = ['FRAME - Highlights', 'FRAME - Preacher + Presentation', 'FRAME - Side by Side', 'FS - Announcement', 'FS - Be Right Back', 'FS - Countdown', 'FS - Bible Verse', 'FS - Image', 'FS - Offering', 'FS - Thank You', 'FS - Prayer', 'FS - Welcome', 'FS - Sermon'];
+const BRANDBAR = ['BG - Branded Still', 'FRAME - Highlights', 'FRAME - Preacher + Presentation', 'FRAME - Side by Side', 'FS - Announcement', 'FS - Be Right Back', 'FS - Countdown', 'FS - Bible Verse', 'FS - Image', 'FS - Offering', 'FS - Thank You', 'FS - Prayer', 'FS - Welcome', 'FS - Sermon'];
 G.forEach(g => { if (BRANDBAR.includes(g.id)) g.f.push(['org', 'Top-left name'], ['event', 'Top-left line']); });
 G.forEach(g => { if (/^(LT|FS|LOGO|FRAME) - /.test(g.id) && !NO_LOGO.includes(g.id)) g.f.push(['logo', 'Logo image (file in images folder)']); });
 const BGS = ['','Worship Warm','Worship Ember','Sabbath Dawn','Scripture Navy','Prayer Navy','Lyrics Dark','Offering Gold','Clean Charcoal'];

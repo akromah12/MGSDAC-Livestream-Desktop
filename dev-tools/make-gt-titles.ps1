@@ -279,7 +279,7 @@ function New-Stack($items, $def, $top = $null) {
 }
 function K($k, $size, $weight, $gap, $more = @{}) { $r = @{ k = $k; size = $size; weight = $weight; gap = $gap; h = [Math]::Round($size * 1.22) }; foreach ($m in $more.Keys) { $r[$m] = $more[$m] }; $r }
 $RULE = @{ rule = $true; gap = 34; h = 3 }
-function Set-List($id, $o) { $p = @{ LT = 'GT'; FS = 'GT FS'; LOGO = 'GT Logo'; FRAME = 'GT Frame' }; $n = $id -split ' - ', 2; $e = [ordered]@{ input = "$($p[$n[0]]) - $($n[1])"; text = $o.text; images = $(if ($o.images) { $o.images } else { [ordered]@{} }); fits = $(if ($o.fits) { $o.fits } else { [ordered]@{} }) }
+function Set-List($id, $o) { $p = @{ LT = 'GT'; FS = 'GT FS'; LOGO = 'GT Logo'; FRAME = 'GT Frame'; BG = 'GT BG'; MOTION = 'GT Motion' }; $n = $id -split ' - ', 2; $e = [ordered]@{ input = "$($p[$n[0]]) - $($n[1])"; text = $o.text; images = $(if ($o.images) { $o.images } else { [ordered]@{} }); fits = $(if ($o.fits) { $o.fits } else { [ordered]@{} }) }
   foreach ($k in 'variants', 'bg', 'bgs', 'scene', 'join', 'limit', 'zooms') { if ($o.Contains($k)) { $e[$k] = $o[$k] } }; $list[$id] = $e }
 # one full screen: background, shade, then the layers
 function Save-Full($file, $id, $layers, $in, $res, $sh = 'std', $bgName = $null) {
@@ -539,6 +539,72 @@ function New-Frames {
   Set-List $id ([ordered]@{ text = $def; images = [ordered]@{ logo = $B.logo }; bg = $frameBg; bgs = $bgL; fits = $fits; variants = @('title', 'full', 'none', 'portrait') })
 }
 New-Frames
+
+# ======== animated logos, branded still, moving backgrounds ========
+# Type="Continuous" storyboards run for as long as the title is on. RotateContinuous turns in 3D, with Direction="Center" flat.
+function New-Continuous($a) { '<Storyboard Type="Continuous"><Storyboard.Animations>' + ($a -join '') + '</Storyboard.Animations></Storyboard>' }
+# a slanted streak of light. It stands right of its layer, so Fly from the left sends it once across and out of sight
+$glint = New-Soft 'glint' 160 160 @(255, 252, 235) { param($x, $y) $m = .5 + (.5 - $y) * .5; $d = [Math]::Abs($x - $m) / .22; if ($d -ge 1) { 0 } else { .75 * (1 - $d) * (1 - $d) } }
+function New-Glint($w, $h) { (New-Pic 'glint' ($w + 4) 0 ($w * .7) $h $glint.name).Replace('<Image ', '<Image SizeMode="Stretch" ') }
+$markRes = Get-Small $B.logo 700 700
+function New-Face($s, $k) {   # the logo square: chip, logo, streak of light
+  $w = $s * $k; $h = $w / $markRes.ratio; if ($h -gt $s * .78) { $h = $s * .78; $w = $h * $markRes.ratio }
+  @{ bg = (New-Shape 'Rectangle' 'face bg' 0 0 $s $s @($B.chip[0], $B.chip[1], '0.5,0', '0.5,1')) + (New-Shape 'Rectangle' 'face line' 0 ($s - 5) $s 5 $B.chipLine); logo = New-Pic 'logo' (($s - $w) / 2) (($s - $h) / 2) $w $h $markRes.name }
+}
+function New-LogoReveal {
+  $id = 'LOGO - Reveal'; $def = Get-Defaults $id; $f = New-Face 440 .74; $x = 740; $y = 228
+  $face = $f.bg + (New-Lay 'Mark Layer' 0 0 440 435 $f.logo) + (New-Glint 440 435)
+  $name = (New-Shape 'Rectangle' 'name bg' 0 0 440 184 $B.dark) + (New-Txt 'org' 14 26 412 42 31 'Medium' $B.cream $def['org'] 'fit' 'Center') + (New-Txt 'event' 14 70 412 42 31 'Medium' $B.cream $def['event'] 'fit' 'Center') + (New-Txt 'tagline' 14 114 412 42 31 'Medium' $B.cream $def['tagline'] 'fit' 'Center')
+  $in = @((New-Anim 'Rotate' 'Face Layer' 0 1.1), (New-Anim 'Reveal' 'Mark Layer' .8 1.1 'Bottom'), (New-Anim 'Expand' 'Name Layer' 1.6 .7 'Top'), (New-Anim 'Fade' 'org' 2.1 .5), (New-Anim 'Fade' 'event' 2.25 .5), (New-Anim 'Fade' 'tagline' 2.4 .5), (New-Anim 'Fly' 'glint' 2.6 1.4 'Left' 'CubicEasingInOut'))
+  $bg = Save-Full $id $id @((New-Lay 'Name Layer' $x ($y + 440) 440 184 $name), (New-Lay 'Face Layer' $x $y 440 440 $face)) $in @($markRes, $glint) 'std' $BGDEF
+  Set-List $id ([ordered]@{ text = $def; images = [ordered]@{ logo = $B.logo }; bg = 'none'; bgs = @('bg'); scene = @('shade') })
+}
+function New-LogoSpin {
+  $id = 'LOGO - Spin Loop'; $def = Get-Defaults $id; $f = New-Face 360 .74
+  $t = (Add-Shadow (New-Txt 'line1' 160 0 1600 44 34 'Bold' $B.cream $def['line1'] 'fit' 'Center' $true)) + (Add-Shadow (New-Txt 'line2' 160 54 1600 36 24 'Medium' '#BFF4EDE4' $def['line2'] 'fit' 'Center'))
+  # a continuous animation makes vMix redraw the whole title every frame: about 2x the graphics card of the HTML page
+  $script:EXTRA = New-Continuous @('<RotateContinuous Object="Face Layer" Speed="0.1" />')
+  $bg = Save-Full $id $id @((New-Lay 'Face Layer' 780 286 360 360 ($f.bg + $f.logo)), (New-Lay 'Text Layer' 0 692 1920 100 $t)) @((New-Anim 'Fade' 'line1' .5 .6), (New-Anim 'Fade' 'line2' .7 .6)) @($markRes)
+  $script:EXTRA = ''; Set-List $id ([ordered]@{ text = $def; images = [ordered]@{ logo = $B.logo }; bg = $bg; bgs = @('bg') })
+}
+function New-CampReveal {
+  $id = 'LOGO - Camp Reveal'; $r = Get-Small 'logo/camp-meeting-anzgac-white.png' 1600 900; $h = 840; $w = $h * $r.ratio
+  $beam = New-Soft 'beam' 160 170 @(255, 214, 120) { param($x, $y) $d = [Math]::Sqrt([Math]::Pow(($x - .5) / .45, 2) + [Math]::Pow(($y - .5) / .5, 2)); Get-Ramp $d @(@(0, .55), @(.6, .13), @(1, 0)) }
+  $logo = (New-Pic 'main logo' 0 0 $w $h $r.name) + (New-Glint $w $h).Replace('<Image.Bitmap>', '<Image.Mask><Mask Object="main logo" /></Image.Mask><Image.Bitmap>')
+  $bg = Save-Full $id $id @((New-Lay 'Beam Layer' 310 0 1300 1080 ((New-Pic 'beam' 0 0 1300 1080 $beam.name).Replace('<Image ', '<Image SizeMode="Stretch" '))), (New-Lay 'Logo Layer' (960 - $w / 2) 120 $w $h $logo)) `
+    @((New-Anim 'ZoomFade' 'Beam Layer' .1 1.1), (New-Anim 'Reveal' 'Logo Layer' .6 1.2 'Center').Replace(' />', ' CenterAxis="X" />'), (New-Anim 'Fly' 'glint' 1.9 1.6 'Left' 'CubicEasingInOut')) @($beam, $r, $glint) 'std' $BGDEF
+  Set-List $id ([ordered]@{ text = [ordered]@{}; bg = 'none'; bgs = @('bg'); scene = @('shade') })
+}
+function New-BrandedStill {
+  $id = 'BG - Branded Still'; $def = [ordered]@{}; $bar = New-Bar $id $def
+  $bg = Save-Full $id $id @($bar) @() @($miniRes); Set-List $id ([ordered]@{ text = $def; images = [ordered]@{ logo = $B.logo }; bg = $bg; bgs = @('bg') })
+}
+# moving backgrounds stay HTML: in GT they cost vMix 4x the graphics card (measured: 50% against 22% for the HTML page). Kept for a later try.
+# the still picture with two sheets of soft lights that turn very slowly around points outside the screen
+function New-Bokeh($key, $seed, $n, $rMin, $rMax, $alpha) {
+  $S = 1300; $rnd = New-Object Random $seed; $bmp = New-Object Drawing.Bitmap $S, $S; $g = [Drawing.Graphics]::FromImage($bmp); $cols = if ($mgs) { @(@(243, 210, 154), @(244, 237, 228), @(252, 163, 17)) } else { @(@(252, 190, 80), @(76, 201, 120), @(244, 237, 228)) }
+  for ($i = 0; $i -lt $n; $i++) {
+    $r = $rMin + [Math]::Pow($rnd.NextDouble(), 2) * ($rMax - $rMin); $x = $rnd.NextDouble() * $S; $y = $rnd.NextDouble() * $S; $c = $cols[$rnd.Next(3)]; $a = [int](255 * $alpha * (.3 + .7 * $rnd.NextDouble()))
+    $p = New-Object Drawing.Drawing2D.GraphicsPath; $p.AddEllipse([single]($x - $r), [single]($y - $r), [single](2 * $r), [single](2 * $r)); $b = New-Object Drawing.Drawing2D.PathGradientBrush $p
+    $m = New-Object Drawing.Drawing2D.ColorBlend 3; $m.Positions = [single[]]@(0, .35, 1); $m.Colors = [Drawing.Color[]]@([Drawing.Color]::FromArgb(0, $c[0], $c[1], $c[2]), [Drawing.Color]::FromArgb([int]($a * .6), $c[0], $c[1], $c[2]), [Drawing.Color]::FromArgb($a, $c[0], $c[1], $c[2])); $b.InterpolationColors = $m
+    $g.FillPath($b, $p); $b.Dispose(); $p.Dispose()
+  }
+  $g.Dispose(); $f = Join-Path $small "$key.png"; $bmp.Save($f, [Drawing.Imaging.ImageFormat]::Png); $bmp.Dispose(); New-FileRes "bokeh $key" $f
+}
+function New-Motion {
+  $a = New-Bokeh 'lights-1' 7 120 6 34 .5; $z = New-Bokeh 'lights-2' 21 70 4 20 .55
+  foreach ($f in Get-ChildItem "$gfx\overlays" -Filter 'MOTION - *.html') {
+    $id = $f.BaseName; $script:EXTRA = New-Continuous @('<RotateContinuous Object="lights 1" Direction="Center" Speed="0.002" />', '<RotateContinuous Object="lights 2" Direction="Center" Speed="0.003" />')
+    $l = (New-Pic 'lights 1' -700 -300 2900 2900 $a.name) + (New-Pic 'lights 2' -500 -1500 2900 2900 $z.name)
+    $bg = Save-Full $id $id @(New-Lay 'Light Layer' 0 0 1920 1080 $l) @() @($a, $z); $script:EXTRA = ''
+    Set-List $id ([ordered]@{ text = [ordered]@{}; bg = $bg; bgs = @('bg') })
+  }
+}
+$BGDEF = Get-BgName 'LOGO - Spin Loop'
+New-LogoReveal
+New-LogoSpin
+if (Test-Path "$gfx\overlays\LOGO - Camp Reveal.html") { New-CampReveal }
+New-BrandedStill
 
 [IO.File]::WriteAllText("$out\titles.json", ($list | ConvertTo-Json -Depth 6), (New-Object Text.UTF8Encoding($false)))
 Write-Host "$($list.Count) titles in $out"

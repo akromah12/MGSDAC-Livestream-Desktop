@@ -1211,5 +1211,60 @@
                                            "bg 3",
                                            "bg 4"
                                        ]
+                           },
+    "LOGO - Reveal":  {
+                          "input":  "GT Logo - Reveal",
+                          "text":  {
+                                       "org":  "Melbourne-Ghana",
+                                       "event":  "Seventh-day Adventist",
+                                       "tagline":  "Fellowship"
+                                   },
+                          "images":  {
+                                         "logo":  "logo/logo-mark-white.png"
+                                     },
+                          "fits":  {
+
+                                   },
+                          "bg":  "none",
+                          "bgs":  [
+                                      "bg"
+                                  ],
+                          "scene":  [
+                                        "shade"
+                                    ]
+                      },
+    "LOGO - Spin Loop":  {
+                             "input":  "GT Logo - Spin Loop",
+                             "text":  {
+                                          "line1":  "Melbourne-Ghana SDA Fellowship",
+                                          "line2":  "Worship · Fellowship · Mission"
+                                      },
+                             "images":  {
+                                            "logo":  "logo/logo-mark-white.png"
+                                        },
+                             "fits":  {
+
+                                      },
+                             "bg":  "Worship Warm",
+                             "bgs":  [
+                                         "bg"
+                                     ]
+                         },
+    "BG - Branded Still":  {
+                               "input":  "GT BG - Branded Still",
+                               "text":  {
+                                            "org":  "Melbourne-Ghana",
+                                            "event":  "Seventh-day Adventist Fellowship"
+                                        },
+                               "images":  {
+                                              "logo":  "logo/logo-mark-white.png"
+                                          },
+                               "fits":  {
+
+                                        },
+                               "bg":  "Scripture Navy",
+                               "bgs":  [
+                                           "bg"
+                                       ]
                            }
 }

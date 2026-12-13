@@ -123,11 +123,21 @@
   }
   // a full screen that is on PROGRAM is never changed under the viewers: its twin ("... B") is used for the next one
   const slotFor = async p => { if (p.g.kind !== 'fs' || LYRIC[p.g.id]) return p.input; await vmixState(); return VMIX.active === p.input ? p.input + ' B' : p.input; };
+  // reveals with "Replay every N seconds": vMix plays the title's own animation again while it is on air
+  const replay = {};
+  function replayEvery(p, v) {
+    const s = parseFloat(v.loop || '0'); clearInterval(replay[p.input]); delete replay[p.input]; if (!(s > 0)) return;
+    replay[p.input] = setInterval(async () => {
+      await vmixState(); if (!VMIX.titles.has(p.input)) { clearInterval(replay[p.input]); delete replay[p.input]; return; }
+      if (VMIX.active === p.input || Object.values(VMIX.ovs).includes(p.input)) api('TitleBeginAnimation', { Input: p.input, Value: 'TransitionIn' });
+    }, Math.max(4, s) * 1000);
+  }
   async function ready(g, v) {   // title in vMix, filled and up to date
     const p = await pick(g, v); if (!p) return null;
     p.input = await slotFor(p);
     if (!await ensure(p.file, p.input)) { UI.toast('vMix did not add the GT title: using the HTML graphic', 'warning'); return null; }
     await fill(p); if (LYRIC[g.id]) { await lyricFeed(); await lyricPush(g.id, true); }
+    if (/^LOGO - (Camp )?Reveal$/.test(g.id)) replayEvery(p, v);
     return p;
   }
   const music = (p, v) => { if (window.musArm && p.g.f && p.g.f.some(f => f[0] === 'music')) window.musArm(p.g, v, p.input); };
@@ -311,8 +321,8 @@
     cur = null; document.querySelectorAll('nav button').forEach(b => b.classList.remove('on')); btn.classList.add('on');
     const L = await load(), n = Object.keys(L).length, obs = isObs(), gt = on();
     $('#form').innerHTML = `<div class="card"><h2>Graphics type</h2>
-      <p class="hint"><b>GT</b>: vMix's own titles for ${n} graphics: lower thirds, full screens, countdown, lyrics, ticker, corner logo and frames. Much lighter on the computer, because vMix does not need a hidden browser for them. <b>HTML</b>: the original graphics, for everything.</p>
-      <p class="hint">With GT on, these still use HTML by themselves: motion backgrounds, the animated logo reveals, the in-house screens, a Custom lower third in the centre or on the right, a ticker that runs once or one message at a time, and very long texts. Lyrics need this panel to stay open: it passes the lines from LyricDisplay to vMix.</p>
+      <p class="hint"><b>GT</b>: vMix's own titles for ${n} graphics: lower thirds, full screens, countdown, lyrics, ticker, logos (also the animated ones), the branded background and frames. The turning logo (Spin Loop) keeps vMix redrawing it, so it costs more than the others. Much lighter on the computer, because vMix does not need a hidden browser for them. <b>HTML</b>: the original graphics, for everything.</p>
+      <p class="hint">With GT on, these still use HTML by themselves: motion backgrounds (in GT they would load the graphics card about twice as much), the in-house screens, a Custom lower third in the centre or on the right, a ticker that runs once or one message at a time, and very long texts. Lyrics need this panel to stay open: it passes the lines from LyricDisplay to vMix.</p>
       ${obs ? '<div class="note">OBS always uses the HTML graphics. GT titles are for vMix.</div>' : `
       <label>Graphics in vMix</label><select id="gtSel"><option value="html">HTML (original)</option><option value="gt" ${gt ? 'selected' : ''}>GT titles (light)</option></select>
       <p class="hint">GT needs the fonts Montserrat and Crimson Text on the vMix computer. Without them the text shows in Segoe UI. Titles that were already in vMix before the fonts were installed need to be added again (or restart vMix).</p>

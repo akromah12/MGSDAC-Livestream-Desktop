@@ -12,7 +12,7 @@
 */
 (function () {
   const Q = new URLSearchParams(location.search);
-  const HOST = Q.get('ld') || '127.0.0.1:4000';
+  const HOST = Q.get('ld') || window.HYMN_LD || '127.0.0.1:4000';   // HYMN_LD: set by the Control Panel (gt.js)
   const FOLLOW = Q.get('follow') !== '0';
   const BOOK = Q.get('book') || '';
   const BASE = 'http://' + HOST;

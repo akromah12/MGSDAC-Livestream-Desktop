@@ -80,16 +80,30 @@ Suggested approach:
 4. Fonts must be installed on the vMix PC for GT (Montserrat, Crimson): the app could install them from `fonts/`.
 5. Load each title in vMix, look at it, fix, repeat. Then do the full screens. Then PR both repos, wait for the user's OK.
 
-### Progress on GT titles (second session, 2026-12-13, on the vMix PC, vMix 30 Trial)
-Done in the source, not released (version still 1.0.13):
-- `dev-tools/make-gt-titles.ps1` (same file in both repos) makes `package/<gfx>/titles/*.gtzip` + `titles.json`: Speaker, Program,
-  Sermon Title, Announcement, Follow Us, Hymn, Bible Verse, Speaker Photo, Up Next. Its header lists what vMix's GT format needs.
-- `control/gt.js`: Setup > **Graphics type** (HTML is the default). Wraps `show` / `hide` / `update`. HTML is still used for OBS,
-  IN-HOUSE / BOTH, a typed input name, web pictures and text too long for the title.
-- `POST /__fonts` (`installers::fonts`) installs Montserrat + Crimson Text for the Windows user. vMix must be restarted after.
-Tested in vMix through the panel page: text, panel width, photo shapes, hidden lines, animations, HTML fallbacks.
-**Not tested:** the Rust code has not been compiled (no Rust on this PC); the finished titles have only been seen in the fallback
-font (Segoe UI), so look at them again once the fonts are installed. AddFontResource (temporary fonts) is not reliable in vMix.
-Still HTML: Custom, Ticker, Hymn Lyrics, all full screens, logos, motion backgrounds, frames. Next: the full screens.
+### Progress on GT titles (2026-12-13, on the vMix PC, vMix 30 Trial)
+Done in the source, not released (version still 1.0.13, branch `gt-titles`):
+- `dev-tools/make-gt-titles.ps1` (same file in both repos) makes `package/<gfx>/titles/*.gtzip` + `titles.json`: all lower thirds,
+  Custom, Ticker, Hymn Lyrics, the full screens, Countdown, still logos, layout frames, and the BibleShow / LyricDisplay
+  full screen and lower third. Its header lists what vMix's GT format needs.
+- `control/gt.js`: Setup > **Graphics type** (HTML is the default). HTML is still used for OBS, IN-HOUSE / BOTH, a typed input
+  name, web pictures, an Image without a picture and text too long for the title.
+- **Live text**: lyrics are read from LyricDisplay (port 4000, its address is a setting). BibleShow verses are read from
+  `Output\data1.xml` through `GET /__bibleshow`; the operator must turn on BibleShow's "Data" output. Without live text the
+  NDI input is used.
+- `POST /__fonts` installs Montserrat + Crimson Text for the Windows user. Install the fonts **before** adding a title to vMix.
+- Still HTML, by the operator's choice: motion backgrounds and animated logos. Stingers are videos.
+
+Tested in vMix through the panel page (ANZGAC in full; MGSDAC the layouts and the look of the titles).
+**Not tested:** the Rust code has not been compiled (no Rust on this PC); BibleShow / LyricDisplay on another computer; the
+rundown and stingers with GT; the Highlights page with a real video.
+
+### Live pack (LyricDisplay / BibleShow backgrounds without vMix or the app)
+- `dev-tools/make-live-pack.ps1` (same file in both repos, needs Microsoft Edge) makes the pictures, the BibleShow themes
+  `<ANZ|SDA>-Live-FullScreen / -LowerThird`, the LyricDisplay templates `<ANZGAC|MGSDA> Live - Full Screen / Lower Third`, and
+  `live-pack/<Brand> Live Pack.zip` (with `Install.cmd`) to carry to any computer. The app's Tools menu installs the same files.
+- Run it after `make-lyricdisplay-templates` or `make-bibleshow-themes`: it starts from their files.
+- LyricDisplay keeps a picture background on while its output is on. The lower third leaves only when the output is switched off.
+- Tested: installer against private copies, themes in BibleShow 5.4, templates in LyricDisplay 7.0.4's own output page.
+  Not tested: `Install.cmd` on a second computer, and the fonts part of it.
 Ground rules from the operator: no logos on LyricDisplay backgrounds; never enter their PINs / passwords / join codes;
 keep their personal details out of anything sent outside; ask before merging, building, or anything hard to undo.

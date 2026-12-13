@@ -150,7 +150,7 @@
     const g = byId(it.g); if (!g) return;
     cur = g; vals = it.v;
     if (act === 'hide') { if (g.kind === 'lt' || g.kind === 'bug') await hide(g); else if (g.kind === 'ndi') await api('OverlayInput' + g.ch + 'Out', { Input: inputName(g) }); if (onAir === it.id) onAir = null; drawRows(); return; }
-    if (act === 'prev') { if (g.kind === 'ndi') await api('PreviewInput', { Input: inputName(g) }); else { const inp = await target(g); if (g.kind === 'fs' && g.f.some(f => f[0] === 'music')) musArm(g, Object.assign({}, it.v), inp); await api('BrowserNavigate', { Input: inp, Value: urlFor(g) }); await wait(400); await api('PreviewInput', { Input: inp }); } log('✔ ' + short(g.id) + ' in PREVIEW'); return; }
+    if (act === 'prev') { if (g.kind === 'ndi') await api('PreviewInput', { Input: inputName(g) }); else if (window.gtPreview && await window.gtPreview(g)) {} else { const inp = await target(g); if (g.kind === 'fs' && g.f.some(f => f[0] === 'music')) musArm(g, Object.assign({}, it.v), inp); await api('BrowserNavigate', { Input: inp, Value: urlFor(g) }); await wait(400); await api('PreviewInput', { Input: inp }); } log('✔ ' + short(g.id) + ' in PREVIEW'); return; }
     if (g.kind === 'lt' || g.kind === 'bug') await show(g);
     else if (g.kind === 'fs') await (act === 'sting' ? take(g) : fade(g));
     else if (g.kind === 'ndi') { if (g.id === 'BIBLESHOW - Lower Third' || g.nm === 'lt') await api('OverlayInput' + g.ch + 'In', { Input: inputName(g) }); else await api(act === 'sting' ? 'Stinger1' : 'Fade', { Input: inputName(g), Duration: 1000 }); }
@@ -532,8 +532,9 @@
     // frame graphic into the shared frame input (or the frame's own input in the Full preset)
     let frameInp = null;
     if (L.frame) {
-      frameInp = titles.has('FRAME - Layout') ? 'FRAME - Layout' : titles.has(L.frame) ? L.frame : null;
-      if (frameInp) await api('BrowserNavigate', { Input: frameInp, Value: urlFor(byId(L.frame), null, null, s.v || {}) });
+      const gt = window.gtFrame ? await window.gtFrame(byId(L.frame), s.v || {}) : null;   // the frame as a vMix GT title (gt.js)
+      frameInp = gt || (titles.has('FRAME - Layout') ? 'FRAME - Layout' : titles.has(L.frame) ? L.frame : null);
+      if (frameInp && !gt) await api('BrowserNavigate', { Input: frameInp, Value: urlFor(byId(L.frame), null, null, s.v || {}) });
     }
     for (let i = 0; i < 2; i++) {
       const n = i + 1, w = L.wins[i], k = s.src && s.src[i];

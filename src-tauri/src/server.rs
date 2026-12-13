@@ -474,6 +474,19 @@ fn route(req: &Req, r: &mut BufReader<TcpStream>, o: &mut Out, ctx: &Ctx) -> std
             let msg = crate::obs_setup::run(ctx);
             match msg { Ok(m) => o.json(&json!({ "ok": true, "message": m })), Err(e) => o.json(&json!({ "error": e })) }
         }
+        // the verse BibleShow shows now: its "Data output" writes Output\data1.xml (data2-4: more BibleShow windows). gt.js
+        // asks a few times a second. d = the Output folder when BibleShow is on another computer (a shared folder)
+        "/__bibleshow" => {
+            if !req.panel() { return o.status(403); }
+            let d = req.q("d");
+            let dir = PathBuf::from(if d.trim().is_empty() { r"C:\BibleShow5\Output" } else { d.trim() });
+            let newest = (1..=4).map(|n| dir.join(format!("data{}.xml", n)))
+                .filter_map(|f| fs::metadata(&f).and_then(|m| m.modified()).ok().map(|t| (t, f))).max_by_key(|x| x.0);
+            match newest.and_then(|(_, f)| fs::read_to_string(f).ok()) {
+                Some(x) => o.send(200, "text/xml; charset=utf-8", &[("Cache-Control", "no-store".into())], x.trim_start_matches('\u{feff}').as_bytes()),
+                None => o.status(404),
+            }
+        }
         // fonts for the GT titles (Setup > Graphics type)
         "/__fonts" if post => match crate::installers::fonts(&ctx.gfx) { Ok(m) => o.json(&json!({ "ok": true, "message": m })), Err(e) => o.json(&json!({ "error": e })) },
         // PTZ cameras: one command at a time, sent from this computer (see ptz.rs)

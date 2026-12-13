@@ -1,5 +1,8 @@
 {
-  "MGSDA-Projection-Warm.png": "ChurchGraphics/backgrounds/branded/BG - Worship Warm (with logo).png",
-  "MGSDA-Projection-Navy.png": "ChurchGraphics/backgrounds/branded/BG - Scripture Navy (with logo).png",
-  "MGSDA-Projection-Music.png": "ChurchGraphics/backgrounds/BG - Hymn Lyrics TV.png"
+    "MGSDA-Projection-Warm.png":  "ChurchGraphics/backgrounds/branded/BG - Worship Warm (with logo).png",
+    "MGSDA-Projection-Navy.png":  "ChurchGraphics/backgrounds/branded/BG - Scripture Navy (with logo).png",
+    "MGSDA-Projection-Music.png":  "ChurchGraphics/backgrounds/BG - Hymn Lyrics TV.png",
+    "MGSDA-Live-FullScreen.png":  "lyricdisplay/live/MGSDA-Live-FullScreen.png",
+    "MGSDA-Live-HymnCard.png":  "lyricdisplay/live/MGSDA-Live-HymnCard.png",
+    "MGSDA-Live-LowerThird.png":  "lyricdisplay/live/MGSDA-Live-LowerThird.png"
 }

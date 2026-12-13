@@ -1,0 +1,84 @@
+# Handoff: ANZGAC / MGSDAC Livestream desktop apps
+
+Read this first when starting a new Claude Code session on this project (for example on the vMix PC).
+Written 2026-12-13 at the end of a long session on the operator's Mac. The same file is in both repos.
+
+## 1. The two apps
+
+| | ANZGAC | MGSDAC |
+|---|---|---|
+| Repo | `akromah12/ANZGAC-Livestream-Desktop` | `akromah12/MGSDAC-Livestream-Desktop` |
+| App name / port | "ANZGAC Livestream", **8096** | "MGSDAC Livestream", **8095** |
+| Graphics folder in `package/` | `Graphics/` | `ChurchGraphics/` |
+| Brand | green `#12924a` (`--orange` var name kept), deep green `#0b6b35`, gold `#ffc23d`, gold-soft `#f2c766`, cream `#f5f1e6`, ink `#04170e`, glass `rgba(4,23,14,.86)` | orange `#f5821f`, deep `#d96a0e`, gold `#fca311`, cream `#f4ede4`, charcoal `#3d3935`, ink `#1c1a18`, navy `#14213d`, glass `rgba(24,22,20,.86)` |
+
+The code is the same in both repos except `APP_NAME` / `PORT` in `src-tauri/src/main.rs`, the Cargo package
+name, and the panel content (rundown defaults, titles, graphics). **Make every change in both repos.**
+Fonts: Montserrat (variable, 100-900) and Crimson Text, in `package/<gfx>/../fonts`. Brand variables:
+`package/<gfx>/overlays/shared/brand.css`.
+
+### How it is built
+- Tauri 2 (Rust) in `src-tauri/`. `server.rs` is the panel's local web server (one thread per request) on `0.0.0.0:<PORT>`.
+- The panel is plain HTML/JS in `package/<gfx>/control/` (`Control Panel.html` + `extras.js`, `media.js`, `stingers.js`,
+  `multiview.js`, `ptz.js`, `obs-bridge.js`, `where.js`, `live.js`, `dialogs.js` (SweetAlert2 `UI.alert/confirm/prompt/toast/upload`) …).
+- On start, `sync.rs` copies `package/` into the **data folder** (Documents/<App name>, or the folder the user chose)
+  whenever the version+commit changes. vMix / OBS load graphics from the data folder.
+- Graphics are HTML pages in `overlays/` loaded into vMix **Browser inputs** with `BrowserNavigate` (`urlFor(g)` puts the
+  field values in the query string; `shared/brand.js` `BRAND.bind()` fills `data-f` elements). The graphic list is `const G = [...]`
+  in `Control Panel.html` (id, kind `lt`/`fs`/`bug`/…, overlay channel `ch`, fields `f`).
+- Memory-saver slot inputs in the lean vMix preset: `LT - Lower Third`, `FS - A` / `FS - B`, `FRAME - Layout`.
+- LIVE / IN-HOUSE / BOTH switch: IN-HOUSE = vMix **Mix 2**, sent to Fullscreen 2 / Outputs 2-4 (Screens page).
+- OBS mode: `obs-bridge.js` answers the panel's vMix API calls through OBS WebSocket (4455). OBS stays on HTML graphics.
+
+### Releasing (important)
+- PR per change, in both repos. **Merge only when the user says so.**
+- A build runs only when `src-tauri/tauri.conf.json` changes on `main` (`.github/workflows/build.yml`).
+  Bump the version in `tauri.conf.json`, `src-tauri/Cargo.toml` and the package entry in `src-tauri/Cargo.lock`.
+- Actions minutes are limited: the user makes the repos **public** for a build and private again after.
+  **Build only when the user asks.** Releases get notes, including the Mac fix:
+  `xattr -cr "/Applications/<App name>.app"`.
+- Current release: **v1.0.13** (both). Next: **1.0.14 = GT titles**.
+
+## 2. What 1.0.13 added (agent mode), all merged
+- `src-tauri/src/agent.rs`: Tools > Agent mode runs the app with no window (tray icon with name / PIN / address; Open
+  panel, Turn off agent mode, Quit), starts with the computer (Windows `HKCU\...\Run`, Mac LaunchAgent), makes a PIN.
+- Network search: every copy answers UDP `CGFIND1` on its port; `/__find` lists them; `where.js` shows the picker.
+- `/__agent` (name, agent on, PIN + addresses on this computer only).
+- `/__vmixev`: vMix TCP API (port 8099) `SUBSCRIBE TALLY` + `SUBSCRIBE ACTS` passed on as Server-Sent Events;
+  `live.js` fires `vmix-change` and `extras.js` refreshes the open page at once (1 s polls stay as backup).
+- Not yet verified on Windows: the tray icon, start with Windows, firewall for the search, the TCP push. Please check.
+
+## 3. The operator's setup
+- **vMix PC (Windows laptop)**: vMix + the app in agent mode. Thunderbolt port, mbeat 15-in-1 USB-C dock
+  (MB-UCD-X15) with 100 W PD charger and gigabit Ethernet.
+- **Cameras**: 3 × FoMaKo K20UH PTZ, HDMI → Elgato Cam Link → the dock's 3 USB 3.0 ports → vMix Video Capture
+  inputs (**no NDI** for video). Run 1080p25 (or 30), vMix project at the same rate. PTZ control over the network:
+  FoMaKo joystick + the panel's PTZ page (brand FoMaKo, VISCA UDP 1259, fixed IPs, VISCA address 1/2/3).
+- **Control laptop**: the operator's Mac (OBS is also on that Mac), running 1.0.13 and controlling the vMix PC's agent.
+- LyricDisplay runs on the Mac; its lower-third PNGs (no logos) are in `~/LyricDisplay Backgrounds` on the Mac
+  (designed for LyricDisplay X margin 4.5, Y margin 7, credits bottom-left 16 px).
+
+## 4. Next task: GT titles (1.0.14), vMix only
+Goal: replace the HTML graphics with **vMix GT titles** (much lighter: no hidden Chrome per input). Keep HTML as the
+fallback and for OBS: add a panel setting **Graphics: GT (light) / HTML**.
+
+Inventory (ANZGAC `package/Graphics/overlays/`, 44 files; MGSDAC 41):
+- **LT** lower thirds (12): Speaker, Speaker Photo, Program, Sermon Title, Bible Verse, Hymn, Up Next, Announcement,
+  Follow Us, Custom, Ticker, … → **GT titles** (Ticker → GT's built-in ticker).
+- **FS** full screens (13): Welcome, Prayer, Offering, Thank You, Be Right Back, Sermon, Bible Verse, Hymn Lyrics (+Classic),
+  Image, Countdown … → **GT titles** (Countdown → GT countdown).
+- **LOGO** (6) and **MOTION** (6) animated loops → render once to video with alpha / loop video.
+- **FRAME** (4) layouts → vMix input layers + PNG frame. **MULTIVIEW - Labels** → vMix's own multiview.
+
+Suggested approach:
+1. Look at vMix's own GT templates (`C:\Program Files (x86)\vMix\titles\GT\*.gtzip`, it is a zip) to learn the exact format.
+2. Generate one `.gtzip` per lower third in the brand (same layout ideas as the HTML: accent bar, glass panel, gold sub line;
+   no backdrop blur in GT), with **text field names matching the panel field keys** (`name`, `title`, `label`, `sermon`, …)
+   and TransitionIn / TransitionOut animations. Put them in `package/<gfx>/titles/`.
+3. Panel: when GT is chosen, instead of `BrowserNavigate`, use `SetText` (`Input`, `SelectedName=<field>.Text`, `Value`)
+   / `SetImage`, then overlay in/out (the title's own animations play). Same rundown, guests, scripture, hymns pages.
+4. Fonts must be installed on the vMix PC for GT (Montserrat, Crimson): the app could install them from `fonts/`.
+5. Load each title in vMix, look at it, fix, repeat. Then do the full screens. Then PR both repos, wait for the user's OK.
+
+Ground rules from the operator: no logos on LyricDisplay backgrounds; never enter their PINs / passwords / join codes;
+keep their personal details out of anything sent outside; ask before merging, building, or anything hard to undo.

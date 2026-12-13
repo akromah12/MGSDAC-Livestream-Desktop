@@ -115,8 +115,11 @@
       <div class="fgrid">
         <div class="fld"><label>Church name (short)</label><input type="text" data-k="name" value="${esc(C.name)}" placeholder="e.g. Grace SDA Church"></div>
         <div class="fld"><label>Second line</label><input type="text" data-k="line" value="${esc(C.line)}" placeholder="e.g. Seventh-day Adventist Church, Sydney"></div>
-        <div class="fld wide"><label>Logo</label><input type="text" list="cg-imgs" data-k="logo" value="${esc(C.logo)}" placeholder="a picture in Graphics\\images (e.g. our-logo.png), a web address, or - for none">
-          <p class="hint" style="margin:4px 0 0">Put the logo in the Images page first (a PNG with a see-through background looks best); white or light logos suit the dark graphics.</p></div>
+        <div class="fld wide"><label>Logo</label><div class="cg-pick chlogo">
+          <img class="chlg" alt=""><input type="text" data-k="logo" value="${esc(C.logo === '-' ? '' : C.logo)}" placeholder="${C.logo === '-' ? 'No logo' : 'The built-in logo'}" readonly tabindex="-1">
+          ${SERVED ? `<button type="button" class="b go cg-sm" data-pick="logo" data-to="logos">Choose&hellip;</button>` : ''}
+          <button type="button" class="b cg-sm" id="chLgDef">Built-in logo</button><button type="button" class="b cg-sm" id="chLgNone">No logo</button></div>
+          <p class="hint" style="margin:4px 0 0">${SERVED ? 'Choose the picture file: it is copied into the panel, so nothing to type. A PNG with a see-through background looks best; white or light logos suit the dark graphics.' : 'Open the panel in the desktop app to choose a logo.'}</p></div>
         ${colRow('main', 'Main colour', 'Buttons and highlights in the panel; the main colour of the graphics.')}
         ${colRow('hi', 'Highlight colour', 'Small accents: labels, lines, numbers (often gold).')}
         ${colRow('dark', 'Dark colour', 'The dark panels behind the words in the graphics, and a hint of it in the panel.')}
@@ -130,8 +133,13 @@
       if (d) { d.style.background = col('dark'); d.style.color = '#fff'; }
       if (h) { h.style.color = col('hi'); h.style.borderColor = col('hi'); }
     };
+    const lgShow = () => { const i = box.querySelector('.chlg'); const u = C.logo === '-' ? null : C.logo ? imgUrl(C.logo) : (H && H.logo); i.onerror = () => { i.style.display = 'none'; }; i.style.display = u ? '' : 'none'; if (u) i.src = u; };
+    const lgSet = v => { if (v) C.logo = v; else delete C.logo; const t = box.querySelector('[data-k=logo]'); t.value = v === '-' ? '' : (v || ''); t.placeholder = v === '-' ? 'No logo' : 'The built-in logo'; save(msg); lgShow(); };
+    box.querySelector('#chLgDef').onclick = () => lgSet('');
+    box.querySelector('#chLgNone').onclick = () => lgSet('-');
+    lgShow();
     sample();
-    box.querySelectorAll('[data-k]').forEach(el => el.addEventListener('input', () => { C[el.dataset.k] = el.value; save(msg); }));
+    box.querySelectorAll('[data-k]').forEach(el => el.addEventListener('input', () => { C[el.dataset.k] = el.value; save(msg); if (el.dataset.k === 'logo') lgShow(); }));
     box.querySelectorAll('[data-c]').forEach(el => el.addEventListener('input', () => {
       const k = el.dataset.c; C[k] = el.value; box.querySelector(`[data-t="${k}"]`).value = el.value; save(msg); sample();
     }));

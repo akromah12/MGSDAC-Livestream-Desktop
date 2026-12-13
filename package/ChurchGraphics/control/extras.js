@@ -953,6 +953,7 @@
     return rawTarget(g);
   };
   window.target = target;
+  window.panelDest = () => DEST;   // gt.js: GT titles are for the live output only
   async function applyScreen(s) {
     const fn = OUTFN[s.out] || (OBSE() ? OUTFN.fs1 : null); if (!fn || (OBSE() && s.type === 'ndi')) return;
     if (s.feed === 'live') return rawApi(fn, scrArgs(s, { Value: 'Output' }));

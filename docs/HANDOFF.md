@@ -80,5 +80,16 @@ Suggested approach:
 4. Fonts must be installed on the vMix PC for GT (Montserrat, Crimson): the app could install them from `fonts/`.
 5. Load each title in vMix, look at it, fix, repeat. Then do the full screens. Then PR both repos, wait for the user's OK.
 
+### Progress on GT titles (second session, 2026-12-13, on the vMix PC, vMix 30 Trial)
+Done in the source, not released (version still 1.0.13):
+- `dev-tools/make-gt-titles.ps1` (same file in both repos) makes `package/<gfx>/titles/*.gtzip` + `titles.json`: Speaker, Program,
+  Sermon Title, Announcement, Follow Us, Hymn, Bible Verse, Speaker Photo, Up Next. Its header lists what vMix's GT format needs.
+- `control/gt.js`: Setup > **Graphics type** (HTML is the default). Wraps `show` / `hide` / `update`. HTML is still used for OBS,
+  IN-HOUSE / BOTH, a typed input name, web pictures and text too long for the title.
+- `POST /__fonts` (`installers::fonts`) installs Montserrat + Crimson Text for the Windows user. vMix must be restarted after.
+Tested in vMix through the panel page: text, panel width, photo shapes, hidden lines, animations, HTML fallbacks.
+**Not tested:** the Rust code has not been compiled (no Rust on this PC); the finished titles have only been seen in the fallback
+font (Segoe UI), so look at them again once the fonts are installed. AddFontResource (temporary fonts) is not reliable in vMix.
+Still HTML: Custom, Ticker, Hymn Lyrics, all full screens, logos, motion backgrounds, frames. Next: the full screens.
 Ground rules from the operator: no logos on LyricDisplay backgrounds; never enter their PINs / passwords / join codes;
 keep their personal details out of anything sent outside; ask before merging, building, or anything hard to undo.

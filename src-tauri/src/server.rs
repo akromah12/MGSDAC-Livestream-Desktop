@@ -474,6 +474,8 @@ fn route(req: &Req, r: &mut BufReader<TcpStream>, o: &mut Out, ctx: &Ctx) -> std
             let msg = crate::obs_setup::run(ctx);
             match msg { Ok(m) => o.json(&json!({ "ok": true, "message": m })), Err(e) => o.json(&json!({ "error": e })) }
         }
+        // fonts for the GT titles (Setup > Graphics type)
+        "/__fonts" if post => match crate::installers::fonts(&ctx.gfx) { Ok(m) => o.json(&json!({ "ok": true, "message": m })), Err(e) => o.json(&json!({ "error": e })) },
         // PTZ cameras: one command at a time, sent from this computer (see ptz.rs)
         "/__ptz" if post => {
             let b = match body_string(r, req, 2048) { Some(b) => b, None => return o.status(413) };

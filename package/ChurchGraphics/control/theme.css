@@ -85,3 +85,15 @@ iframe { color-scheme: normal; }   /* the graphics stay see-through over the che
 .swal2-popup.anz .swal2-confirm { background: var(--orange) !important; }
 .swal2-popup.anz .swal2-confirm.danger { background: var(--live) !important; }
 .swal2-popup.anz .swal2-cancel, .swal2-popup.anz .swal2-deny { background: var(--raised2) !important; color: var(--cream) !important; }
+
+/* ---------- the graphics: one row of buttons for the open group (as in the In House app), the words in two columns */
+main:not(.wide) { grid-template-columns: minmax(420px, 640px) minmax(380px, 1fr); }
+.gfxrow { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 18px; }
+.gfxrow .gb { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: transparent; color: var(--cream); border-radius: 8px; padding: 5px 10px; font: inherit; font-size: 12.5px; cursor: pointer; white-space: nowrap; }
+.gfxrow .gb .bi { font-size: 14px; color: var(--mut); }
+.gfxrow .gb:hover { background: var(--hover); }
+.gfxrow .gb.on { background: var(--orange); border-color: var(--orange); color: #fff; }
+.gfxrow .gb.on .bi { color: #fff; }
+.fgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); column-gap: 12px; }
+.fgrid .fld.wide { grid-column: 1 / -1; }
+.fgrid .fld:has(> .songbox), .fgrid .fld:has(> [data-k="song"]) { grid-column: 1 / -1; }

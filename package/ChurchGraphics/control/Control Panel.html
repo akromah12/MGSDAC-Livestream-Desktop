@@ -134,12 +134,31 @@ function inputName(g) { return store.get('inp:' + g.id, g.inp || g.id); }
 const byId = id => G.find(g => g.id === id);
 const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 // one form field: [key, label, type]  type: 'ta' textarea, 'bg' background list, [..] list of choices, else text
+// the graphics of the open group in one row of buttons, as in the In House app (Bootstrap Icons, vendor/)
+const GICON = {
+  'LT - Speaker': 'person-badge', 'LT - Program': 'list-ul', 'LT - Sermon Title': 'mic', 'LT - Bible Verse': 'book', 'LT - Hymn': 'music-note-beamed',
+  'LT - Announcement': 'megaphone', 'LT - Follow Us': 'at', 'LT - Speaker Photo': 'person-square', 'LT - Up Next': 'skip-forward', 'LT - Custom': 'pencil-square',
+  'LT - Ticker': 'newspaper', 'FS - Countdown': 'stopwatch', 'FS - Welcome': 'door-open', 'FS - Bible Verse': 'book', 'FS - Sermon': 'mic',
+  'FS - Offering': 'gift', 'FS - Prayer': 'heart', 'FS - Announcement': 'megaphone', 'FS - Be Right Back': 'pause-circle', 'FS - Thank You': 'emoji-smile',
+  'FS - After Stream': 'box-arrow-right', 'FS - Image': 'image', 'LT - Hymn Lyrics': 'music-note-list', 'FS - Hymn Lyrics': 'music-note-beamed',
+  'LYRICS - NDI Lower Third': 'broadcast', 'LYRICS - NDI Full Screen': 'broadcast-pin', 'LOGO - Bug': 'patch-check', 'LOGO - Camp Bug': 'patch-check-fill',
+  'LOGO - Camp Meeting': 'fire', 'LOGO - Camp Reveal': 'stars', 'LOGO - Reveal': 'stars', 'LOGO - Spin Loop': 'arrow-repeat', 'BG - Branded Still': 'image-alt',
+  'FRAME - Highlights': 'film', 'FRAME - Side by Side': 'layout-split', 'FRAME - Preacher + Presentation': 'easel', 'FRAME - Lyrics Band': 'layout-text-window-reverse',
+};
+const KICON = { lt: 'card-text', fs: 'window-fullscreen', bug: 'patch-check', ndi: 'broadcast', layout: 'layout-wtf' };
+function gfxRow(g) {
+  const same = G.filter(x => x.g === g.g);
+  if (same.length < 2) return '';
+  return '<div class="gfxrow">' + same.map(x => `<button type="button" class="gb${x.id === g.id ? ' on' : ''}" data-g="${esc(x.id)}" data-noicon><i class="bi bi-${GICON[x.id] || KICON[x.kind] || 'window'}"></i>${esc(x.id.replace(/^\w+ - /, ''))}</button>`).join('') + '</div>';
+}
+
 function fieldHTML([k, lbl, t], v) {
   const val = v[k] ?? '';
-  if (t === 'ta') return `<label>${lbl}</label><textarea data-k="${k}" placeholder="(default)">${esc(val)}</textarea>`;
+  // each label with its box (the form puts them in two columns; a text box takes the whole width)
+  if (t === 'ta') return `<div class="fld wide"><label>${lbl}</label><textarea data-k="${k}" placeholder="(default)">${esc(val)}</textarea></div>`;
   const opts = t === 'bg' ? BGS : Array.isArray(t) ? t : null;
-  if (opts) return `<label>${lbl}</label><select data-k="${k}">${(opts[0] === '' ? opts : [''].concat(opts)).map(b => `<option value="${esc(b)}" ${b === val ? 'selected' : ''}>${b || '(default)'}</option>`).join('')}</select>`;
-  return `<label>${lbl}</label><input type="text" data-k="${k}" value="${esc(val)}" placeholder="(default)">`;
+  if (opts) return `<div class="fld"><label>${lbl}</label><select data-k="${k}">${(opts[0] === '' ? opts : [''].concat(opts)).map(b => `<option value="${esc(b)}" ${b === val ? 'selected' : ''}>${b || '(default)'}</option>`).join('')}</select></div>`;
+  return `<div class="fld"><label>${lbl}</label><input type="text" data-k="${k}" value="${esc(val)}" placeholder="(default)"></div>`;
 }
 
 function api(fn, params) {
@@ -255,14 +274,15 @@ function render(g) {
   else if (g.kind === 'ndi') btns = (g.nm !== 'fs' ? `<button class="b go" data-a="ndiOn">LOWER THIRD ON (Overlay ${g.ch})</button><button class="b stop" data-a="ndiOff">OFF</button>` : '') + (g.nm !== 'lt' ? `<button class="b nv" data-a="ndiPrev">Full screen → PREVIEW</button><button class="b go" data-a="ndiFade">Fade to PROGRAM</button><button class="b go" data-a="ndiTake">Stinger to PROGRAM</button>` : '');
   else btns = `<button class="b go" data-a="update">Update in vMix</button>`;
   const ps = store.get('pre:' + g.id, []);
-  $('#form').innerHTML = `<div class="card"><h2>${g.id.replace(/^\w+ - /, '')}</h2><p class="hint">${g.hint || ''}</p>
+  $('#form').innerHTML = `<div class="card">${gfxRow(g)}<h2>${g.id.replace(/^\w+ - /, '')}</h2><p class="hint">${g.hint || ''}</p>
     ${OVK.includes(g.kind) ? `<label>Overlay number</label><div style="display:flex;gap:6px"><select id="ovSel" style="flex:1"></select>${g.ch !== g.ch0 ? `<button class="b" id="ovReset" type="button">Reset to ${g.ch0}</button>` : ''}</div><p class="hint" id="ovInfo" style="margin:4px 0 0"></p>` : ''}
     <label>vMix input name (blank = automatic)</label><input type="text" id="inp" value="${esc(customInput(g) || '')}" placeholder="automatic: shared slot, or ${esc(g.inp || g.id)}">
-    ${fields}
+    <div class="fgrid">${fields}</div>
     <div class="btns">${btns}<button class="b" data-a="copy">Copy URL</button></div>
     <div class="btns" style="margin-top:10px"><button class="b" data-a="save">★ Save as preset</button><button class="b" data-a="clear">Reset to defaults</button></div>
     <div class="presets">${ps.map((p, i) => `<button data-p="${i}">${p.n}<i data-del="${i}">✕</i></button>`).join('')}</div></div>`;
   $('#form').querySelectorAll('[data-k]').forEach(el => el.addEventListener('input', () => { vals[el.dataset.k] = el.value; store.set('vals:' + g.id, vals); preview(); }));
+  $('#form').querySelectorAll('.gfxrow [data-g]').forEach(b => b.onclick = () => render(G.find(x => x.id === b.dataset.g)));
   $('#inp').addEventListener('change', e => store.set('inp:' + g.id, e.target.value.trim() || null));
   if ($('#ovSel')) { ovFill(g); vmixState().then(() => { if (cur === g) ovFill(g); }); $('#ovSel').onchange = e => ovPick(g, +e.target.value); if ($('#ovReset')) $('#ovReset').onclick = () => ovPick(g, g.ch0); }
   $('#form').querySelectorAll('[data-a]').forEach(b => b.onclick = () => ({
@@ -413,5 +433,6 @@ if (!SERVED) document.body.insertAdjacentHTML('afterbegin', '<div style="backgro
 <script src="where.js"></script>
 <script src="live-words.js"></script>
 <script src="gt.js"></script>
+<link rel="stylesheet" href="vendor/bootstrap-icons.min.css">
 <link rel="stylesheet" href="theme.css">
 </body></html>

@@ -18,15 +18,15 @@
   const words = x => { const two = !!x.translation, s = x.visible ? x.text : ''; return { text: two ? '' : s, text2: two ? s : '', tr: x.visible ? x.translation || '' : '' }; };
   // the credit (artists from LyricDisplay's song details), on the lines LyricDisplay's own "Show credits" choices would use
   const CREDIT_WHEN = { 'First & last line': 'fl', 'First line': 'f', 'Last line': 'l', 'Every line': 'a', 'Off': '' };
-  const CREDIT_AT = { 'Bottom right': 'br', 'Bottom left': 'bl', 'Top right': 'tr', 'Top left': 'tl' };
-  function credit(x, v) {
-    const w = v.credit in CREDIT_WHEN ? CREDIT_WHEN[v.credit] : 'fl', at = CREDIT_AT[v.creditAt] || 'br';
-    const show = !!(x.visible && x.credit) && (w === 'a' || (w.includes('f') && x.firstLine) || (w.includes('l') && x.lastLine));
-    const o = {}; for (const k of Object.values(CREDIT_AT)) o['credit ' + k] = show && k === at ? x.credit : ''; return o;
+  function credit(x, v) {   // the credit text for this line, or ''
+    const w = v.credit in CREDIT_WHEN ? CREDIT_WHEN[v.credit] : 'fl';
+    return x.visible && x.credit && (w === 'a' || (w.includes('f') && x.firstLine) || (w.includes('l') && x.lastLine)) ? x.credit : '';
   }
   const LYRIC = {
-    'LT - Hymn Lyrics': (x, v) => ({ txt: { label: songKind(x, v), num: x.number || '', meta: [x.title, x.title2].filter(Boolean).join('  ·  ') + (x.section ? '   •   ' + x.section : ''), ...words(x), ...credit(x, v) } }),
-    'FS - Hymn Lyrics': (x, v) => { const song = x.connected && !!x.songKey, s = song ? x : { text: '', visible: false }; return { txt: { kind: song ? songKind(x, v) : '', num: s.number || '', title: s.title || '', title2: s.title2 || '', book: song ? v.book || x.book : '', sec: s.section || '', ...words(s), ...credit(s, v) }, pic: { card: song, 'card glow': song, 'card edge': song, divider: !!(s.visible && s.translation) } }; },
+    // lower third: the credit inside the bar, on the right of the title line
+    'LT - Hymn Lyrics': (x, v) => ({ txt: { label: songKind(x, v), num: x.number || '', meta: [x.title, x.title2].filter(Boolean).join('  ·  ') + (x.section ? '   •   ' + x.section : ''), ...words(x), credit: credit(x, v) } }),
+    // full screen: the credit on the card under the title ('credit 1' takes the Twi title's place when there is none)
+    'FS - Hymn Lyrics': (x, v) => { const song = x.connected && !!x.songKey, s = song ? x : { text: '', visible: false }, c = credit(s, v); return { txt: { kind: song ? songKind(x, v) : '', num: s.number || '', title: s.title || '', title2: s.title2 || '', book: song ? v.book || x.book : '', sec: s.section || '', ...words(s), 'credit 1': s.title2 ? '' : c, 'credit 2': s.title2 ? c : '' }, pic: { card: song, 'card glow': song, 'card edge': song, divider: !!(s.visible && s.translation) } }; },
     'FRAME - Lyrics Band': (x, v) => { const s = v.lyrics === 'off' || !x.visible ? { text: '' } : x; return { txt: { meta: [s.number ? songKind(s, v) + ' ' + s.number : '', s.title].filter(Boolean).join(' · ') + (s.section ? '   •   ' + s.section : ''), ...words(s) } }; },
   };
 
@@ -47,5 +47,5 @@
     return now;
   }
 
-  window.LIVEWORDS = { needFonts, lineCount, LYRIC, BIBLE, bibleParse, bibleFields, CREDIT_WHEN: Object.keys(CREDIT_WHEN), CREDIT_AT: Object.keys(CREDIT_AT) };
+  window.LIVEWORDS = { needFonts, lineCount, LYRIC, BIBLE, bibleParse, bibleFields, CREDIT_WHEN: Object.keys(CREDIT_WHEN) };
 })();

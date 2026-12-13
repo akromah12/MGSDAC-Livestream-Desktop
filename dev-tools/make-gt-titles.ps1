@@ -393,20 +393,19 @@ function New-LyricsFull {
     (New-Txt 'title' 52 262 504 166 44 'ExtraBold' $B.cream '' 'wrap' '' $false 'Montserrat' 'Top') + (New-Txt 'title2' 52 438 504 84 30 'DemiBold' $SOFT '' 'wrap' '' $false 'Montserrat' 'Top') + (New-Txt 'book' 52 624 504 26 16 'DemiBold' $DIM '' 'fit' '' $true) + (New-Txt 'sec' 52 654 504 32 20 'ExtraBold' $B.gold '' 'fit' '' $true)
   $w = (Add-Shadow (New-Txt 'text' 0 40 1030 660 70 'ExtraBold' $WHITE '' 'wrap' 'Center')) + (Add-Shadow (New-Txt 'text2' 0 20 1030 370 58 'ExtraBold' $WHITE '' 'wrap' 'Center' $false 'Montserrat' 'Bottom')) + (& $st 'divider' $div 435 416 160 3) + (Add-Shadow (New-Txt 'tr' 0 444 1030 280 48 'DemiBold' $SOFT '' 'wrap' 'Center' $false 'Montserrat' 'Top'))
   $f = (New-Pic 'logo' 0 0 52 52 $miniRes.name) + (New-Txt 'left' 68 10 800 32 18 'Bold' '#CCF5F1E6' $def['left'] 'fit' '' $true) + (New-Txt 'right' 878 10 840 32 18 'Bold' $B.gold $def['right'] 'fit' 'Right' $true)
-  # the credit (artists from LyricDisplay): four places, the panel fills the chosen one
-  $cr = (Add-Shadow (New-Txt 'credit tl' 96 116 820 36 20 'Bold' $SOFT '' 'fit')) + (Add-Shadow (New-Txt 'credit tr' 1004 116 820 36 20 'Bold' $SOFT '' 'fit' 'Right')) + (Add-Shadow (New-Txt 'credit bl' 96 918 820 36 20 'Bold' $SOFT '' 'fit')) + (Add-Shadow (New-Txt 'credit br' 1004 918 820 36 20 'Bold' $SOFT '' 'fit' 'Right'))
-  $script:EXTRA = Get-Change @('text', 'text2', 'tr', 'credit tl', 'credit tr', 'credit bl', 'credit br')
+  # the credit (artists from LyricDisplay) on the card under the title: 'credit 1' where the Twi title would be (no Twi title), 'credit 2' under the Twi title
+  $c += (New-Txt 'credit 1' 52 438 504 84 24 'Bold' $B.gold '' 'wrap' '' $false 'Montserrat' 'Top') + (New-Txt 'credit 2' 52 530 504 64 22 'Bold' $B.gold '' 'wrap' '' $false 'Montserrat' 'Top')
+  $script:EXTRA = Get-Change @('text', 'text2', 'tr', 'credit 1', 'credit 2')
   $script:EXTRA = Get-Change @('text', 'text2', 'tr')
-  $bn = Save-Full $id $id @((New-Lay 'Card Layer' 96 170 600 740 $c), (New-Lay 'Words Layer' 780 170 1030 740 $w), (New-Lay 'Footer Layer' 96 964 1718 52 $f), (New-Lay 'Credit Layer' 0 0 1920 1080 $cr)) @((New-Anim 'Reveal' 'Card Layer' 0 .6), (New-Anim 'Fade' 'Words Layer' .4 .5)) @($card, $gl, $edge, $div, $miniRes) 'lyr'
+  $bn = Save-Full $id $id @((New-Lay 'Card Layer' 96 170 600 740 $c), (New-Lay 'Words Layer' 780 170 1030 740 $w), (New-Lay 'Footer Layer' 96 964 1718 52 $f)) @((New-Anim 'Reveal' 'Card Layer' 0 .6), (New-Anim 'Fade' 'Words Layer' .4 .5)) @($card, $gl, $edge, $div, $miniRes) 'lyr'
   $script:EXTRA = ''; Set-List $id ([ordered]@{ text = $def; bg = $bn; bgs = @('bg') })
 }
 function New-LyricsLower {
   $id = 'LT - Hymn Lyrics'; $h = 190; $top = 996 - $h
   $chip = (New-Shape 'Rectangle' 'chip bg' 0 0 150 $h @($B.chip[0], $B.chip[1], '0.5,0', '0.5,1')) + (New-Shape 'Rectangle' 'chip line' 0 ($h - 4) 150 4 $B.chipLine) + (New-Txt 'label' 4 48 142 24 16 'Bold' $WHITE '' 'fit' 'Center' $true) + (New-Txt 'num' 6 70 138 80 62 'ExtraBold' $WHITE '' 'fit' 'Center')
-  $t = (New-Txt 'meta' 36 16 1440 30 20 'Bold' $B.gold '' 'fit' '' $true) + (New-Txt 'text' 36 50 1480 128 44 'Bold' $WHITE '' 'wrap') + (New-Txt 'text2' 36 48 1480 72 40 'Bold' $WHITE '' 'wrap') + (New-Txt 'tr' 36 120 1480 60 34 'DemiBold' $SOFT '' 'wrap')
-  $cr = (Add-Shadow (New-Txt 'credit tl' 268 ($top - 44) 760 34 20 'Bold' $SOFT '' 'fit')) + (Add-Shadow (New-Txt 'credit tr' 1050 ($top - 44) 760 34 20 'Bold' $SOFT '' 'fit' 'Right')) + (Add-Shadow (New-Txt 'credit bl' 268 1002 760 34 20 'Bold' $SOFT '' 'fit')) + (Add-Shadow (New-Txt 'credit br' 1050 1002 760 34 20 'Bold' $SOFT '' 'fit' 'Right'))
-  $script:EXTRA = Get-Change @('text', 'text2', 'tr', 'credit tl', 'credit tr', 'credit bl', 'credit br')
-  Save-Title $id @((New-Lay 'Panel Layer' 268 $top 1542 $h ((New-Shape 'Rectangle' 'panel' 0 0 1542 $h @($B.tint, $B.ink, '0,0.5', '0.45,0.5')) + (New-Shape 'Rectangle' 'base' 0 ($h - 3) 1542 3 @($B.accent, $B.gold, '0,0.5', '0.6,0.5'))) '0.9'), (New-Lay 'Text Layer' 268 $top 1542 $h $t), (New-Lay 'Credit Layer' 0 0 1920 1080 $cr),
+  $t = (New-Txt 'meta' 36 16 900 30 20 'Bold' $B.gold '' 'fit' '' $true) + (New-Txt 'credit' 956 17 550 30 18 'Bold' $SOFT '' 'fit' 'Right') + (New-Txt 'text' 36 50 1480 128 44 'Bold' $WHITE '' 'wrap') + (New-Txt 'text2' 36 48 1480 72 40 'Bold' $WHITE '' 'wrap') + (New-Txt 'tr' 36 120 1480 60 34 'DemiBold' $SOFT '' 'wrap')
+  $script:EXTRA = Get-Change @('text', 'text2', 'tr', 'credit')
+  Save-Title $id @((New-Lay 'Panel Layer' 268 $top 1542 $h ((New-Shape 'Rectangle' 'panel' 0 0 1542 $h @($B.tint, $B.ink, '0,0.5', '0.45,0.5')) + (New-Shape 'Rectangle' 'base' 0 ($h - 3) 1542 3 @($B.accent, $B.gold, '0,0.5', '0.6,0.5'))) '0.9'), (New-Lay 'Text Layer' 268 $top 1542 $h $t),
     (New-Lay 'Accent Layer' 260 $top 8 $h (New-Shape 'Rectangle' 'accent' 0 0 8 $h @($B.gold, $B.accent, '0.5,0', '0.5,1'))), (New-Lay 'Chip Layer' 110 $top 150 $h $chip)) @((New-Anim 'ZoomFade' 'Chip Layer' 0 .4), (New-Anim 'Reveal' 'Accent Layer' .2 .3 'Bottom'), (New-Anim 'Reveal' 'Panel Layer' .3 .5), (New-Anim 'Fade' 'Text Layer' .5 .4)) `
     @((New-Anim 'Fade' 'Text Layer' 0 .2), (New-Anim 'Reveal' 'Panel Layer' .1 .4), (New-Anim 'Reveal' 'Accent Layer' .35 .2 'Bottom'), (New-Anim 'ZoomFade' 'Chip Layer' .35 .3)) @()
   $script:EXTRA = ''; Set-List $id ([ordered]@{ text = [ordered]@{} })

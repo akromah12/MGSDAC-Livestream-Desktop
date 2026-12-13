@@ -215,8 +215,9 @@ runs vMix + the app in agent mode; the Mac is the control laptop with OBS. Any l
    controlling the agent sets the agent's feeder. Two apps both set up for GT send the same text twice (harmless).
 3. **Credit**: LyricDisplay sends `songCredits` (title, artists, copyright, CCLI) to stage clients and `songCreditsUpdate`
    when it changes. Artists come from the song's details, e.g. `[ar:Cece Winans, Cody Johnson]` in an .lrc file.
-   FS / LT - Hymn Lyrics have four credit places (`credit tl/tr/bl/br`); the panel fields "Credit" (First & last line,
-   First line, Last line, Every line, Off; default First & last) and "Credit place" (default Bottom right) choose.
+   The credit sits on the FS card under the title (`credit 1`, or `credit 2` under a Twi title) and inside the LT bar at
+   the top right (`credit`); the panel field "Credit" (First & last line, First line, Last line, Every line, Off; default
+   First & last) chooses the lines. FS - Hymn Lyrics also has "Footer" Show / Hide (church name, theme and small logo).
    A song without a number shows "Song" and no book line.
 4. **LyricDisplay on another computer**: on this PC LyricDisplay 7.0.4 listens on all addresses (`0.0.0.0:4000`) and the
    Windows firewall allows it (rules "LyricDisplay (TCP inbound)", any profile). A stage client needs no join code

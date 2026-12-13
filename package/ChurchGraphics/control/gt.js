@@ -102,6 +102,8 @@
     const pic = (name, path) => api('SetImage', { Input: input, SelectedName: name + '.Source', Value: path });
     const see = (name, yes) => api(yes ? 'SetImageVisibleOn' : 'SetImageVisibleOff', { Input: input, SelectedName: name + '.Source' });
     if (bg) { for (const n of t.bgs) { if (bg !== 'none') await pic(n, pcPath('backgrounds/' + encPath(bgRel(bg)))); if (t.scene) await see(n, bg !== 'none'); } for (const n of t.scene || []) await see(n, bg !== 'none'); }
+    // full-screen hymn: "Footer: Hide" takes away the church name, the theme and the small logo (a "-" hides one text)
+    if (g.id === 'FS - Hymn Lyrics') { const off = v.footer === 'Hide'; if (off) { txt.left = ''; txt.right = ''; } await see('logo', !off); }
     // lines listed in fits have an invisible copy ("name box") that the panel behind the text follows
     for (const [k, s] of Object.entries(txt)) { if (fits[k]) await set(k + ' box', s); await set(k, s); }
     for (const [k, def] of Object.entries(t.images || {})) {

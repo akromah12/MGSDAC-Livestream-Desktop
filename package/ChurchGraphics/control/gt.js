@@ -336,8 +336,9 @@
       ${obs ? '' : `<h3 style="margin:18px 0 4px">BibleShow and LyricDisplay</h3>
       <p class="hint">With GT on, the <b>BibleShow</b> and <b>LYRICS - NDI</b> buttons use GT titles with the live text, full screen and lower third. They do not need NDI video. When the text cannot be reached, the NDI input is used as before.</p>
       <p class="hint"><b>In BibleShow, once:</b> Options → Configure → display window / output: tick <b>Data</b>. HIDE in BibleShow does not take the title off: use OFF in this panel.</p>
+      <label>Words laptop (In House app: press Share there and type what it shows, for example 192.168.1.20:8200)</label><input type="text" id="gtWords" placeholder="blank = set LyricDisplay and BibleShow below" value="${esc(store.get('words', ''))}">
       <label>LyricDisplay computer (blank = the vMix computer)</label><input type="text" id="gtLd" placeholder="for example 192.168.1.20" value="${esc(store.get('ldHost', ''))}">
-      <label>BibleShow Output folder (blank = BibleShow on this computer)</label><input type="text" id="gtBs" placeholder="a shared folder, for example \\\\BIBLE-PC\\Output" value="${esc(store.get('bsDir', ''))}">
+      <label>BibleShow Output folder (blank = BibleShow on this computer)</label><input type="text" id="gtBs" placeholder="a shared folder (\\\\BIBLE-PC\\Output) or http://ADDRESS:PORT" value="${esc(store.get('bsDir', ''))}">
       <div class="btns"><button class="b" id="gtTest">Test both</button></div>`}
       <div id="gtLog" class="hint" style="margin-top:10px;white-space:pre-line"></div></div>`;
     if (obs) return;
@@ -345,6 +346,16 @@
     $('#gtSel').onchange = e => { store.set('gfxType', e.target.value); UI.toast(e.target.value === 'gt' ? 'Graphics now use GT titles' : 'Graphics now use HTML'); };
     $('#gtLd').onchange = e => { store.set('ldHost', e.target.value.trim().replace(/^https?:\/\//, '').replace(/\/.*$/, '')); if (window.HYMN) location.reload(); };
     $('#gtBs').onchange = e => store.set('bsDir', e.target.value.trim());
+    // Words laptop: LyricDisplay on that computer (its own port 4000) and the Bible from the In House app's words feed
+    $('#gtWords').onchange = e => {
+      const v = e.target.value.trim().replace(/^https?:\/\//, '').replace(/\/.*$/, ''), host = v.split(':')[0];
+      store.set('words', v);
+      if (!v) return;
+      store.set('ldHost', host); store.set('bsDir', 'http://' + (/:\d+$/.test(v) ? v : v + ':8200'));
+      $('#gtLd').value = host; $('#gtBs').value = store.get('bsDir', '');
+      out('Words laptop set: LyricDisplay ' + host + ', Bible ' + store.get('bsDir', '') + '. Press Test both.');
+      if (window.HYMN) setTimeout(() => location.reload(), 1500);
+    };
     $('#gtTest').onclick = async () => {
       const v = await bibleRead(); out(v ? '✔ BibleShow: ' + v.ref : '✕ BibleShow: no text. Tick Data output in BibleShow and show a verse.');
       await lyricFeed(); for (let i = 0; i < 12 && !(hymn && hymn.connected); i++) await wait(250);

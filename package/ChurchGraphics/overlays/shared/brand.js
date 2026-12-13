@@ -18,6 +18,26 @@
   B.fx = B.has('fx') ? B.q('fx') !== '0' : (document.body && document.body.dataset.fx === 'on');
   document.documentElement.classList.toggle('fx', !!B.fx);
 
+  /* The church's colours from the panel (Setup -> Church name, logo and colours): cc= main, ch= highlight,
+     cd= dark, each 6 hex digits. They replace this file's colours, so every graphic follows. */
+  (function () {
+    const hx = k => { const v = B.q(k); return v && /^#?[0-9a-f]{6}$/i.test(v) ? '#' + v.replace('#', '') : null; };
+    const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+    const mix = (a, b, t) => { const x = rgb(a), y = rgb(b); return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
+    const rgba = (h, a) => 'rgba(' + rgb(h).join(', ') + ', ' + a + ')';
+    const s = document.documentElement.style, m = hx('cc'), h = hx('ch'), d = hx('cd');
+    if (m) {
+      s.setProperty('--orange', m); s.setProperty('--orange-deep', mix(m, '#000000', .25));
+      s.setProperty('--chip', 'radial-gradient(circle at 50% 28%, ' + mix(m, '#000000', .35) + ' 0%, ' + mix(m, '#000000', .65) + ' 55%, ' + mix(m, '#000000', .82) + ' 100%)');
+    }
+    if (h) { s.setProperty('--gold', h); s.setProperty('--gold-soft', mix(h, '#ffffff', .25)); }
+    if (d) {
+      const ink = mix(d, '#000000', .45), navy = mix(d, '#000000', .2);
+      s.setProperty('--charcoal', d); s.setProperty('--ink', ink); s.setProperty('--navy', navy);
+      s.setProperty('--glass', rgba(ink, .86)); s.setProperty('--glass-navy', rgba(navy, .86));
+    }
+  })();
+
   B.bind = function (defaults) {
     Object.entries(defaults).forEach(([k, d]) => {
       const v = B.q(k, d);

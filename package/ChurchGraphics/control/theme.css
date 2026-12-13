@@ -44,7 +44,7 @@ input:focus, textarea:focus, select:focus { border-color: var(--orange); box-sha
 .b, .sb { border-radius: 8px; letter-spacing: 0; font-weight: 600; background: var(--raised); color: var(--cream); border: 1px solid var(--line); }
 .b { padding: 9px 14px; }
 .b:hover, .sb:hover { filter: none; border-color: var(--mut); background: var(--raised2); }
-.b.go, .sb.go { background: var(--orange); border-color: var(--orange); color: #fff; }
+.b.go, .sb.go { background: var(--orange); border-color: var(--orange); color: var(--on, #fff); }
 .b.stop, .sb.stop { background: var(--live); border-color: var(--live); color: #fff; }
 .b.nv { background: var(--navy); border-color: var(--navy); color: var(--cream); }
 .b.go:hover, .sb.go:hover, .b.stop:hover, .sb.stop:hover { filter: brightness(1.1); }
@@ -82,7 +82,7 @@ iframe { color-scheme: normal; }   /* the graphics stay see-through over the che
 .swal2-popup.anz .swal2-html-container { color: var(--cream); }
 .swal2-popup.anz .swal2-input, .swal2-popup.anz .swal2-textarea, .swal2-popup.anz .swal2-select { background: var(--field); color: var(--cream); border: 1px solid var(--line); border-radius: 8px; }
 .swal2-popup.anz .swal2-actions button { border-radius: 8px; letter-spacing: 0; font-weight: 600; }
-.swal2-popup.anz .swal2-confirm { background: var(--orange) !important; }
+.swal2-popup.anz .swal2-confirm { background: var(--orange) !important; color: var(--on, #fff) !important; }
 .swal2-popup.anz .swal2-confirm.danger { background: var(--live) !important; }
 .swal2-popup.anz .swal2-cancel, .swal2-popup.anz .swal2-deny { background: var(--raised2) !important; color: var(--cream) !important; }
 
@@ -92,8 +92,16 @@ main:not(.wide) { grid-template-columns: minmax(420px, 640px) minmax(380px, 1fr)
 .gfxrow .gb { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: transparent; color: var(--cream); border-radius: 8px; padding: 5px 10px; font: inherit; font-size: 12.5px; cursor: pointer; white-space: nowrap; }
 .gfxrow .gb .bi { font-size: 14px; color: var(--mut); }
 .gfxrow .gb:hover { background: var(--hover); }
-.gfxrow .gb.on { background: var(--orange); border-color: var(--orange); color: #fff; }
-.gfxrow .gb.on .bi { color: #fff; }
+.gfxrow .gb.on { background: var(--orange); border-color: var(--orange); color: var(--on, #fff); }
+.gfxrow .gb.on .bi { color: var(--on, #fff); }
 .fgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); column-gap: 12px; }
 .fgrid .fld.wide { grid-column: 1 / -1; }
 .fgrid .fld:has(> .songbox), .fgrid .fld:has(> [data-k="song"]) { grid-column: 1 / -1; }
+
+/* ---------- Setup -> Church name, logo and colours (church.js) */
+.clr { display: flex; gap: 8px; align-items: center; }
+.clr input[type=color] { width: 44px; height: 36px; padding: 3px; border: 1px solid var(--line); border-radius: 8px; background: var(--field); cursor: pointer; flex: none; }
+.clr input[type=text] { flex: 1; min-width: 0; font-family: ui-monospace, Consolas, monospace; }
+.chsample { display: flex; gap: 10px; align-items: center; margin-top: 16px; }
+.chsample > span { border-radius: 8px; padding: 7px 14px; font-weight: 600; font-size: 13px; }
+.chsample .chhi { border: 1px solid; }

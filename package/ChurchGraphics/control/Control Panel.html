@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<html lang="en" data-main="#f5821f" data-hi="#fca311" data-dark="#3d3935"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Melbourne-Ghana SDA · Livestream Graphics Control</title>
-<script src="theme.js"></script>
+<script src="theme.js"></script><script src="church.js"></script>
 <style>
 @font-face { font-family: "Montserrat"; src: url("../fonts/Montserrat.ttf"); font-weight: 100 900; }
 :root { --orange:#f5821f; --char:#3d3935; --ink:#161412; --navy:#14213d; --gold:#fca311; --cream:#f4ede4; --line:rgba(244,237,228,.12); --mut:rgba(244,237,228,.6); }
@@ -126,6 +126,8 @@ let cur = null, vals = {};
 function urlFor(g, extra, base, v0) {
   const q = new URLSearchParams();
   Object.entries(v0 || vals).forEach(([k,v]) => { if (v !== '' && v != null) q.set(k, v); });
+  // the church name, logo and colours (Setup), unless this graphic has its own
+  if (window.CHURCH) Object.entries(CHURCH.params()).forEach(([k, v]) => { if (!q.has(k)) q.set(k, v); });
   if (extra) Object.entries(extra).forEach(([k,v]) => q.set(k, v));
   const s = q.toString();
   return new URL(encodeURIComponent(g.id) + '.html' + (s ? '?' + s : ''), base || OV).href;
@@ -344,6 +346,9 @@ G.forEach(g => {
 });
 $('#nav').insertAdjacentHTML('beforeend', '<h3>Setup</h3>');
 const sb = document.createElement('button'); sb.textContent = '⚙ One-click vMix setup'; sb.onclick = setup; $('#nav').appendChild(sb);
+const chb = document.createElement('button'); chb.textContent = '★ Church name, logo and colours';
+chb.onclick = () => { cur = null; document.querySelectorAll('nav button').forEach(b => b.classList.remove('on')); chb.classList.add('on'); CHURCH.page($('#form')); };
+$('#nav').appendChild(chb);
 
 /* One-click setup: adds the graphics, background pictures and stingers to vMix (or OBS), each with its proper name
    (LT - Lower Third, FS - A, BG - Worship Warm, Stinger - ..., BIBLESHOW - NDI ...), the same set and names as the saved

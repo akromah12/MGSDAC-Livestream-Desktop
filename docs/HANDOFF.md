@@ -173,5 +173,50 @@ shortcuts → lyrics + Bible feeds → lower thirds, ticker, Up Next, announceme
 animations → GitHub build for both brands. Test each step on the real hall screen (HDMI and a wireless display).
 Then a PR, and wait for the operator's OK before merging or building.
 
+## 6. Lyrics and Bible on the stream (vMix GT + OBS): what the operator decided
+From the chat on the Mac (2026-12-13). Much of this is already in 1.0.14 (section 4); the rest is still to do.
+
+**The setup they want:** a **words laptop** (Windows) runs LyricDisplay + BibleShow and feeds the hall screen; the vMix PC
+runs vMix + the app in agent mode; the Mac is the control laptop with OBS. Any laptop on the network may run LyricDisplay.
+
+**How the words reach the stream:**
+- Text, not video: the words come from LyricDisplay's server (port 4000, `hymn-feed.js`) and BibleShow's Data output
+  (`Output\data1.xml`), **never read from NDI** (NDI is only pictures).
+- vMix: GT titles `FS - Hymn Lyrics` / `LT - Hymn Lyrics` and the BibleShow full screen / lower third, filled with `SetText`.
+  The panel's LYRICS - NDI and BIBLESHOW buttons pick **Lower third** or **Full screen**; **LyricDisplay / BibleShow NDI stays
+  as the backup** (used by itself when the text cannot be reached). The operator keeps the NDI inputs in the preset until
+  GT has run a few services without trouble; after that NDI can be turned off on the words laptop to save its CPU.
+- Both lower third and full screen stay up to date on every slide, so switching mid-hymn shows the right line at once.
+- Look: like the HTML hymn graphics (HYMN number, English title, Twi title, book line "SDA Hymnal · English + Twi",
+  VERSE badge, English line + Twi line). Glow/blur become baked PNGs in GT.
+- **Credit** (artist / author, e.g. "Cece Winans, Cody Johnson") as its own field on the lyric titles, placed freely, with
+  LyricDisplay's Always / First / Last / First & last choice copied. For songs without a hymn number: title + credit.
+  **To check first:** that LyricDisplay sends the credit to a stage client (hymn-feed). Fallback: the credit in the file name.
+- OBS (on the Mac): keeps the HTML hymn / Bible graphics. They need `?ld=<words laptop IP>:4000` when LyricDisplay is on
+  another computer. **To check:** how OBS gets BibleShow's verse when BibleShow is on the words laptop (the HTML Bible
+  graphics are filled by the panel today, not by BibleShow).
+
+**How the hymn files must be named / written** (the graphics take everything from them):
+- File name `214 - We Have This Hope · Yɛwɔ 'Nidaso Yi Wɔ Yɛn.txt`: number → HYMN 214, after ` · ` → Twi title.
+  Numbers above 695 show "Extra Songs".
+- `[Verse 1]`, `[Chorus]` on their own line above each section → VERSE badge. Twi lines as LyricDisplay translation lines.
+
+**Still to do / check (the operator's wishes that 1.0.14 does not cover yet):**
+1. **Lyrics without the panel open.** Today the panel page passes each line to vMix, so it must stay open. The operator
+   wants it to work whenever the app runs, also in agent mode with no window: move the LyricDisplay → GT feed (and the
+   BibleShow one) into the app (Rust, or a hidden page the app keeps open).
+2. **It must work without agent mode too**: any laptop running the app (vMix PC or the Mac) can feed vMix over the network
+   (vMix Web Controller on, port 8088). Agent mode on the vMix PC is only the safest place.
+3. **BibleShow on the words laptop**: 1.0.14 reads a shared Output folder (`\\WORDS-PC\Output`). Test that, or let the
+   In House Media Controller on the words laptop pass the verse on.
+4. **LyricDisplay on another computer**: open `http://<words laptop IP>:4000` in a browser on the vMix PC; if it does not
+   load, LyricDisplay only answers its own computer and the feed cannot work across laptops.
+5. The credit field (above).
+6. Test the whole chain on the real three laptops before a service.
+
+**Hall screen**: not the stream's job. The projector / hall TV gets the same hymn and Bible look from the
+**In House Media Controller** (section 5) on the words laptop, over HDMI / wireless display. The stage TV keeps
+LyricDisplay's own Stage output (current + next line for the singers).
+
 Ground rules from the operator: no logos on LyricDisplay backgrounds; never enter their PINs / passwords / join codes;
 keep their personal details out of anything sent outside; ask before merging, building, or anything hard to undo.

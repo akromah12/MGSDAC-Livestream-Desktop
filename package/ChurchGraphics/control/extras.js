@@ -903,7 +903,9 @@
   const lastNav = {}, ihMirror = {};
   const SHARED = /^(FS - Hymn Lyrics|LT - Hymn Lyrics|LOGO - Bug|LT - Ticker|BIBLESHOW - NDI|LYRICS - NDI Lower Third|LYRICS - NDI Full Screen|LAYOUT|FRAME - Layout|MUSIC)$/;
   async function ihCopy(input, isLT) {
-    const url = lastNav[input]; if (!url || SHARED.test(input)) return input;
+    const url = lastNav[input]; if (SHARED.test(input)) return input;
+    // a GT title (gt.js): the in-house copy is a second GT input from the same file, with the same text
+    if (!url) { const n = /^GT /.test(input) && window.gtTwin ? await window.gtTwin(input) : null; if (n) ihMirror[input] = n; return n || input; }
     let slot; if (isLT) slot = IH.lt; else { const s = await ihState(); slot = s && s.ih === IH.slots[0] ? IH.slots[1] : IH.slots[0]; }
     await ensureBrowser(slot, url); await rawApi('BrowserNavigate', { Input: slot, Value: url }); ihMirror[input] = slot; await wait(350);
     return slot;
@@ -924,7 +926,7 @@
     if (sw) { const inp = DEST === 'both' ? await ihCopy(params.Input, false) : params.Input; return ihSwitch(fn, inp, fn === 'Fade' ? { Duration: params.Duration || 1000 } : null); }
     if ((await ihReady()) !== 'mix') { if (!ihWarned) { ihWarned = true; UI.toast(window.PANEL_ENGINE === 'obs' ? 'OBS has one program: lower thirds, the ticker and the logo go on the livestream only (in-house screens show the full-screen graphics and cameras).' : 'Lower thirds in-house need vMix 4K / Pro / Max (this edition has one mixer).', 'info'); } return; }
     const ch = +ov[1] === 4 ? IH.chBug : +ov[1] === 5 ? IH.chTicker : IH.chLT;
-    const inp = DEST === 'both' && params.Input && ch === IH.chLT ? await ihCopy(params.Input, true) : params.Input;
+    const inp = DEST === 'both' && params.Input && ch === IH.chLT ? (ov[2] === 'Out' ? ihMirror[params.Input] || params.Input : await ihCopy(params.Input, true)) : params.Input;
     return rawApi('OverlayInput' + ch + ov[2], Object.assign({}, params, inp ? { Input: inp } : {}, { Mix: IH.mix }));
   };
   window.api = api;

@@ -3,7 +3,9 @@
    (made by dev-tools/make-gt-titles.ps1, listed in titles.json) is filled with SetText / SetImage and uses the title's own
    animations. Each title is its own vMix input ("GT - Speaker", "GT FS - Welcome" ...), added the first time it is used.
    Some graphics have several files ("variants": colour, corner, ticker speed ...) because a title cannot change those itself.
-   The HTML graphic is still used for: OBS, IN-HOUSE / BOTH, graphics without a GT title (MOTION, logo animations), a typed
+   IN-HOUSE / BOTH use the GT titles too. In BOTH the in-house screens get their own copy ("IH GT - Speaker" ...) with
+   the same text, so a later LIVE-only change never alters the hall picture.
+   The HTML graphic is still used for: OBS, graphics without a GT title (MOTION, logo animations), a typed
    "vMix input name", pictures from the web, and choices or texts the GT title cannot show (pick() returns null). */
 (function () {
   let LIST = null;
@@ -62,7 +64,7 @@
 
   // everything needed to show this graphic as GT now, or null = use the HTML graphic
   async function pick(g, v0) {
-    if (!on() || !['lt', 'fs', 'bug', 'layout'].includes(g.kind) || dest() !== 'live' || customInput(g)) return null;
+    if (!on() || !['lt', 'fs', 'bug', 'layout'].includes(g.kind) || customInput(g)) return null;
     const t = (await load())[g.id]; if (!t) return null;
     await needFonts();
     const no = why => { if (why) UI.toast(why + ': using the HTML graphic for this one'); return null; };
@@ -131,33 +133,42 @@
     const p = await pick(g, v); if (!p) return null;
     p.input = await slotFor(p);
     if (!await ensure(p.file, p.input)) { UI.toast('vMix did not add the GT title: using the HTML graphic', 'warning'); return null; }
-    await fill(p); if (LYRIC[g.id]) { await lyricFeed(); await lyricPush(g.id, true); }
+    await fill(p); lastFill[p.input] = p; if (LYRIC[g.id]) { await lyricFeed(); await lyricPush(g.id, true); }
+    // BOTH: an in-house copy already in use follows the new text (as the HTML graphics' mirror does)
+    if (dest() === 'both' && twins[p.input]) await fill({ ...p, input: twins[p.input] });
     if (/^LOGO - (Camp )?Reveal$/.test(g.id)) replayEvery(p, v);
     return p;
   }
+  // the in-house copy of a GT title (BOTH): its own input from the same file, with the same text. null = not a GT title
+  const lastFill = {}, twins = {};
+  window.gtTwin = async input => {
+    const p = lastFill[input]; if (!p || LYRIC[p.g.id]) return null;
+    const n = 'IH ' + input; if (!await ensure(p.file, n)) return null;
+    await fill({ ...p, input: n }); twins[input] = n; await wait(250); return n;
+  };
   const music = (p, v) => { if (window.musArm && p.g.f && p.g.f.some(f => f[0] === 'music')) window.musArm(p.g, v, p.input); };
 
   // ---------- countdown: vMix's own timer, so it keeps running when the panel is closed. The text at zero comes from here ----------
-  let cdT = null;
+  const cdT = {};   // one timer per title (the live one and its in-house copy)
   const CLOCKS = ['clock', 'clock long'];
   async function cdDone(c) {
     const put = (n, s) => api('SetText', { Input: c.input, SelectedName: n + '.Text', Value: s });
     for (const n of CLOCKS) { await api('StopCountdown', { Input: c.input, SelectedName: n + '.Text' }); await put(n, ''); }
     await put('done', c.done); await put('kicker', c.kicker); store.set('gtCount', null);
   }
-  function cdWatch(c) { clearTimeout(cdT); cdT = setTimeout(async () => { await vmixState(); if (VMIX.titles.has(c.input)) cdDone(c); }, Math.max(0, c.end - Date.now())); }
+  function cdWatch(c) { clearTimeout(cdT[c.input]); cdT[c.input] = setTimeout(async () => { await vmixState(); if (VMIX.titles.has(c.input)) cdDone(c); }, Math.max(0, c.end - Date.now())); }
   async function countdown(input, v) {
     let end; const at = String(v.at || '').match(/^(\d{1,2}):(\d{2})$/);
     if (at) { end = new Date(); end.setHours(+at[1], +at[2], 0, 0); end = +end; } else end = Date.now() + (parseFloat(v.min || '10') || 10) * 60000;
     const c = { input, end, done: v.done || 'We are live!', kicker: v.donekicker || 'Welcome' }, left = Math.round((end - Date.now()) / 1000);
-    clearTimeout(cdT); if (left <= 0) return cdDone(c);
+    clearTimeout(cdT[input]); if (left <= 0) return cdDone(c);
     const two = n => String(n).padStart(2, '0'), name = CLOCKS[left >= 3600 ? 1 : 0], other = CLOCKS[left >= 3600 ? 0 : 1];
     await api('StopCountdown', { Input: input, SelectedName: other + '.Text' });
     for (const n of [other, 'done']) await api('SetText', { Input: input, SelectedName: n + '.Text', Value: '' });
     await api('StopCountdown', { Input: input, SelectedName: name + '.Text' });
     await api('SetCountdown', { Input: input, SelectedName: name + '.Text', Value: two(Math.floor(left / 3600)) + ':' + two(Math.floor(left % 3600 / 60)) + ':' + two(left % 60) });
     await api('StartCountdown', { Input: input, SelectedName: name + '.Text' });
-    store.set('gtCount', c); cdWatch(c);
+    if (!/^IH /.test(input)) store.set('gtCount', c); cdWatch(c);
   }
   { const c = store.get('gtCount', null); if (c && c.end > Date.now() - 600000) setTimeout(() => { if (on()) cdWatch(c); }, 3000); }   // panel opened again while one is running
 
@@ -274,7 +285,7 @@
     await biblePush(true); bibleFollow(); feedSync(true); return t.input;
   }
   api = async function (fn, p) {
-    if (p && /^(BIBLESHOW|LYRICS) - /.test(p.Input || '') && /^(OverlayInput\d(In|Out)|PreviewInput|Fade|CutDirect|Stinger\d)$/.test(fn) && on() && dest() === 'live') {
+    if (p && /^(BIBLESHOW|LYRICS) - /.test(p.Input || '') && /^(OverlayInput\d(In|Out)|PreviewInput|Fade|CutDirect|Stinger\d)$/.test(fn) && on()) {
       const n = await liveTitle(fn, p.Input); if (n === '') return;
       if (n) { if (/^(Fade|CutDirect|Stinger\d)$/.test(fn)) { await vmixState(); if (VMIX.active === n) return; await wait(250); } return rawApi(fn, { ...p, Input: n }); }
     }
@@ -287,7 +298,11 @@
   const isOverlay = g => g.kind === 'lt' || g.kind === 'bug';
   const ofTitle = (t, name) => !!name && (name === t.input || name.startsWith(t.input + ' ('));
   // hide / update follow what is really on the overlay, so they are right after a page reload or a change of setting
-  const onAirGt = async g => { if (isObs() || !isOverlay(g) || dest() !== 'live') return null; const t = (await load())[g.id]; if (!t) return null; await vmixState(); const n = VMIX.ovs[g.ch]; return ofTitle(t, n) ? n : null; };
+  const onAirGt = async g => {
+    if (isObs() || !isOverlay(g)) return null; const t = (await load())[g.id]; if (!t) return null;
+    await vmixState(); const n = VMIX.ovs[g.ch]; if (ofTitle(t, n)) return n;
+    return dest() === 'inhouse' && on() && VMIX.titles.has(t.input) ? t.input : null;   // in-house only: not on the live overlay
+  };
   show = async function (g) {
     const v = { ...vals }; if (LYRIC[g.id]) { lyVals[g.id] = v; setTimeout(() => feedSync(true), 1500); }
     const p = await ready(g, v); if (!p) { if (g.id === 'LT - Hymn Lyrics') follow.ch = 0; return html.show(g); }

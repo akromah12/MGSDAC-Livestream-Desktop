@@ -38,9 +38,12 @@ input:focus, textarea:focus, select:focus { outline:none; border-color:var(--ora
 .log { margin-top:14px; font-size:12px; color:var(--mut); min-height:18px; }
 .note { background:rgba(252,163,17,.08); border-left:3px solid var(--gold); padding:12px 14px; line-height:1.55; color:var(--cream); margin-top:14px; }
 .note code { color:var(--gold); }
+/* sample text in an empty box: dim and slanted, never taken for something typed */
+input::placeholder, textarea::placeholder { opacity: .45; font-style: italic; }
 </style>
 <script src="vendor/sweetalert2.all.min.js"></script>
 <script src="dialogs.js"></script>
+<script src="vmix-net.js"></script>
 <script src="obs-bridge.js"></script>
 </head>
 <body>

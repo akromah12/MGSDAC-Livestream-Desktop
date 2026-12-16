@@ -23,9 +23,11 @@ jobs:
     outputs:
       tag: ${{ steps.v.outputs.tag }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
-          sparse-checkout: src-tauri/tauri.conf.json
+          sparse-checkout: |
+            src-tauri/tauri.conf.json
+            docs
           sparse-checkout-cone-mode: false
       - id: v
         run: echo "tag=v$(jq -r .version src-tauri/tauri.conf.json)" >> "$GITHUB_OUTPUT"
@@ -34,9 +36,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.v.outputs.tag }}
         run: |
+          # the release notes: docs/RELEASE-NOTES-<version>.md when it is there
+          NOTES=$(mktemp); F="docs/RELEASE-NOTES-${TAG#v}.md"
+          if [ -f "$F" ]; then cp "$F" "$NOTES"; else echo "Download the Windows installer (.exe) or the Mac installer (.dmg) below. Mac: the first time, right-click the app > Open > Open." > "$NOTES"; fi
           gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
           gh release create "$TAG" -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$TAG" \
-            --notes "Download the Windows installer (.exe) or the Mac installer (.dmg) below. Mac: the first time, right-click the app > Open > Open."
+            --notes-file "$NOTES"
 
   build:
     needs: release
@@ -52,14 +57,14 @@ jobs:
             files: src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: ${{ matrix.os == 'macos-latest' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: src-tauri
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: 20
       - name: Build

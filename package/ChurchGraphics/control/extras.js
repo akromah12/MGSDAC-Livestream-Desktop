@@ -888,7 +888,7 @@
     store.set('ihRoute', input);
     const scr = SCR.filter(s => s.feed === 'inhouse');
     if (!scr.length && !ihNoScr) { ihNoScr = true; UI.toast('No in-house screen yet: open Screens, press "+ Add screen" and choose the TV (Fullscreen 1 = HDMI).', 'warning'); }
-    for (const s of scr) if (!(OBSE() && s.type === 'ndi')) await rawApi(OUTFN[s.out] || OUTFN.fs1, scrArgs(s, { Value: 'Input', Input: input }));
+    for (const s of scr) if (!(OBSE() && s.type === 'ndi')) await rawApi(OUTFN[s.out] || OUTFN.fs1, scrArgs(s, Object.assign({ Value: 'Input', Input: input }, OBSE() ? { Clean: 1 } : {})));
   }
   let ihNoScr = false;
   // what the in-house screens show now (input title)
@@ -922,7 +922,7 @@
     }
     if (DEST === 'both') await rawApi(fn, params);
     if (sw) { const inp = DEST === 'both' ? await ihCopy(params.Input, false) : params.Input; return ihSwitch(fn, inp, fn === 'Fade' ? { Duration: params.Duration || 1000 } : null); }
-    if ((await ihReady()) !== 'mix') { if (!ihWarned) { ihWarned = true; UI.toast('Lower thirds in-house need vMix 4K / Pro / Max.', 'info'); } return; }
+    if ((await ihReady()) !== 'mix') { if (!ihWarned) { ihWarned = true; UI.toast(window.PANEL_ENGINE === 'obs' ? 'OBS has one program: lower thirds, the ticker and the logo go on the livestream only (in-house screens show the full-screen graphics and cameras).' : 'Lower thirds in-house need vMix 4K / Pro / Max (this edition has one mixer).', 'info'); } return; }
     const ch = +ov[1] === 4 ? IH.chBug : +ov[1] === 5 ? IH.chTicker : IH.chLT;
     const inp = DEST === 'both' && params.Input && ch === IH.chLT ? await ihCopy(params.Input, true) : params.Input;
     return rawApi('OverlayInput' + ch + ov[2], Object.assign({}, params, inp ? { Input: inp } : {}, { Mix: IH.mix }));

@@ -434,7 +434,9 @@
       case 'Snapshot': case 'SnapshotInput': { const sc = fn === 'Snapshot' ? m.program : x && x.name; if (sc && p.Value) await req('SaveSourceScreenshot', { sourceName: sc, imageFormat: 'png', imageFilePath: p.Value, imageWidth: 1920, imageHeight: 1080 }); return; }
       case 'SetOutputFullscreen': case 'SetOutputFullscreen2': {
         const mon = p.Monitor != null && p.Monitor !== '' ? +p.Monitor : LS.get('obsMon' + MON[fn], MON[fn]);   // Monitor: the camera multiview's own monitor
-        if (p.Value === 'Input' && x) return req('OpenSourceProjector', { sourceName: x.name, monitorIndex: mon });
+        // Clean (the in-house screens): only the graphic / camera itself, not its scene (every scene has OVERLAYS on top,
+        // so a lower third meant for the livestream would show in the hall too)
+        if (p.Value === 'Input' && x) return req('OpenSourceProjector', { sourceName: p.Clean && x.main ? x.main : x.name, monitorIndex: mon });
         return req('OpenVideoMixProjector', { videoMixType: p.Value === 'Preview' ? 'OBS_WEBSOCKET_VIDEO_MIX_TYPE_PREVIEW' : 'OBS_WEBSOCKET_VIDEO_MIX_TYPE_PROGRAM', monitorIndex: mon });
       }
       case 'FullscreenOn': return req('OpenVideoMixProjector', { videoMixType: 'OBS_WEBSOCKET_VIDEO_MIX_TYPE_PROGRAM', monitorIndex: LS.get('obsMon1', 1) });

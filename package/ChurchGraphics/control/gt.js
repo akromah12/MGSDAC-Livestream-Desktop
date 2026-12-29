@@ -179,6 +179,7 @@
   const follow = { get ch() { try { return +sessionStorage.getItem('gtFollow') || 0; } catch (e) { return 0; } }, set ch(x) { try { sessionStorage.setItem('gtFollow', x); } catch (e) {} } };   // overlay of the lower third that is shown while there are words (0 = off)
   // where the words come from: LyricDisplay / BibleShow as before, or the In House app on the words laptop (its Share feed)
   const wordsUrl = () => { const v = store.get('words', ''); return v ? 'http://' + (/:\d+$/.test(v) ? v : v + ':8200') : ''; };
+  window.wordsUrl = wordsUrl;   // the hall's slides (FS - Presentation, Presentations page)
   const lyFromApp = () => store.get('lySrc', 'ld') === 'ih' && !!wordsUrl();
   const bsWhere = () => store.get('biSrc', store.get('words', '') ? 'ih' : 'bs') === 'ih' && wordsUrl() ? wordsUrl() : store.get('bsDir', '');
   function lyricFeed() {

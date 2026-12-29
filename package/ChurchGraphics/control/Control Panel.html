@@ -97,6 +97,7 @@ const G = [
  {g:'Full Screens', id:'FS - Thank You', kind:'fs', f:[['kicker','Small line'],['headline','Headline'],['line','Line'],['detail','Detail'],['left','Footer left'],['right','Footer right'],['bg','Background','bg'],['music','Music (blank = none)',['whole playlist','chosen songs','one song','fade out']],['song','Songs','songs']]},
  {g:'Full Screens', id:'FS - After Stream', kind:'fs', inp:'FS - Extra', hint:'End-of-stream screen with the church logo, the next service and where to follow.', f:[['kicker','Small line'],['headline','Headline'],['line','Line'],['nextlabel','Next label'],['next','Next service'],['when','When'],['follow','Follow text'],['handle','Channels'],['end','Bottom line'],['bg','Background','bg'],['music','Music (blank = none)',['whole playlist','chosen songs','one song','fade out']],['song','Songs','songs']]},
  {g:'Full Screens', id:'FS - Image', kind:'fs', hint:'Any picture full screen: a poster, flyer or photo. Press Choose&hellip; to pick a picture from this computer (or use the &#128444; Images page). Fit: contain shows the whole picture on the background, cover fills the screen.', f:[['img','Picture (images folder)'],['fit','Fit',['contain','cover']],['caption','Caption (optional)'],['bg','Background','bg']]},
+ {g:'Full Screens', id:'FS - Presentation', kind:'fs', auto:true, hint:'The presentation slide on the hall screen, live from the In House Media Controller (press Share there). Next or a clicker in the hall changes this too. The address is set on the 📽 Presentations page. The vMix / OBS input is created the first time (save the vMix preset to keep it).', f:[['idle','While the hall shows no slide',['','background','keep last slide','see-through']],['bg','Background','bg']]},
  {g:'Hymns (LyricDisplay)', id:'LT - Hymn Lyrics', kind:'lt', ch:3, inp:'LT - Hymn Lyrics', hint:'Follows LyricDisplay automatically (number, title, verse, English + Twi). Just pick the hymn and lines in LyricDisplay.', f:[['book','Book line (blank = automatic)'],['kind','Hymn / Song label (blank = automatic)'],['credit','Credit (artist from LyricDisplay\'s song details)',['','First & last line','First line','Last line','Every line','Off']]]},
  {g:'Hymns (LyricDisplay)', id:'FS - Hymn Lyrics', kind:'fs', inp:'FS - Hymn Lyrics', hint:'Full-screen hymn on the music background. Follows LyricDisplay automatically.', f:[['book','Book line (blank = automatic)'],['kind','Hymn / Song label (blank = automatic)'],['footer','Footer (church name, theme, logo)',['','Show','Hide']],['left','Footer left (- = hide)'],['right','Footer right (- = hide)'],['credit','Credit (artist from LyricDisplay\'s song details)',['','First & last line','First line','Last line','Every line','Off']]]},
  {g:'Hymns (LyricDisplay)', id:'LYRICS - NDI Lower Third', kind:'ndi', nm:'lt', src:'LyricDisplay', ch:3, hint:'Hymn lyrics as a lower third over NDI, for when LyricDisplay runs on another PC (the normal LT - Hymn Lyrics needs it on this PC). In LyricDisplay: <b>Output 1</b> → template <b>MGSDA NDI - Lower Third</b> (dark band at the bottom, the rest see-through) and NDI on for Output 1. vMix / OBS input <b>LYRICS - NDI Lower Third</b> (source “PC name (LyricDisplay Output 1)”).', f:[]},
@@ -115,7 +116,7 @@ const G = [
 ['Worship Warm','Worship Ember','Scripture Navy','Prayer Navy','Lyrics Dark','Offering Gold'].forEach(n =>
   G.push({g:'Motion Backgrounds', id:'MOTION - ' + n, kind:'fs', hint:'Moving background with drifting light. Good behind lyrics, BibleShow (as NDI) and holding screens.', f:[]}));
 // every graphic that shows the church logo gets a "Logo image" box
-const NO_LOGO = ['LT - Hymn', 'LT - Bible Verse', 'FRAME - Lyrics Band', 'LT - Speaker Photo', 'LT - Up Next', 'LT - Hymn Lyrics', 'FS - Hymn Lyrics', 'FS - After Stream'];
+const NO_LOGO = ['FS - Presentation', 'LT - Hymn', 'LT - Bible Verse', 'FRAME - Lyrics Band', 'LT - Speaker Photo', 'LT - Up Next', 'LT - Hymn Lyrics', 'FS - Hymn Lyrics', 'FS - After Stream'];
 // graphics with the top-left brand bar (church name + line) get boxes to change it
 const BRANDBAR = ['BG - Branded Still', 'FRAME - Highlights', 'FRAME - Preacher + Presentation', 'FRAME - Side by Side', 'FS - Announcement', 'FS - Be Right Back', 'FS - Countdown', 'FS - Bible Verse', 'FS - Image', 'FS - Offering', 'FS - Thank You', 'FS - Prayer', 'FS - Welcome', 'FS - Sermon'];
 G.forEach(g => { if (BRANDBAR.includes(g.id)) g.f.push(['org', 'Top-left name'], ['event', 'Top-left line']); });
@@ -131,6 +132,8 @@ function urlFor(g, extra, base, v0) {
   Object.entries(v0 || vals).forEach(([k,v]) => { if (v !== '' && v != null) q.set(k, v); });
   // the church name, logo and colours (Setup), unless this graphic has its own
   if (window.CHURCH) Object.entries(CHURCH.params()).forEach(([k, v]) => { if (!q.has(k)) q.set(k, v); });
+  // the hall's slides: from the In House app on the words laptop (gt.js)
+  if (g.id === 'FS - Presentation' && window.wordsUrl && window.wordsUrl()) q.set('feed', window.wordsUrl());
   if (extra) Object.entries(extra).forEach(([k,v]) => q.set(k, v));
   const s = q.toString();
   return new URL(encodeURIComponent(g.id) + '.html' + (s ? '?' + s : ''), base || OV).href;
@@ -145,7 +148,7 @@ const GICON = {
   'LT - Announcement': 'megaphone', 'LT - Follow Us': 'at', 'LT - Speaker Photo': 'person-square', 'LT - Up Next': 'skip-forward', 'LT - Custom': 'pencil-square',
   'LT - Ticker': 'newspaper', 'FS - Countdown': 'stopwatch', 'FS - Welcome': 'door-open', 'FS - Bible Verse': 'book', 'FS - Sermon': 'mic',
   'FS - Offering': 'gift', 'FS - Prayer': 'heart', 'FS - Announcement': 'megaphone', 'FS - Be Right Back': 'pause-circle', 'FS - Thank You': 'emoji-smile',
-  'FS - After Stream': 'box-arrow-right', 'FS - Image': 'image', 'LT - Hymn Lyrics': 'music-note-list', 'FS - Hymn Lyrics': 'music-note-beamed',
+  'FS - After Stream': 'box-arrow-right', 'FS - Image': 'image', 'FS - Presentation': 'easel', 'LT - Hymn Lyrics': 'music-note-list', 'FS - Hymn Lyrics': 'music-note-beamed',
   'LYRICS - NDI Lower Third': 'broadcast', 'LYRICS - NDI Full Screen': 'broadcast-pin', 'LOGO - Bug': 'patch-check', 'LOGO - Camp Bug': 'patch-check-fill',
   'LOGO - Camp Meeting': 'fire', 'LOGO - Camp Reveal': 'stars', 'LOGO - Reveal': 'stars', 'LOGO - Spin Loop': 'arrow-repeat', 'BG - Branded Still': 'image-alt',
   'FRAME - Highlights': 'film', 'FRAME - Side by Side': 'layout-split', 'FRAME - Preacher + Presentation': 'easel', 'FRAME - Lyrics Band': 'layout-text-window-reverse',
@@ -228,14 +231,14 @@ async function target(g) {
   if (g.kind === 'lt' && g.ch === 1 && T.has(SLOT_LT)) return SLOT_LT;
   if (g.kind === 'layout' && T.has(SLOT_FR)) return SLOT_FR;
   if (g.id === 'FRAME - Lyrics Band' && T.has(SLOT_FR)) return SLOT_FR;
-  if (g.kind === 'fs' && g.id !== 'FS - Hymn Lyrics' && SLOT_FS.every(s => T.has(s))) {
+  if (g.kind === 'fs' && !g.auto && g.id !== 'FS - Hymn Lyrics' && SLOT_FS.every(s => T.has(s))) {
     await vmixState();
     if (fsSlot[g.id] && fsSlot[g.id] === VMIX.preview && VMIX.preview !== VMIX.active) return fsSlot[g.id];
     return fsSlot[g.id] = (VMIX.active === SLOT_FS[0] ? SLOT_FS[1] : SLOT_FS[0]);
   }
   const own = g.inp || g.id;
   // Full preset has no LT - Extra / FS - Extra: borrow an input of the same kind
-  if (T.size && !T.has(own)) { if (g.kind === 'lt' && g.ch === 1 && T.has('LT - Speaker')) return 'LT - Speaker'; if (g.kind === 'fs' && T.has('FS - Thank You')) return 'FS - Thank You'; }
+  if (!g.auto && T.size && !T.has(own)) { if (g.kind === 'lt' && g.ch === 1 && T.has('LT - Speaker')) return 'LT - Speaker'; if (g.kind === 'fs' && T.has('FS - Thank You')) return 'FS - Thank You'; }
   return own;
 }
 // graphics marked auto:true get their own vMix browser input created the first time they are shown (e.g. the ticker)
@@ -265,7 +268,7 @@ async function hide(g) {
   await api('OverlayInput' + g.ch + 'Out', { Input: inp }); if (OVSHOWN[g.ch] === g.id) delete OVSHOWN[g.ch];
   log('✔ ' + inp + ' hidden');
 }
-async function update(g) { const inp = await target(g); await api('BrowserNavigate', { Input: inp, Value: urlFor(g) }); log('✔ ' + inp + ' updated (animation replays)'); return inp; }
+async function update(g) { const inp = await target(g); if (g.kind === 'fs') await ensureAuto(g, inp); await api('BrowserNavigate', { Input: inp, Value: urlFor(g) }); log('✔ ' + inp + ' updated (animation replays)'); return inp; }
 async function take(g) { const inp = await update(g); await wait(450); await api('Stinger1', { Input: inp }); log('✔ stinger to ' + inp); }
 async function fade(g) { const inp = await update(g); await wait(450); await api('Fade', { Input: inp, Duration: 1000 }); log('✔ faded to ' + inp); }
 

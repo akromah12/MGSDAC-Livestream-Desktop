@@ -212,7 +212,8 @@
   /* ---------- helpers ---------- */
   // OBS opens local pages as http://absolute/<path>. Lyrics pages talk to LyricDisplay on 127.0.0.1:4000, which OBS's
   // browser only allows from a page on this PC's own address, so those load through this panel's server instead.
-  const LYRICS = /Hymn%20Lyrics|Hymn Lyrics|Lyrics%20Band|Lyrics Band/i;
+  // The hall's slides (FS - Presentation) come from the In House app the same way.
+  const LYRICS = /Hymn%20Lyrics|Hymn Lyrics|Lyrics%20Band|Lyrics Band|FS(%20| )-(%20| )Presentation/i;
   const panelBase = () => 'http://127.0.0.1:' + (location.port || '80') + '/';
   const toObsUrl = u => {
     u = String(u); if (!/^file:\/\/\//i.test(u)) return u;

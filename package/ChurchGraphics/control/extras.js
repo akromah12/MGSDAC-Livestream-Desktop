@@ -150,7 +150,7 @@
     const g = byId(it.g); if (!g) return;
     cur = g; vals = it.v;
     if (act === 'hide') { if (g.kind === 'lt' || g.kind === 'bug') await hide(g); else if (g.kind === 'ndi') await api('OverlayInput' + g.ch + 'Out', { Input: inputName(g) }); if (onAir === it.id) onAir = null; drawRows(); return; }
-    if (act === 'prev') { if (g.kind === 'ndi') await api('PreviewInput', { Input: inputName(g) }); else if (window.gtPreview && await window.gtPreview(g)) {} else { const inp = await target(g); if (g.kind === 'fs' && g.f.some(f => f[0] === 'music')) musArm(g, Object.assign({}, it.v), inp); await api('BrowserNavigate', { Input: inp, Value: urlFor(g) }); await wait(400); await api('PreviewInput', { Input: inp }); } log('✔ ' + short(g.id) + ' in PREVIEW'); return; }
+    if (act === 'prev') { if (g.kind === 'ndi') await api('PreviewInput', { Input: inputName(g) }); else if (window.gtPreview && await window.gtPreview(g)) {} else { const inp = await target(g); if (g.kind === 'fs') await ensureAuto(g, inp); if (g.kind === 'fs' && g.f.some(f => f[0] === 'music')) musArm(g, Object.assign({}, it.v), inp); await api('BrowserNavigate', { Input: inp, Value: urlFor(g) }); await wait(400); await api('PreviewInput', { Input: inp }); } log('✔ ' + short(g.id) + ' in PREVIEW'); return; }
     if (g.kind === 'lt' || g.kind === 'bug') await show(g);
     else if (g.kind === 'fs') await (act === 'sting' ? take(g) : fade(g));
     else if (g.kind === 'ndi') { if (g.id === 'BIBLESHOW - Lower Third' || g.nm === 'lt') await api('OverlayInput' + g.ch + 'In', { Input: inputName(g) }); else await api(act === 'sting' ? 'Stinger1' : 'Fade', { Input: inputName(g), Duration: 1000 }); }
@@ -426,11 +426,17 @@
   }
   async function presentations() {
     $('#form').innerHTML = `<div class="card"><h2>Presentations</h2>
+      <div class="pres" id="hall"><div class="ph"><b>From the hall</b><span id="hallAir"></span></div>
+        <p class="hint" style="margin:6px 0">The slide on the hall screen, live from the In House Media Controller. <b>Next</b> or a <b>clicker</b> there changes the hall and this picture together. In that app press <b>Share</b> and type the address it shows here.</p>
+        <div class="bar"><input type="text" id="hallAddr" style="flex:1;min-width:200px" placeholder="for example 192.168.1.20:8200 (blank = In House app on this computer)" value="${esc(store.get('words', ''))}"></div>
+        <div style="display:flex;gap:12px;align-items:center;margin:8px 0"><img id="hallPic" alt="" style="width:160px;height:90px;object-fit:contain;background:#000;visibility:hidden"><span id="hallMsg" class="hint">…</span></div>
+        <div class="bar"><button class="sb" data-h="show">Preview</button><button class="sb go" data-h="fade">Fade</button><button class="sb go" data-h="take">Stinger</button><span style="flex:1"></span><button class="sb" data-h="add">Add for Layouts</button></div></div>
+      <h3 style="margin:22px 0 6px;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)">PowerPoint on this side</h3>
       <p class="hint">Add a PowerPoint file here: it is copied into the package's <b>presentations</b> folder and added to vMix. Then change slides and put it on air from here. Keys: <b>→ / Page Down / Space</b> next slide, <b>← / Page Up</b> previous, <b>Home</b> first slide (a presentation clicker works too). Click a presentation to make it the one the keys control. Needs Microsoft PowerPoint on the vMix PC.</p>
       <div class="bar"><button class="sb go" id="presAdd">+ Add PowerPoint file</button><input type="file" id="presFile" accept=".pptx,.ppt,.pptm,.ppsx,.pps" hidden><span class="hint" id="presMsg" style="font-size:12px;color:var(--mut)"></span></div>
       <div id="pres"><p class="hint">Reading vMix…</p></div>
       <h3 style="margin:22px 0 6px;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)">Files in the presentations folder</h3><div id="presLib" class="hint">…</div></div>`;
-    $('#ifr').src = 'about:blank'; $('#url').textContent = '';
+    $('#ifr').src = 'about:blank'; $('#url').textContent = ''; hallPage();
     $('#presAdd').onclick = () => { if (!SERVED) { UI.alert('Open the panel in the desktop app to add presentations.', 'warning'); return; } $('#presFile').click(); };
     $('#presFile').onchange = async e => {
       const f = e.target.files[0]; e.target.value = ''; if (!f) return;
@@ -441,6 +447,40 @@
     };
     presSig = ''; await pollPres(); presLib();
     clearInterval(presTimer); presTimer = setInterval(pollPres, 1000);
+  }
+  /* the hall's slides: the graphic FS - Presentation follows the In House app's Share feed by itself (also with this panel
+     closed). Here: the app's address (the same "Words laptop" box as on Graphics type), what the hall shows, and on air. */
+  const HALL = 'FS - Presentation';
+  let hallT = null;
+  const hallUrl = () => (window.wordsUrl && window.wordsUrl()) || 'http://' + (window.PANEL_REMOTE ? location.hostname : '127.0.0.1') + ':8200';
+  function hallPage() {
+    $('#hallAddr').onchange = e => {
+      const v = e.target.value.trim().replace(/^https?:\/\//, '').replace(/\/.*$/, ''); e.target.value = v;
+      // only the slides start to follow this address: "Bible from" keeps what it was (its default changes with the address)
+      if (store.get('biSrc', null) == null && !store.get('words', '')) store.set('biSrc', 'bs');
+      store.set('words', v); hallPoll();
+      // already in vMix / OBS: it goes to the new address too
+      const g = byId(HALL); if (VX.some(x => x.title === HALL)) api('BrowserNavigate', { Input: HALL, Value: urlFor(g, null, null, store.get('vals:' + HALL, {})) });
+    };
+    $('#hall').querySelectorAll('[data-h]').forEach(b => b.onclick = async () => {
+      const g = byId(HALL), a = b.dataset.h; cur = null; vals = store.get('vals:' + HALL, {});
+      if (a === 'add') { await vmixState(); await ensureAuto(g, HALL); UI.toast(HALL + ' can now be chosen on the Layouts page'); }
+      else await ({ show, fade, take })[a](g);
+    });
+    clearInterval(hallT); hallT = setInterval(hallPoll, 1000); hallPoll();
+  }
+  async function hallPoll() {
+    if (!document.getElementById('hall')) { clearInterval(hallT); hallT = null; return; }
+    const u = hallUrl(); let s = null, old = false;
+    const ac = new AbortController(), t = setTimeout(() => ac.abort(), 900);
+    try { const r = await fetch(u + '/__words/slide', { cache: 'no-store', signal: ac.signal }); if (r.ok) s = await r.json(); else old = r.status === 404; } catch (e) {} finally { clearTimeout(t); }
+    const m = document.getElementById('hallMsg'), p = document.getElementById('hallPic'); if (!m || u !== hallUrl()) return;
+    m.textContent = s ? (s.on ? '✔ ' + s.deck + ': slide ' + (s.index + 1) + ' of ' + s.count : '✔ Connected. No slide on the hall screen now.')
+      : old ? '✕ The In House app is too old for this: update it.' : '✕ In House app not reached at ' + u.replace('http://', '') + '. Is it open, with Share on, on the same network?';
+    const src = s && s.on ? u + '/__words/slide/picture?k=' + s.key : '';
+    if ((p.dataset.s || '') !== src) { p.dataset.s = src; if (src) p.src = src; } p.style.visibility = src ? '' : 'hidden';
+    const v = VX.find(x => x.title === HALL), on = v && v.num === VX.active, pv = v && v.num === VX.preview;
+    $('#hallAir').textContent = on ? 'ON AIR' : pv ? 'PREVIEW' : ''; $('#hall').classList.toggle('pgm', !!on); $('#hall').classList.toggle('pvw', !!pv && !on);
   }
   async function presLoad(path, name) {
     $('#presMsg').textContent = 'Opening ' + name + ' in vMix (PowerPoint takes a few seconds)…';
@@ -508,7 +548,7 @@
   const PIP_SIZES = { s: [480, 270], m: [640, 360], l: [800, 450] };
   const LAYOUTS = {
     side: { name: 'Side by Side', frame: 'FRAME - Side by Side', wins: [['Left window', [64, 262, 880, 495]], ['Right window', [976, 262, 880, 495]]], hint: 'Two sources next to each other, e.g. pulpit camera and congregation camera, with titles under each.' },
-    preacher: { name: 'Preacher + Presentation', frame: 'FRAME - Preacher + Presentation', wins: [['Slides (big window)', [64, 200, 1200, 675]], ['Preacher (small window)', [1296, 200, 560, 315]]], hint: 'Slides big on the left, preacher camera small on the right. Choose the PowerPoint (add it on the Presentations page) and the camera.' },
+    preacher: { name: 'Preacher + Presentation', frame: 'FRAME - Preacher + Presentation', wins: [['Slides (big window)', [64, 200, 1200, 675]], ['Preacher (small window)', [1296, 200, 560, 315]]], hint: 'Slides big on the left, preacher camera small on the right. Choose the PowerPoint (add it on the Presentations page) or FS - Presentation (the slides from the hall), and the camera.' },
     lyrics: { name: 'Lyrics Band', frame: 'FRAME - Lyrics Band', wins: [['Camera (full screen)', [0, 0, 1920, 1080]]], hint: 'Camera full screen with the lyrics band at the bottom. The band shows the live lyrics from LyricDisplay (number, title, verse, English + Twi): just choose the song and lines in LyricDisplay.' },
     pip: { name: 'Picture in Picture', frame: null, wins: [['Main (full screen)', [0, 0, 1920, 1080]], ['Corner window', null]], hint: 'One source full screen and another small in a corner, e.g. slides full screen with the preacher in the corner.' },
     hl: { name: 'Highlights', frame: 'FRAME - Highlights', own: true, wins: [['Highlights video', null]], hint: 'An edited highlights video in a branded frame (Highlights page).' },
@@ -516,7 +556,7 @@
   const layState = id => store.get('lay:' + id, { src: [], v: {}, corner: 'br', size: 'm' });
   const laySave = (id, s) => store.set('lay:' + id, s);
   function pipRect(s) { const [w, h] = PIP_SIZES[s.size || 'm'], m = 48, c = s.corner || 'br'; return [c[1] === 'l' ? m : 1920 - w - m, c[0] === 't' ? m : 1080 - h - m, w, h]; }
-  const laySources = () => VX.filter(v => v.title !== HOST && !/^(Browser|Colour|Blank)$/i.test(v.type || ''));
+  const laySources = () => VX.filter(v => v.title !== HOST && (v.title === HALL || !/^(Browser|Colour|Blank)$/i.test(v.type || '')));
   async function ensureHost() {
     await fetchVX(); if (VX.some(v => v.title === HOST)) return true;
     const before = new Set(VX.map(v => v.key));
@@ -901,7 +941,7 @@
   // BOTH: in-house gets its own copy of a live graphic (same page and text), so a live input is never shown in-house
   // and a later LIVE-only change can never alter the in-house picture. Text updates are mirrored to the copy.
   const lastNav = {}, ihMirror = {};
-  const SHARED = /^(FS - Hymn Lyrics|LT - Hymn Lyrics|LOGO - Bug|LT - Ticker|BIBLESHOW - NDI|LYRICS - NDI Lower Third|LYRICS - NDI Full Screen|LAYOUT|FRAME - Layout|MUSIC)$/;
+  const SHARED = /^(FS - Presentation|FS - Hymn Lyrics|LT - Hymn Lyrics|LOGO - Bug|LT - Ticker|BIBLESHOW - NDI|LYRICS - NDI Lower Third|LYRICS - NDI Full Screen|LAYOUT|FRAME - Layout|MUSIC)$/;
   async function ihCopy(input, isLT) {
     const url = lastNav[input]; if (SHARED.test(input)) return input;
     // a GT title (gt.js): the in-house copy is a second GT input from the same file, with the same text

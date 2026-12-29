@@ -237,6 +237,10 @@ LyricDisplay computer = that host (LyricDisplay answers other computers itself o
 before. The feeder (agent mode) gets both through `/__feed` as before. Not tested: Rust not compiled here; the feed
 between two real computers.
 
+**Done for 1.0.22 (branch `hall-presentations`): the hall's slides.** `overlays/FS - Presentation.html` follows the In House app's
+`/__words/slide` by itself (no feeder, also with GT chosen). Its own input (`auto:true`, never FS - A / B). Address: `store.words`,
+box "From the hall" on Presentations. Tested with stand-in vMix / OBS, not yet with the real ones.
+
 **Still to do / check:**
 1. **Words laptop (1.0.16)**: test on the real laptops: In House 0.1.2 Share on the words laptop, "Words laptop" on the panel.
 2. Credit on the HTML hymn graphics (OBS), and on FRAME - Lyrics Band.
